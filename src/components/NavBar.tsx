@@ -17,7 +17,7 @@ export const NavBar = () => {
   //     setUrlIsRoot(false)
   // }, [pathName])
 
-   const user = {
+  const user = {
     profileImage: '', // user's profile image URL or empty string
     gender: 'male', // 'male' or 'female'
   };
@@ -32,21 +32,11 @@ export const NavBar = () => {
   const firstSegment = pathname.split("/")[1];
 
   const isNotificationPage = firstSegment === "notifications";
-  const isAssistant = firstSegment === "assistant"; 
+  const isAssistant = firstSegment === "assistant";
 
-   const [showStartNew, setShowStartNew] = useState(true);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setShowStartNew(window.innerWidth > 520);
-    };
-    handleResize(); // set initial value
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   return (
-    <div className={clsx('flex justify-between items-center bg-transparent border-b-2 border-[var(--secondary)] m-4 px-[10px] pb-[12px]')}>
+    <div className={clsx('flex justify-between items-center bg-transparent border-b-2 border-[var(--secondary)] px-[20px] py-[12px]')}>
       {/* Appname & logo */}
       <div className='flex items-center gap-2 justify-center'>
         <div>
@@ -59,22 +49,20 @@ export const NavBar = () => {
       {/* other-Options */}
       <div className="flex gap-4 item-center justify-center">
         {/* Start New Course */}
-        {showStartNew && (
-          <Button className='h-[32px] text-sm px-[10px] py-[5px]'>
-            Start New
-          </Button>
-        )}
+        <Button className=' text-sm px-[20px] py-[10px] max-sm:hidden'>
+          Start New
+        </Button>
         {/* streak */}
         {/* Ai assistant */}
-        <Button className='h-[32px] w-[32px]'>
-          {!isAssistant ? <RiRobot2Line /> : <RiRobot2Fill />  }
+        <Button className='h-[32px] w-[32px] ' variant='nav'>
+          {!isAssistant ? <RiRobot2Line /> : <RiRobot2Fill />}
         </Button>
         {/* Notification */}
-        <Button className='h-[32px] w-[32px]'>
+        <Button className='h-[32px] w-[32px]' variant='nav'>
           {!isNotificationPage ? <FaRegBell /> : <FaBell />}
         </Button>
         {/* Profile */}
-         <Button className='h-[32px] w-[32px] rounded-full overflow-hidden'>
+        <Button className='h-[32px] w-[32px] rounded-full overflow-hidden' variant='nav'>
           <img
             src={profileSrc}
             alt="Profile"
