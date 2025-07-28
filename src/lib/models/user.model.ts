@@ -1,6 +1,7 @@
 import mongoose, { Schema, models } from "mongoose";
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken";
+import { on } from "events";
 
 const userSchema = new Schema(
     {
@@ -53,9 +54,19 @@ const userSchema = new Schema(
             type: String,
             default: "student"
         },
-        enrolledCourseIds: {
-            type: [String],
-            default: []
+        courseIds: {
+            enrolled: {
+                type: [String],
+                default: []
+            },
+            completed: {
+                type: [String],
+                default: []
+            },
+            onGoing: {
+                type: [String],
+                default: []
+            }
         },
         refreshToken: {
             type: String

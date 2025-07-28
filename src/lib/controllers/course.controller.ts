@@ -4,25 +4,24 @@ import { MiddlewareContext } from "../../../types/middleware";
 import OpenAI from "openai";
 import { ApiResponse } from "../utils/response-handler";
 import { ApiError } from "../utils/error-handler";
-import { title } from "process";
 import { generateCourseKey } from "../utils/generate-key";
-import { Course } from "../models/course.model";
+import { Course, CourseGenMessage, CourseGenRoom } from "../models/course.model";
 
 
 // Initiating OpenAI client with openrouter
 const openaiClient = new OpenAI({
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey: process.env.OPENROUTER_API_KEY,
+  baseURL: "https://openrouter.ai/api/v1",
+  apiKey: process.env.OPENROUTER_API_KEY,
 })
 
 // Function to create a course
-export const createCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
-    const userId = context?.user?._id;
-    const { prompt } = await req.json();
-    if (!prompt) throw new ApiError(400, "Prompt is required to create a course");
+export const createCourseMap = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const userId = context?.userId!;
+  const { prompt, suggestion, roomId } = await req.json();
+  if (!prompt) throw new ApiError(400, "Prompt is required to create a course");
 
-    // Using deepseek to generate course content
-    const SYSTEM_PROMPT = `
+  // Using deepseek to generate course content
+  const SYSTEM_PROMPT = `
 You are a professional course designer. Generate comprehensive course maps in JSON format based on user requirements. Follow these guidelines precisely:
 
 1. Course Structure:
@@ -50,6 +49,11 @@ You are a professional course designer. Generate comprehensive course maps in JS
 - Lecture titles should be specific and actionable
 - Quizzes should test practical application
 - Final assessment should be comprehensive (project/exam/case study)
+
+5. Existing Course Map Handling:
+- If a course map is provided in the CONTEXT, update and enhance it according to the user's requirements and instructions.
+- Ensure the updated course map follows all guidelines above and maintains the required JSON schema.
+- Only modify relevant sections based on the new prompt, preserving existing structure where appropriate.
 
 5. Output Format:
 - Strictly use this JSON schema:
@@ -130,105 +134,205 @@ OUTPUT:
   ],
   "final_assessment": "Data Science Capstone Project"
 }
+
+CONTEXT: ${suggestion}
 `
-    // generate response
-    const response = await openaiClient.chat.completions.create({
-        model: "deepseek/deepseek-chat-v3-0324:free",
-        messages: [
-            {
-                role: "system",
-                content: SYSTEM_PROMPT
-            },
-            {
-                role: "user",
-                content: prompt
-            }
-        ],
-        response_format: {
-            type: 'json_schema',
-            json_schema: {
-                strict: true,
-                name: 'Course Map',
-                schema: {
-                    course_title: { type: 'string' },
-                    course_description: { type: 'string' },
-                    duration_weeks: { type: 'number' },
-                    level: { type: 'string' },
-                    weeks: {
-                        type: 'array',
-                        items: {
-                            type: 'object',
-                            properties: {
-                                week_number: { type: 'number' },
-                                topics: {
-                                    type: 'array',
-                                    items: {
-                                        type: 'object',
-                                        properties: {
-                                            topic_title: { type: 'string' },
-                                            lectures: { type: 'array', items: { type: 'string' } },
-                                            quiz: { type: 'string' }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    final_assessment: { type: 'string' }
+  // generate response
+  const response = await openaiClient.chat.completions.create({
+    model: "deepseek/deepseek-chat-v3-0324:free",
+    messages: [
+      {
+        role: "system",
+        content: SYSTEM_PROMPT
+      },
+      {
+        role: "user",
+        content: prompt
+      }
+    ],
+    response_format: {
+      type: 'json_schema',
+      json_schema: {
+        strict: true,
+        name: 'Course Map',
+        schema: {
+          course_title: { type: 'string' },
+          course_description: { type: 'string' },
+          duration_weeks: { type: 'number' },
+          level: { type: 'string' },
+          weeks: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                week_number: { type: 'number' },
+                topics: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      topic_title: { type: 'string' },
+                      lectures: { type: 'array', items: { type: 'string' } },
+                      quiz: { type: 'string' }
+                    }
+                  }
                 }
+              }
             }
+          },
+          final_assessment: { type: 'string' }
         }
+      }
+    }
+  });
+
+  const generatedMap = response.choices[0].message.content;
+  if (!generatedMap || generatedMap.length === 0) {
+    throw new ApiError(500, "Failed to generate valid course map");
+  }
+
+  // courseMap structure
+  let courseMap = JSON.parse(generatedMap);
+  // content counts
+  let totalLectures = 0;
+  let totalQuizzes = 0;
+
+  // Add keys and labels to lectures and quizzes
+  courseMap.weeks.forEach((week: any, index: number) => {
+    week.week_number = index + 1; // Ensure week numbers start from 1
+    week.topics.forEach((topic: any) => {
+      topic.lectures = topic.lectures.map((lecture: string) => ({
+        label: lecture.trim(),
+        Key: generateCourseKey(lecture.trim())
+      }));
+      topic.quiz = { label: topic.quiz.trim(), Key: generateCourseKey(topic.quiz.trim()) };
+      totalLectures += topic.lectures.length;
+      totalQuizzes += 1;
     });
+  })
+  courseMap.final_assessment = { label: courseMap.final_assessment.trim(), Key: generateCourseKey(courseMap.final_assessment.trim()) };
 
-    const generatedMap = response.choices[0].message.content;
-    if (!generatedMap || generatedMap.length === 0) {
-        throw new ApiError(500, "Failed to generate valid course map");
-    }
+  courseMap.course_title = courseMap.course_title.trim();
+  courseMap.course_description = courseMap.course_description.trim();
+  courseMap.totalLectures = totalLectures;
+  courseMap.totalQuizzes = totalQuizzes;
 
-    // courseMap structure
-    let courseMap = JSON.parse(generatedMap);
-    // content counts
-    let totalLectures = 0;
-    let totalQuizzes = 0;
 
-    // Add keys and labels to lectures and quizzes
-    courseMap.weeks.forEach((week: any, index: number) => {
-        week.week_number = index + 1; // Ensure week numbers start from 1
-        week.topics.forEach((topic: any) => {
-            topic.lectures = topic.lectures.map((lecture: string) => ({
-                label: lecture.trim(),
-                Key: generateCourseKey(lecture.trim())
-            }));
-            topic.quiz = { label: topic.quiz.trim(), Key: generateCourseKey(topic.quiz.trim()) };
-            totalLectures += topic.lectures.length;
-            totalQuizzes += 1;
-        });
-    })
-    courseMap.final_assessment = { label: courseMap.final_assessment.trim(), Key: generateCourseKey(courseMap.final_assessment.trim()) };
+  if (!courseMap) {
+    throw new ApiError(500, "Failed to create course");
+  }
 
-    courseMap.course_title = courseMap.course_title.trim();
-    courseMap.course_description = courseMap.course_description.trim();
+  // create the course generation room
+  let room;
+  if (roomId)
+    room = await CourseGenRoom.findById(roomId);
+  else {
+    room = await CourseGenRoom.create({
+      userId,
+      title: courseMap.course_title
+    });
+  }
 
-    const course = await Course.create({
-        key: generateCourseKey(courseMap.course_title),
-        studentId: userId,
-        title: courseMap.course_title,
-        description: courseMap.course_description,
-        level: courseMap.level || "Basic to Advanced",
-        course_weeks: courseMap.duration_weeks,
-        courseMap: courseMap.weeks,
-        final_assessment: courseMap.final_assessment,
-        contentCounts: {
-            lectures: totalLectures,
-            quizzes: totalQuizzes,
-            assessments: 1,
-            exercises: 0
-        },
-    })
+  // create the user message using prompt
+  await CourseGenMessage.create({
+    roomId: room._id,
+    userId,
+    content: {
+      message: prompt
+    },
+    isAIResponse: false
+  });
 
-    if (!course) {
-        throw new ApiError(500, "Failed to create course");
-    }
+  // create the ai response with course map
+  await CourseGenMessage.create({
+    roomId: room._id,
+    userId,
+    content: {
+      courseMap
+    },
+    isAIResponse: true
+  })
 
-    return NextResponse.json(new ApiResponse(200, course, "Course created successfully!"));
+
+  return NextResponse.json(new ApiResponse(200, courseMap, "Course created successfully!"));
+});
+
+
+// create course using course map
+export const createCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const userId = context?.userId!;
+  const { courseMap, roomId, messageId } = await req.json();
+  if (!courseMap || !courseMap.weeks || courseMap.weeks.length === 0) {
+    throw new ApiError(400, "Invalid course map provided");
+  }
+
+  // create course
+  const course = await Course.create({
+    key: generateCourseKey(courseMap.course_title),
+    studentId: userId,
+    title: courseMap.course_title,
+    description: courseMap.course_description,
+    level: courseMap.level || "Basic to Advanced",
+    course_weeks: courseMap.duration_weeks,
+    courseMap: courseMap.weeks,
+    final_assessment: courseMap.final_assessment,
+    contentCounts: {
+      lectures: courseMap.totalLectures,
+      quizzes: courseMap.totalQuizzes,
+      assessments: 1,
+      exercises: 0
+    },
+  })
+
+  if (!course) {
+    throw new ApiError(500, "Failed to create course");
+  }
+
+  // update course generation room
+  await CourseGenRoom.findByIdAndUpdate(roomId, {
+    isCourseActive: true,
+    activeCourseId: course._id
+  },
+    { new: true }
+  );
+
+  // update course generation message
+  await CourseGenMessage.findByIdAndUpdate(messageId, {
+    isMapUsed: true
+  }, { new: true });
+
+  return NextResponse.json(new ApiResponse(200, course, "Course created successfully!"));
 })
+
+// update course
+export const updateCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const userId = context?.userId!;
+  const { courseId, courseMap } = await req.json();
+  if (!courseId || !courseMap) {
+    throw new ApiError(400, "Course ID and updates are required");
+  }
+
+  // find the course and update it
+  const course = await Course.findByIdAndUpdate(courseId, {
+    key: generateCourseKey(courseMap.course_title),
+    studentId: userId,
+    title: courseMap.course_title,
+    description: courseMap.course_description,
+    level: courseMap.level || "Basic to Advanced",
+    course_weeks: courseMap.duration_weeks,
+    courseMap: courseMap.weeks,
+    final_assessment: courseMap.final_assessment,
+    contentCounts: {
+      lectures: courseMap.totalLectures,
+      quizzes: courseMap.totalQuizzes,
+      assessments: 1,
+      exercises: 0
+    },
+  }, { new: true });
+
+  if (!course) {
+    throw new ApiError(404, "Course not found");
+  }
+
+  return NextResponse.json(new ApiResponse(200, course, "Course updated successfully!"));
+});
