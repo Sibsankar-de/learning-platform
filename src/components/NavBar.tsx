@@ -5,7 +5,7 @@ import { log } from 'console'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { FaBell, FaBookOpen, FaRegBell } from "react-icons/fa";
-import { Button } from './ui/Button'
+import { Button } from './ui/button'
 import { RiRobot2Fill, RiRobot2Line } from 'react-icons/ri'
 
 export const NavBar = () => {

@@ -6,7 +6,7 @@ import clsx from 'clsx';
 type ButtonProps = {
   children: React.ReactNode,
   className?: string,
-  variant?: 'primary' | 'secondary' | 'ghost',
+  variant?: 'primary' | 'secondary' | 'ghost' | "none" | 'nav',
   onClick?: () => void,
   disabled?: boolean,
 }
@@ -15,7 +15,8 @@ export const Button = ({ children, className, variant = 'primary', onClick, disa
   const variants: Record<string, string> = {
     "primary": "bg-[var(--primary)] text-[var(--foreground)]",
     "secondary": "bg-[var(--secondary)] text-[var(--foreground)]",
-    "ghost" : "bg-transparent border-4 border-[var(--secondary)] text-[var(--foreground)] "
+    "ghost" : "bg-transparent border-4 border-[var(--secondary)] text-[var(--foreground)] ",
+    "nav" : "bg-transparent text-[var(--foreground)] hover:bg-[#77777725] !rounded-full active:bg-[#77777750]",
   }
 
   return (
