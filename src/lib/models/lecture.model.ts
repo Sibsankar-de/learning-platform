@@ -1,0 +1,74 @@
+import mongoose, { models, Schema } from "mongoose";
+
+const lectureSchema = new Schema({
+    lectureKey: {
+        type: String,
+        required: true
+    },
+    courseId: {
+        type: mongoose.Types.ObjectId,
+        ref: "Course",
+        required: true
+    },
+    studentId: {
+        type: mongoose.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    title: {
+        type: String,
+        required: true
+    },
+    description: {
+        type: String
+    },
+    thumbnail: {
+        type: String
+    },
+    contentArray: {
+        type: [Schema.Types.Mixed],
+        default: []
+    },
+    audioArray: {
+        type: [Schema.Types.Mixed],
+        default: []
+    },
+    completionTime: {
+        estimated: {
+            type: Number
+        },
+        actual: {
+            type: Number
+        }
+    },
+    completedTime: {
+        type: Number
+    },
+    isCompleted: {
+        type: Boolean,
+        default: false
+    },
+    resources: {
+        type: [String],
+        default: []
+    },
+    consistancyScore: {
+        type: Number
+    },
+    startDate: {
+        type: Date
+    },
+    endDate: {
+        type: Date
+    },
+    feedback: {
+        type: [Schema.Types.Mixed],
+        default: []
+    }
+}, { timestamps: true });
+
+if (process.env.NODE_ENV === "development" && models.Lecture) {
+    delete models.Lecture;
+}
+
+export const Lecture = models.Lecture || mongoose.model("Lecture", lectureSchema);
