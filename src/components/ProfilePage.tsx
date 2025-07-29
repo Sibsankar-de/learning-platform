@@ -1,3 +1,6 @@
+"use client";
+
+
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -8,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
-import { Separator } from "./ui/separator";
+import { Separator } from "./ui/seperator";
 import { ScrollArea } from "./ui/scroll-area";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useRouter } from "./Router";
