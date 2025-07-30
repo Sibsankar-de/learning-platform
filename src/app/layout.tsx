@@ -32,14 +32,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-         <ThemeProvider attribute="class">
-        <RouterProvider>
-        <NavBar/>
-             {children}
-   
-        </RouterProvider>
+        <ThemeProvider attribute="class">
+          <RouterProvider>
+            <NavBar />
+            {children}
+
+          </RouterProvider>
         </ThemeProvider>
-        
+
       </body>
     </html>
   );
