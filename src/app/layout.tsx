@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
-import { ProfilePage } from "@/components/ProfilePage";
+
 import { RouterProvider } from "@/components/Router";
 import { ThemeProvider } from "next-themes";
 // import { Providers } from './providers';
@@ -28,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+  <html lang="en" className="dark" style={{ colorScheme: "dark" }}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -36,7 +36,6 @@ export default function RootLayout({
         <RouterProvider>
         <NavBar/>
              {children}
-   
         </RouterProvider>
         </ThemeProvider>
         

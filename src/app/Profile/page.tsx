@@ -1,20 +1,17 @@
 "use client";
 
-
 import { useState } from "react";
-import { Button } from "./ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Badge } from "./ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { Textarea } from "./ui/textarea";
-import { Separator } from "./ui/seperator";
-import { ScrollArea } from "./ui/scroll-area";
-import { ImageWithFallback } from "./figma/ImageWithFallback";
-import { useRouter } from "./Router";
+import { Button } from "../../components/ui/Button";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Badge } from "../../components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "../../components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { Textarea } from "../../components/ui/textarea";
+import { ImageWithFallback } from "../../components/ui/ImageWithFallback";
+import { useRouter } from "../../components/Router";
 import {
   ArrowLeft,
   Edit,
@@ -36,6 +33,8 @@ import {
   Trash2,
   Eye
 } from "lucide-react";
+
+
 
 // Mock user data
 const mockUser = {
@@ -155,7 +154,7 @@ const mockCompletedCourses = [
   }
 ];
 
-export function ProfilePage() {
+export default function ProfilePage() {
   const { navigateTo } = useRouter();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isAddingProject, setIsAddingProject] = useState(false);
@@ -205,9 +204,9 @@ export function ProfilePage() {
       <div className="border-b border-border">
         <div className="max-w-6xl mx-auto p-6">
           <Button
-            variant="ghost"
+            variant="secondary"
             onClick={() => navigateTo("home")}
-            className="mb-4"
+            className="p-2"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Dashboard
