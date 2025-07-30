@@ -14,15 +14,14 @@ import { sendMail } from "../utils/send-mail";
 // create user
 export const createUser = asyncHandler(async (req: NextRequest) => {
     const body = await req.json();
-    const { fullName, userName, email, password, phoneNo, countryCode } = body;
+    const { fullName, userName, email, password } = body;
 
-    if ([fullName, userName, email, password, phoneNo, countryCode].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if ([fullName, userName, email, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
     const existedUser = await User.findOne({
         $or: [
             { userName },
-            { email },
-            { phoneNo }
+            { email }
         ]
     });
     if (existedUser) throw new ApiError(402, "User already exist");
@@ -31,8 +30,6 @@ export const createUser = asyncHandler(async (req: NextRequest) => {
         fullName,
         userName,
         email,
-        phoneNo,
-        countryCode,
         password,
         authBy: 'local'
     })
@@ -47,18 +44,20 @@ export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context
     const { userId } = context!;
     const { phoneNo, countryCode, userName } = await req.json();
 
-    if ([phoneNo, countryCode, userName].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if ([phoneNo, countryCode].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
     const user = await User.findById(userId);
     if (!user) throw new ApiError(402, "User not found");
+    if (!user.userName && !userName) throw new ApiError(400, "Username is required");
 
     // check for new email 
     const userByNewUserName = await User.findOne({ userName });
-    if (userByNewUserName) throw new ApiError(402, "Username is already in use");
+    if (userByNewUserName && user.userName !== userName) throw new ApiError(402, "Username is already in use");
 
     user.phoneNo = phoneNo;
     user.countryCode = countryCode;
-    user.userName = userName;
+    if (userName)
+        user.userName = userName;
 
     await user.save({ validateBeforeSave: false });
 
@@ -94,7 +93,7 @@ export const cookieOptions = {
 export const loginUser = asyncHandler(async (req: NextRequest) => {
     const { userKey, password } = await req.json();
 
-    if ([userKey, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if (!userKey || !password) throw new ApiError(400, "All fields are required");
 
     // check email
     const user = await User.findOne({
@@ -117,7 +116,13 @@ export const loginUser = asyncHandler(async (req: NextRequest) => {
     (await cookies()).set('accessToken', accessToken, cookieOptions);
     (await cookies()).set('refreshToken', refreshToken, cookieOptions);
 
-    return NextResponse.json(new ApiResponse(200, {}, "User logged in"))
+    // check if user has phone number and username
+    let isAllDetailsFilled = false;
+    if (user.phoneNo && user.userName) {
+        isAllDetailsFilled = true;
+    }
+
+    return NextResponse.json(new ApiResponse(200, { redirectToHome: isAllDetailsFilled }, "User logged in"))
 
 });
 

@@ -12,7 +12,8 @@ declare namespace NodeJS {
         CLOUDINARY_API_SECRET: string;
         CLOUDINARY_API_KEY: string;
         CLOUDINARY_FOLDER: string;
-        OPENROUTER_KEY: string;
+        OPENROUTER_API_KEY: string;
+        OPENAI_API_KEY: string;
         OAUTH_CLIENT_ID: string;
         OAUTH_CLIENT_SECRET: string;
         OAUTH_CLIENT_ORIGIN: string;
