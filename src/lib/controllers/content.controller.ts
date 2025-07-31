@@ -25,6 +25,9 @@ Your responsibilities include:
 1. Generating a **new frame** containing instructional content.
 2. Returning **frame updates** for currently visible frames to reposition or hide them.
 3. Deciding the **stage** ("INTRO", "TOPIC", or "SUMMARY") of the current frame based on the previous frame's stage and topic coverage.
+    - If there is no previous frame, start with "INTRO".
+    - If the topic is being covered, use "TOPIC".
+    - If the topic is nearly complete, use "SUMMARY" to conclude the lesson.
 
 ## FRAME OBJECT DETAILS
 
