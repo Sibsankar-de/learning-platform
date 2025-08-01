@@ -26,7 +26,7 @@ You are a professional course designer. Generate comprehensive course maps in JS
 
 1. Course Structure:
 - Organize content hierarchically: Weeks → Topics → (Lectures + Quizzes)
-- Each week must contain atleast 3-4 topics
+- Each week must contain at least 3-4 topics
 - Each topic must include:
   * 2-4 lecture titles covering subtopics
   * 1 quiz (placed mid-topic or end-of-topic)
@@ -50,12 +50,18 @@ You are a professional course designer. Generate comprehensive course maps in JS
 - Quizzes should test practical application
 - Final assessment should be comprehensive (project/exam/case study)
 
-5. Existing Course Map Handling:
+5. Estimated Time Requirements:
+- For each lecture, the "time_estimate" must be a number representing the number of minutes (e.g., 15), between 5 and 20 (inclusive).
+- Do NOT include "min", "minutes", or any text—just the number.
+- Do NOT include "time_estimate" for quizzes or the final assessment.
+- If more content is needed, add more lectures instead of increasing the time_estimate above 20.
+
+6. Existing Course Map Handling:
 - If a course map is provided in the CONTEXT, update and enhance it according to the user's requirements and instructions.
 - Ensure the updated course map follows all guidelines above and maintains the required JSON schema.
 - Only modify relevant sections based on the new prompt, preserving existing structure where appropriate.
 
-5. Output Format:
+7. Output Format:
 - Strictly use this JSON schema:
 json
 {
@@ -66,16 +72,19 @@ json
   "weeks": [
     {
       "week_number": "number",
+      "week_title": "string (generated based on input)",
       "topics": [
         {
           "topic_title": "string",
-          "lectures": ["string"],
-          "quiz": "string"
+          "lectures": [
+            { "title": "string", "time_estimate": "number (e.g. 15)" }
+          ],
+          "quiz": { "title": "string" }
         }
       ]
     }
   ],
-  "final_assessment": "string"
+  "final_assessment": { "title": "string" }
 }
 
 EXAMPLE
@@ -89,50 +98,52 @@ OUTPUT:
   "weeks": [
     {
       "week_number": 1,
+      "week_title": "Introduction to Data Science",
       "topics": [
         {
           "topic_title": "Python for Data Analysis",
           "lectures": [
-            "Pandas Basics",
-            "Data Cleaning Techniques",
-            "Data Visualization with Matplotlib"
+            { "title": "Pandas Basics", "time_estimate": 15 },
+            { "title": "Data Cleaning Techniques", "time_estimate": 10 },
+            { "title": "Data Visualization with Matplotlib", "time_estimate": 20 }
           ],
-          "quiz": "Python Data Analysis Quiz"
+          "quiz": { "title": "Python Data Analysis Quiz" }
         },
         {
           "topic_title": "Statistics Essentials",
           "lectures": [
-            "Descriptive Statistics",
-            "Probability Distributions"
+            { "title": "Descriptive Statistics", "time_estimate": 10 },
+            { "title": "Probability Distributions", "time_estimate": 15 }
           ],
-          "quiz": "Statistics Quiz"
+          "quiz": { "title": "Statistics Quiz" }
         }
       ]
     },
     {
       "week_number": 2,
+      "week_title": "Machine Learning Basics",
       "topics": [
         {
           "topic_title": "Machine Learning Basics",
           "lectures": [
-            "Introduction to Supervised Learning",
-            "Linear Regression"
+            { "title": "Introduction to Supervised Learning", "time_estimate": 20 },
+            { "title": "Linear Regression", "time_estimate": 15 }
           ],
-          "quiz": "ML Basics Quiz"
+          "quiz": { "title": "ML Basics Quiz" }
         },
         {
           "topic_title": "Data Science Project",
           "lectures": [
-            "Project Setup",
-            "Data Exploration",
-            "Model Building"
+            { "title": "Project Setup", "time_estimate": 10 },
+            { "title": "Data Exploration", "time_estimate": 15 },
+            { "title": "Model Building", "time_estimate": 20 }
           ],
-          "quiz": "Project Review"
+          "quiz": { "title": "Project Review" }
         }
       ]
     }
   ],
-  "final_assessment": "Data Science Capstone Project"
+  "final_assessment": { "title": "Data Science Capstone Project" }
 }
 
 CONTEXT: ${suggestion}
@@ -166,21 +177,46 @@ CONTEXT: ${suggestion}
               type: 'object',
               properties: {
                 week_number: { type: 'number' },
+                week_title: { type: 'string' },
                 topics: {
                   type: 'array',
                   items: {
                     type: 'object',
                     properties: {
                       topic_title: { type: 'string' },
-                      lectures: { type: 'array', items: { type: 'string' } },
-                      quiz: { type: 'string' }
-                    }
+                      lectures: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            title: { type: 'string' },
+                            time_estimate: { type: 'number' }
+                          },
+                          required: ['title', 'time_estimate']
+                        }
+                      },
+                      quiz: {
+                        type: 'object',
+                        properties: {
+                          title: { type: 'string' }
+                        },
+                        required: ['title']
+                      }
+                    },
+                    required: ['topic_title', 'lectures', 'quiz']
                   }
                 }
-              }
+              },
+              required: ['week_number', 'week_title', 'topics']
             }
           },
-          final_assessment: { type: 'string' }
+          final_assessment: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' }
+            },
+            required: ['title']
+          }
         }
       }
     }
@@ -196,26 +232,32 @@ CONTEXT: ${suggestion}
   // content counts
   let totalLectures = 0;
   let totalQuizzes = 0;
+  let totalLectureTime = 0;
 
   // Add keys and labels to lectures and quizzes
   courseMap.weeks.forEach((week: any, index: number) => {
     week.week_number = index + 1; // Ensure week numbers start from 1
+    week.week_key = generateCourseKey(week.week_title.trim());
     week.topics.forEach((topic: any) => {
-      topic.lectures = topic.lectures.map((lecture: string) => ({
-        label: lecture.trim(),
-        Key: generateCourseKey(lecture.trim())
+      topic.lectures = topic.lectures.map((lecture: Record<string, any>) => ({
+        ...lecture,
+        label: lecture.title.trim(),
+        Key: generateCourseKey(lecture.title.trim())
       }));
-      topic.quiz = { label: topic.quiz.trim(), Key: generateCourseKey(topic.quiz.trim()) };
+      topic.quiz = { ...topic.quiz, label: topic.quiz.title.trim(), Key: generateCourseKey(topic.quiz.title.trim()) };
       totalLectures += topic.lectures.length;
       totalQuizzes += 1;
+      totalLectureTime += topic.lectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
     });
   })
-  courseMap.final_assessment = { label: courseMap.final_assessment.trim(), Key: generateCourseKey(courseMap.final_assessment.trim()) };
+  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), Key: generateCourseKey(courseMap.final_assessment.title.trim()) };
 
+  // add additional properties to courseMap
   courseMap.course_title = courseMap.course_title.trim();
   courseMap.course_description = courseMap.course_description.trim();
   courseMap.totalLectures = totalLectures;
   courseMap.totalQuizzes = totalQuizzes;
+  courseMap.totalLectureTime = totalLectureTime;
 
 
   if (!courseMap) {
@@ -261,7 +303,12 @@ CONTEXT: ${suggestion}
 // create course using course map
 export const createCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
   const userId = context?.userId!;
-  const { courseMap, roomId, messageId } = await req.json();
+  const { map, roomId, messageId } = await req.json();
+
+  // get course map from message if not provided
+  const message = await CourseGenMessage.findById(messageId);
+  const courseMap = map || message?.content?.courseMap;
+  // validate course map
   if (!courseMap || !courseMap.weeks || courseMap.weeks.length === 0) {
     throw new ApiError(400, "Invalid course map provided");
   }
@@ -273,7 +320,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     title: courseMap.course_title,
     description: courseMap.course_description,
     level: courseMap.level || "Basic to Advanced",
-    course_weeks: courseMap.duration_weeks,
+    total_weeks: courseMap.duration_weeks,
     courseMap: courseMap.weeks,
     final_assessment: courseMap.final_assessment,
     contentCounts: {
@@ -282,6 +329,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
       assessments: 1,
       exercises: 0
     },
+    totalLectureTime: courseMap.totalLectureTime
   })
 
   if (!course) {
@@ -307,7 +355,11 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
 // update course
 export const updateCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
   const userId = context?.userId!;
-  const { courseId, courseMap } = await req.json();
+  const { courseId, map, messageId } = await req.json();
+  // get course map from message if not provided
+  const message = await CourseGenMessage.findById(messageId);
+  const courseMap = map || message?.content?.courseMap;
+  // validate course map
   if (!courseId || !courseMap) {
     throw new ApiError(400, "Course ID and updates are required");
   }
@@ -319,7 +371,7 @@ export const updateCourse = asyncHandler(async (req: NextRequest, context: Middl
     title: courseMap.course_title,
     description: courseMap.course_description,
     level: courseMap.level || "Basic to Advanced",
-    course_weeks: courseMap.duration_weeks,
+    total_weeks: courseMap.duration_weeks,
     courseMap: courseMap.weeks,
     final_assessment: courseMap.final_assessment,
     contentCounts: {
@@ -328,6 +380,7 @@ export const updateCourse = asyncHandler(async (req: NextRequest, context: Middl
       assessments: 1,
       exercises: 0
     },
+    totalLectureTime: courseMap.totalLectureTime
   }, { new: true });
 
   if (!course) {

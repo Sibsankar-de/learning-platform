@@ -90,7 +90,7 @@ const courseSchema = new Schema(
         level: {
             type: String,
         },
-        course_weeks: {
+        total_weeks: {
             type: Number,
         },
         courseMap: {
@@ -107,6 +107,10 @@ const courseSchema = new Schema(
         },
         contentCounts: contentCounts,
         completedContentCounts: contentCounts,
+        totalLectureTime: {
+            type: Number,
+            default: 0
+        },
         instructor: {
             type: String,
             required: true,
