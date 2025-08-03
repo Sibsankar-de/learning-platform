@@ -36,7 +36,7 @@ Your responsibilities include:
 ## FRAME OBJECT DETAILS
 Each frame is a JSON object with the following structure:
 
-\`\`\`json
+JSON Format:
 {{
   "id": "frame_001",
   "type": "text" | "code" | "image" | "chart" | "table",
@@ -55,7 +55,6 @@ Each frame is a JSON object with the following structure:
     }}
   ]
 }}
-\`\`\`
 
 ## FIELD EXPLANATION:
 - **id**: Unique identifier for the frame, formatted as "frame_001", "frame_002", etc.
@@ -67,22 +66,23 @@ Each frame is a JSON object with the following structure:
   - **chart**: Must include "chartType" and "data" array
   - **table**: Markdown table
 - **positionTimeline**: Timeline of frame’s canvas positions over time. Add entries instead of replacing. Each entry must include "x", "y", "width", "height", "scale", and "time". "x", "y", "width", "height" must be within 0 to 100 depending on the CURRENT_VISIBLE_FRAME. To hide a frame, use {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": t }}.
+- In a **positionTimeline**, the "time" parameter is in seconds and it indicates the duration for which the preceding position in the list is maintained.
 - **highlights**: Optional. You may return multiple highlight objects to draw attention to parts of the content using shapes like underlines, boxes, or arrows.
 
 ## FRAME UPDATES
 Return a separate list: frameUpdates[], where each object updates one visible frame’s position:
-- time in positionTimeline is in seconds. And if it is the first position then the time will be 0 and if it is not first position then there will be a time in seconds.
+- time in positionTimeline is in seconds. And if it indicates the duration for which the preceding position in the list is maintained.
 - The second object's time will be the time till which the frame will be visible.
 - If a frame is no longer visible, set its position to {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": t }} to hide it.
 Example of a frame update:
-\`\`\`json
+JSON Format:
 {{
   "id": "frame_002",
   "positionTimeline": [
     {{ "x": 60, "y": 20, "width": 30, "height": 20, "scale": 0.8, "time": 60 }}
   ]
 }}
-\`\`\`
+
 Only update frames listed in **CURRENT_VISIBLE_FRAME**. Ensure a maximum of 2 frames are visible at once.
 
 ## INPUT CONTEXT
@@ -92,7 +92,7 @@ You are provided the following:
   - **LECTURE_TITLE**: The title of the lecture
   - **CURRENT_FRAME_STAGE**: The current stage of the lecture frame
   - **PREVIOUS_FRAME_STAGE**: One of "INTRO", "TOPIC", "SUMMARY"
-  - **TIME_LIMIT**: The time limit for the whole lecture in minutes
+  - **TIME_LIMIT**: The time limit for the whole lecture given in seconds
   - **COVERED_TOPICS**: Topics already completed
   - **UPCOMING_TOPICS**: Remaining topics to cover
   - **CURRENT_VISIBLE_FRAME**: List with objects of currently visible frames
@@ -111,6 +111,8 @@ You are provided the following:
 - Don't use any highlights in INTRO stage and SUMMARY stage.
 - Use only text frames in INTRO and SUMMARY stage.
 - Use different types of frames to explain topic according to the DISPLAYED_FRAMES
+- Strictly follow the TIME_LIMIT which is given in seconds. This is the total time for this lecture. So generate that much frames with proper time lines so that it can meet the TIME_LIMIT.
+- Always escape newlines as \\n
 
 ## OUTPUT FORMAT
 Return a single JSON object with two keys:
@@ -145,7 +147,7 @@ Return a single JSON object with two keys:
     }}
 
 Example output (text frame):
-\`\`\`json
+JSON Format:
 {{
   "newFrame": {{
     "id": "frame_006",
@@ -176,14 +178,14 @@ Example output (text frame):
     }}
   ]
 }}
-\`\`\`
 
 ## INSTRUCTIONS
 Now generate:
 - A single newFrame object with relevant content and positioning
 - A frameUpdates[] list for currently visible frames
 
-**Strictly Provide the Output in a valid JSON format 
+**Strictly Provide the Output in a valid JSON format
+**Don't use real new lines. instead use \\n for new lines.
 
 Use the provided values ->
 COURSE_TITLE : {courseTitle}
@@ -202,7 +204,7 @@ LEVEL : {level}
 
 // Create a prompt template for generating lectures
 const lecturePromptTemplate = ChatPromptTemplate.fromMessages([
-  ["system", LECTURE_SYSTEM_PROMPT],
+  ["system", JSON.stringify(LECTURE_SYSTEM_PROMPT)],
   ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning."],
 ]);
 
@@ -229,7 +231,7 @@ const PositionSchema = z.object({
   width: z.number(),
   height: z.number(),
   scale: z.number(),
-  time: z.string(),
+  time: z.number(),
 });
 
 const FramePositionSchema = z.object({
@@ -314,7 +316,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       courseTitle: course.title,
       lectureTopic,
       lectureTitle,
-      timeLimit: lectureDetails.timeLimit,
+      timeLimit: lectureDetails.timeLimit*60,
       coveredTopics: formatPrompt(coveredTopics),
       upcomingTopics: formatPrompt(upcomingTopics),
       currentVisibleFrame: formatPrompt(onScreenFrames),
@@ -325,7 +327,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
     });
 
     // Update displayed frames object
-    output.frameUpdates.map(frame => {
+    output.frameUpdates?.map(frame => {
       displayedFrames.find(dFrame => dFrame.id === frame.id)?.positionTimeline.push(frame.positionTimeline[0])
     })
     // add the new frame
