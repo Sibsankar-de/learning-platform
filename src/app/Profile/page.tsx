@@ -11,7 +11,7 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
 import { ImageWithFallback } from "../../components/ui/ImageWithFallback";
-import { useRouter } from "../../components/Router";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Edit,
@@ -155,7 +155,7 @@ const mockCompletedCourses = [
 ];
 
 export default function ProfilePage() {
-  const { navigateTo } = useRouter();
+ 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isAddingProject, setIsAddingProject] = useState(false);
   const [user, setUser] = useState(mockUser);
@@ -198,6 +198,8 @@ export default function ProfilePage() {
     setProjects(projects.filter(p => p.id !== projectId));
   };
 
+  const router=useRouter();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -205,7 +207,7 @@ export default function ProfilePage() {
         <div className="max-w-6xl mx-auto p-6">
           <Button
             variant="secondary"
-            onClick={() => navigateTo("home")}
+            onClick={() => router.push('/')}
             className="p-2"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />

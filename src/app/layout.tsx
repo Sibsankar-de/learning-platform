@@ -5,7 +5,8 @@ import { NavBar } from "@/components/NavBar";
 
 import { RouterProvider } from "@/components/Router";
 import { ThemeProvider } from "next-themes";
-// import { Providers } from './providers';
+import { NotificationProvider } from "@/components/NotificationPanel";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,11 +33,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-         <ThemeProvider attribute="class">
-        <RouterProvider>
-        <NavBar/>
-             {children}
-        </RouterProvider>
+        <ThemeProvider attribute="class">
+          <NotificationProvider> {/* ✅ Wrap here */}
+            <RouterProvider>
+              <NavBar />
+              {children}
+            </RouterProvider>
+          </NotificationProvider>
         </ThemeProvider>
 
       </body>

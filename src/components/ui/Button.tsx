@@ -8,7 +8,7 @@ type ButtonProps = {
   children: React.ReactNode,
   className?: string,
   variant?: 'primary' | 'secondary' | 'ghost' | "none" | 'nav' | 'destructive',
-  onClick?: () => void,
+    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void,
   disabled?: boolean,
 }
 
