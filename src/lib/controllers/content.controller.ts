@@ -8,7 +8,8 @@ import { Course } from "../models/course.model";
 import { ChatOpenAI } from "@langchain/openai";
 import { RunnableSequence } from "@langchain/core/runnables"
 import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { z } from "zod";
+import { OutputFixingParser, StructuredOutputParser } from "langchain/output_parsers";
+import { string, z } from "zod";
 import { Lecture } from "../models/lecture.model";
 
 // configure langchain with openAi
@@ -100,6 +101,7 @@ You are provided the following:
   - **LEVEL**: One of "beginner", "intermediate", or "advanced" (default to "beginner")
 
 ## STRICT RULES AND LOGIC
+- Strictly follow the proper JSON format for outputs
 - If CURRENT_STAGE is given then use it as it is other wise:
   - You must decide the current stage dynamically using **PREVIOUS_FRAME_STAGE** and content coverage:
     - Start with "INTRO"
@@ -112,7 +114,7 @@ You are provided the following:
 - Use only text frames in INTRO and SUMMARY stage.
 - Use different types of frames to explain topic according to the DISPLAYED_FRAMES
 - Strictly follow the TIME_LIMIT which is given in seconds. This is the total time for this lecture. So generate that much frames with proper time lines so that it can meet the TIME_LIMIT.
-- Always escape newlines as \\n
+- The data inside the content object must follow the valid JSON structure.
 
 ## OUTPUT FORMAT
 Return a single JSON object with two keys:
@@ -134,7 +136,7 @@ Return a single JSON object with two keys:
 3. TYPE : code
     "content": {{
       "language": "Programming laguage used (eg- js, ts, python etc)",
-      "data": "code in proper markdown block with language highlight"
+      "data": "code in the following language"
     }},
 3. TYPE : table
     "content": {{
@@ -154,7 +156,7 @@ JSON Format:
     "type": "text",
     "stage": "TOPIC",
     "content": {{
-      "data": "### Understanding If-Else Statements\n\nThe \`if-else\` statement allows your program to make decisions based on conditions.\n\n**Syntax:**\n\`\`\`python\nif condition:\n    # code block\nelse:\n    # alternative code block\n\`\`\`\n\n- Use \`if\` to check a condition.\n- Use \`else\` to provide an alternative when the condition is false."
+      "data": "### Understanding If-Else Statements\\n\\nThe \`if-else\` statement allows your program to make decisions based on conditions.\\n\\n**Syntax:**\\n \`\`\`python\\nif condition:\\n    # code block\\nelse:\\n    # alternative code block\\n \`\`\` \\n\\n- Use \`if\` to check a condition.\\n- Use \`else\` to provide an alternative when the condition is false."
     }},
     "positionTimeline": [
       {{ "x": 20, "y": 30, "width": 60, "height": 40, "scale": 1, "time": 120 }}
@@ -253,6 +255,9 @@ const OutputSchema = z.object({
   frameUpdates: z.array(FramePositionSchema),
 });
 
+// Output parser
+const lectureParser = StructuredOutputParser.fromZodSchema(OutputSchema);
+
 // convert the object data to the langchain supported prompt format
 function formatPrompt(obj: any) {
   return JSON.stringify(obj).replaceAll("{", "{{").replaceAll("}", "}}");
@@ -305,20 +310,26 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   }
 
   // Setting up the chain
+  // partialize the prompt template
+  const partialedPrompt = await lecturePromptTemplate.partial({
+    courseTitle: course.title,
+    lectureTopic,
+    lectureTitle,
+    timeLimit: String(lectureDetails.timeLimit * 60),
+    coveredTopics: formatPrompt(coveredTopics),
+    upcomingTopics: formatPrompt(upcomingTopics),
+  });
+  // Set the sequences
   const lectureChain = RunnableSequence.from([
-    lecturePromptTemplate,
-    lectureModel.withStructuredOutput(OutputSchema)
-  ])
+    partialedPrompt,
+    lectureModel.withConfig({
+      response_format: { type: "json_object" } // Force JSON output
+    })
+  ]).pipe(lectureParser)
   // Run the chain with the required input props
   // Loop the stages till getting SUMMARY stage
   while (frameStage !== "SUMMARY") {
     const output = await lectureChain.invoke({
-      courseTitle: course.title,
-      lectureTopic,
-      lectureTitle,
-      timeLimit: lectureDetails.timeLimit*60,
-      coveredTopics: formatPrompt(coveredTopics),
-      upcomingTopics: formatPrompt(upcomingTopics),
       currentVisibleFrame: formatPrompt(onScreenFrames),
       allFrames: formatPrompt(displayedFrames),
       currentStage: displayedFrames.length === 0 ? "INTRO" : "",
@@ -327,16 +338,18 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
     });
 
     // Update displayed frames object
-    output.frameUpdates?.map(frame => {
+    output?.frameUpdates?.map(frame => {
       displayedFrames.find(dFrame => dFrame.id === frame.id)?.positionTimeline.push(frame.positionTimeline[0])
-    })
+    });
     // add the new frame
     displayedFrames.push(output.newFrame);
     // update onscreen frames
-
+    onScreenFrames = displayedFrames.filter(frame => frame.positionTimeline[frame.positionTimeline.length - 1].x !== -1) || [];
     // update frame stage
     frameStage = output.newFrame.stage;
-    console.log(displayedFrames);
+
+    console.log(onScreenFrames);
+
 
   }
 
