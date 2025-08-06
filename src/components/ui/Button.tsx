@@ -7,8 +7,8 @@ import clsx from 'clsx';
 type ButtonProps = {
   children: React.ReactNode,
   className?: string,
-  variant?: 'primary' | 'secondary' | 'ghost' | "none" | 'nav' | 'destructive',
-    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void,
+  variant?: 'primary' | 'secondary' | 'ghost' | "none" | 'nav' | 'destructive' | 'outline',
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void,
   disabled?: boolean,
 }
 
@@ -16,14 +16,14 @@ export const Button = ({ children, className, variant = 'primary', onClick, disa
   const variants: Record<string, string> = {
     "primary": "bg-[var(--primary)] text-[var(--foreground)]",
     "secondary": "bg-[var(--secondary)] text-[var(--foreground)]",
-    "ghost" : "bg-transparent border-4 border-[var(--secondary)] text-[var(--foreground)] ",
-    "nav" : "bg-transparent text-[var(--foreground)] hover:bg-[#77777725] !rounded-full active:bg-[#77777750]",
+    "ghost": "bg-transparent border-4 border-[var(--secondary)] text-[var(--foreground)] ",
+    "nav": "bg-transparent text-[var(--foreground)] hover:bg-[#77777725] !rounded-full active:bg-[#77777750]",
     "destructive": "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-
+    "outline": ""
   }
 
   return (
-    <button className={clsx(className,variants[variant],'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-300 rounded-xl','flex items-center justify-center')}>
+    <button className={clsx(className, variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-300 rounded-xl', 'flex items-center justify-center')} onClick={onClick}>
       {children}
     </button>
   )

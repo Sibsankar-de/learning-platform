@@ -21,8 +21,8 @@ export const NavBar = () => {
   const profileSrc = user.profileImage
     ? user.profileImage
     : user.gender === "female"
-    ? "/default-female.jpg"
-    : "/default-male.jpg";
+      ? "/default-female.jpg"
+      : "/default-male.jpg";
 
   const isNotificationPage = firstSegment === "notifications";
   const isAssistant = firstSegment === "assistant";

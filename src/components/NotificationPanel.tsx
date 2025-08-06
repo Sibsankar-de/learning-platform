@@ -207,7 +207,6 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
             {!notification.isRead && (
               <Button
                 variant="ghost"
-                size="icon"
                 className="h-6 w-6 text-muted-foreground hover:text-foreground"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -258,7 +257,6 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
               </CardTitle>
               <Button
                 variant="ghost"
-                size="icon"
                 onClick={onClose}
                 className="h-8 w-8"
               >
@@ -269,7 +267,6 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
             {unreadCount > 0 && (
               <Button
                 variant="outline"
-                size="sm"
                 onClick={handleMarkAllAsRead}
                 className="w-fit"
               >
