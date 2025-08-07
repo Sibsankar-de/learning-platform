@@ -3,6 +3,11 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
 
+import { RouterProvider } from "@/components/Router";
+import { ThemeProvider } from "next-themes";
+import { NotificationProvider } from "@/components/NotificationPanel";
+
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -24,13 +29,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+  <html lang="en" className="dark" style={{ colorScheme: "dark" }}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <NavBar/>
-        {children}
-        
+        <ThemeProvider attribute="class">
+          <NotificationProvider> {/* ✅ Wrap here */}
+            <RouterProvider>
+              <NavBar />
+              {children}
+            </RouterProvider>
+          </NotificationProvider>
+        </ThemeProvider>
+
       </body>
     </html>
   );

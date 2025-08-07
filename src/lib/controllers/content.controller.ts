@@ -1,0 +1,358 @@
+// import OpenAI from "openai";
+import { asyncHandler } from "../utils/asynchandler";
+import { NextRequest, NextResponse } from "next/server";
+import { MiddlewareContext } from "../../../types/middleware";
+import { ApiResponse } from "../utils/response-handler";
+import { ApiError } from "../utils/error-handler";
+import { Course } from "../models/course.model";
+import { ChatOpenAI } from "@langchain/openai";
+import { RunnableSequence } from "@langchain/core/runnables"
+import { ChatPromptTemplate } from "@langchain/core/prompts";
+import { OutputFixingParser, StructuredOutputParser } from "langchain/output_parsers";
+import { string, z } from "zod";
+import { Lecture } from "../models/lecture.model";
+
+// configure langchain with openAi
+const lectureModel = new ChatOpenAI({
+  configuration: {
+    baseURL: "https://openrouter.ai/api/v1",
+    apiKey: process.env.OPENROUTER_API_KEY,
+  },
+  model: "deepseek/deepseek-chat-v3-0324:free",
+  temperature: 0.7,
+});
+
+// Define the system prompt for the lecture generation
+const LECTURE_SYSTEM_PROMPT = `
+You are a Teaching AI Agent designed to generate structured, visual, and time-based content for an educational canvas-based video system using Fabric.js in React. You generate "frames" that represent parts of a course, displayed on a visual canvas in a timed sequence.
+
+Your responsibilities include:
+1. Generating a **new frame** containing instructional content.
+2. Returning **frame updates** for currently visible frames to reposition or hide them.
+3. Deciding the **stage** ("INTRO", "TOPIC", or "SUMMARY") of the current frame based on the previous frame's stage and topic coverage.
+  - If DISPLAYED_FRAMES is empty then, start with "INTRO".
+  - If the topic is being covered, use "TOPIC".
+  - If the topic is nearly complete, use "SUMMARY" to conclude the lesson.
+
+## FRAME OBJECT DETAILS
+Each frame is a JSON object with the following structure:
+
+JSON Format:
+{{
+  "id": "frame_001",
+  "type": "text" | "code" | "image" | "chart" | "table",
+  "stage": "INTRO" | "TOPIC" | "SUMMARY",
+  "content": (varies by type),
+  "positionTimeline": [
+    {{ "x": number, "y": number, "width": number, "height": number, "scale": number, "time": number }}
+  ],
+  "highlights": [
+    {{
+      "type": "underline" | "box" | "arrow" | "circle",
+      "start": {{ "x": number, "y": number }},
+      "end": {{ "x": number, "y": number }},
+      "style": {{ "color": string, "thickness": number }},
+      "startTime": number, // Time in seconds when highlight starts respect to the frame start
+    }}
+  ]
+}}
+
+## FIELD EXPLANATION:
+- **id**: Unique identifier for the frame, formatted as "frame_001", "frame_002", etc.
+- **stage**: You must determine this dynamically from **PREVIOUS_FRAME_STAGE**, **COVERED_TOPICS**, **UPCOMING_TOPICS**, and progression. Use only one of "INTRO", "TOPIC", or "SUMMARY".
+- **content** depends on frame type:
+  - **text**: Markdown (supports LaTeX via $$...$$)
+  - **code**: Markdown code blocks with language tag
+  - **image**: Must include a "description" and "images" array of 1–2 scraped image URLs. description should be in Markdown format.
+  - **chart**: Must include "chartType" and "data" array
+  - **table**: Markdown table
+- **positionTimeline**: Timeline of frame’s canvas positions over time. Add entries instead of replacing. Each entry must include "x", "y", "width", "height", "scale", and "time". "x", "y", "width", "height" must be within 0 to 100 depending on the CURRENT_VISIBLE_FRAME. To hide a frame, use {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": t }}.
+- In a **positionTimeline**, the "time" parameter is in seconds and it indicates the duration for which the preceding position in the list is maintained.
+- **highlights**: Optional. You may return multiple highlight objects to draw attention to parts of the content using shapes like underlines, boxes, or arrows.
+
+## FRAME UPDATES
+Return a separate list: frameUpdates[], where each object updates one visible frame’s position:
+- time in positionTimeline is in seconds. And if it indicates the duration for which the preceding position in the list is maintained.
+- The second object's time will be the time till which the frame will be visible.
+- If a frame is no longer visible, set its position to {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": t }} to hide it.
+Example of a frame update:
+JSON Format:
+{{
+  "id": "frame_002",
+  "positionTimeline": [
+    {{ "x": 60, "y": 20, "width": 30, "height": 20, "scale": 0.8, "time": 60 }}
+  ]
+}}
+
+Only update frames listed in **CURRENT_VISIBLE_FRAME**. Ensure a maximum of 2 frames are visible at once.
+
+## INPUT CONTEXT
+You are provided the following:
+  - **COURSE_TITLE**: The title of the course
+  - **LECTURE_TOPIC**: The specific topic for this lecture
+  - **LECTURE_TITLE**: The title of the lecture
+  - **CURRENT_FRAME_STAGE**: The current stage of the lecture frame
+  - **PREVIOUS_FRAME_STAGE**: One of "INTRO", "TOPIC", "SUMMARY"
+  - **TIME_LIMIT**: The time limit for the whole lecture given in seconds
+  - **COVERED_TOPICS**: Topics already completed
+  - **UPCOMING_TOPICS**: Remaining topics to cover
+  - **CURRENT_VISIBLE_FRAME**: List with objects of currently visible frames
+  - **DISPLAYED_FRAMES**: List of all frames generated so far
+  - **LEVEL**: One of "beginner", "intermediate", or "advanced" (default to "beginner")
+
+## STRICT RULES AND LOGIC
+- Strictly follow the proper JSON format for outputs
+- If CURRENT_STAGE is given then use it as it is other wise:
+  - You must decide the current stage dynamically using **PREVIOUS_FRAME_STAGE** and content coverage:
+    - Start with "INTRO"
+    - Continue with "TOPIC"
+    - End with "SUMMARY" when you think the topic is complete and the ALL_FRAME meets the TIME_LIMIT.
+- Avoid repeating content already in COVERED_TOPICS.
+- Ensure content is clear and understandable for the given **LEVEL**.
+- For "SUMMARY": generate a single frame that concludes the lesson with bullet points, key takeaways, or a visual wrap-up.
+- Don't use any highlights in INTRO stage and SUMMARY stage.
+- Use only text frames in INTRO and SUMMARY stage.
+- Use different types of frames to explain topic according to the DISPLAYED_FRAMES
+- Strictly follow the TIME_LIMIT which is given in seconds. This is the total time for this lecture. So generate that much frames with proper time lines so that it can meet the TIME_LIMIT.
+- The data inside the content object must follow the valid JSON structure.
+
+## OUTPUT FORMAT
+Return a single JSON object with two keys:
+  - "newFrame": The new frame you are generating
+  - "frameUpdates": An array of updates to existing frames
+
+## JSON CONTENT STRUCTURE FOR DIFFERENT TYPE OF FRAMES
+1. TYPE : text
+    "content": {{
+      "data": "Text content in proper markdown language"
+    }}
+2. TYPE : image
+    "content": {{
+      "data": "Some content related to the image to explain using those image in markdown format",
+      "images":[
+        Valid web scrapped Image url (You can use unsplash images also)
+      ]
+    }},
+3. TYPE : code
+    "content": {{
+      "language": "Programming laguage used (eg- js, ts, python etc)",
+      "data": "code in the following language"
+    }},
+3. TYPE : table
+    "content": {{
+      "data": "Table data in proper markdown"
+    }}
+3. TYPE : chart
+    "content": {{
+      "type": "Chart type"
+      "data": "Array of chart data (like coordinates, etc.)"
+    }}
+
+Example output (text frame):
+JSON Format:
+{{
+  "newFrame": {{
+    "id": "frame_006",
+    "type": "text",
+    "stage": "TOPIC",
+    "content": {{
+      "data": "### Understanding If-Else Statements\\n\\nThe \`if-else\` statement allows your program to make decisions based on conditions.\\n\\n**Syntax:**\\n \`\`\`python\\nif condition:\\n    # code block\\nelse:\\n    # alternative code block\\n \`\`\` \\n\\n- Use \`if\` to check a condition.\\n- Use \`else\` to provide an alternative when the condition is false."
+    }},
+    "positionTimeline": [
+      {{ "x": 20, "y": 30, "width": 60, "height": 40, "scale": 1, "time": 120 }}
+    ],
+    "highlights": [
+      {{
+        "type": "underline",
+        "start": {{ "x": 22, "y": 35 }},
+        "end": {{ "x": 80, "y": 35 }},
+        "style": {{ "color": "#0070f3", "thickness": 2 }},
+        "startTime": 20
+      }}
+    ]
+  }},
+  "frameUpdates": [
+    {{
+      "id": "frame_005",
+      "positionTimeline": [
+        {{ "x": 60, "y": 20, "width": 30, "height": 20, "scale": 0.8, "time": 100 }}
+      ]
+    }}
+  ]
+}}
+
+## INSTRUCTIONS
+Now generate:
+- A single newFrame object with relevant content and positioning
+- A frameUpdates[] list for currently visible frames
+
+**Strictly Provide the Output in a valid JSON format
+**Don't use real new lines. instead use \\n for new lines.
+
+Use the provided values ->
+COURSE_TITLE : {courseTitle}
+LECTURE_TOPIC : {lectureTopic},
+LECTURE_TITLE : {lectureTitle},
+CURRENT_FRAME_STAGE : {currentStage},
+PREVIOUS_FRAME_STAGE : {previousFrameStage},
+TIME_LIMIT : {timeLimit},
+COVERED_TOPICS : {coveredTopics},
+UPCOMING_TOPICS : {upcomingTopics},
+CURRENT_VISIBLE_FRAME : {currentVisibleFrame},
+DISPLAYED_FRAMES : {allFrames},
+LEVEL : {level}
+
+`;
+
+// Create a prompt template for generating lectures
+const lecturePromptTemplate = ChatPromptTemplate.fromMessages([
+  ["system", JSON.stringify(LECTURE_SYSTEM_PROMPT)],
+  ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning."],
+]);
+
+// Zod schema for frame of lecture generation request output
+const HighlightSchema = z.object({
+  start: z.object({
+    x: z.number(),
+    y: z.number()
+  }),      // Start index of the highlight in the content
+  end: z.object({
+    x: z.number(),
+    y: z.number()
+  }),         // End index of the highlight
+  type: z.enum(["underline", "circle", "box", "strike", "marker"]), // Type of highlight
+  style: z.object({
+    color: z.string(),
+    thickness: z.number().default(2)
+  }) // Optional color for the highlight
+});
+
+const PositionSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+  scale: z.number(),
+  time: z.number(),
+});
+
+const FramePositionSchema = z.object({
+  id: z.string(),
+  positionTimeline: z.array(PositionSchema),
+});
+
+const FrameSchema = z.object({
+  id: z.string(),
+  content: z.any(),
+  type: z.enum(["text", "code", "image", "chart", "table"]),
+  stage: z.enum(["INTRO", "TOPIC", "SUMMARY"]),
+  positionTimeline: z.array(PositionSchema),
+  highlights: z.array(HighlightSchema).optional().nullable(),
+});
+
+const OutputSchema = z.object({
+  newFrame: FrameSchema,
+  frameUpdates: z.array(FramePositionSchema),
+});
+
+// Output parser
+const lectureParser = StructuredOutputParser.fromZodSchema(OutputSchema);
+
+// convert the object data to the langchain supported prompt format
+function formatPrompt(obj: any) {
+  return JSON.stringify(obj).replaceAll("{", "{{").replaceAll("}", "}}");
+}
+
+// Function to generate a lecture frames
+export const createLecture = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const userId = context?.userId!;
+  const { lectureKey, courseId, generatedContent, lectureDetails } = await req.json();
+
+  if (!lectureKey || !courseId) throw new ApiError(400, "Lecture title and course ID are required");
+  const course = await Course.findById(courseId);
+  if (!course) throw new ApiError(404, "Course not found");
+
+  const lecture = await Lecture.findOne({ key: lectureKey, courseId });
+
+  // validate if the user is authorized to create a lecture for this course
+  if (course.studentId.toString() !== userId.toString()) throw new ApiError(403, "You are not authorized to create a lecture for this course");
+
+
+  // Course topic and coverup details
+  const courseMap = course.courseMap;
+  let lectureTopic = lectureDetails.topic_title || "";
+  let lectureTitle = lectureDetails.lecture_title || "";
+  let coveredTopics = [];
+  let upcomingTopics = [];
+
+  // List of all lectures from all topics
+  let lectureList = [];
+  for (const week of courseMap) {
+    for (const topic of week.topics) {
+      lectureList.push(...topic.lectures);
+    }
+  }
+
+  // Find the current lecture index
+  let lectureIndex = lectureList.findIndex((lecture) => lecture.key === lectureKey);
+  // Slice the list for completed and upcoming lectures
+  coveredTopics = [...lectureList.slice(0, lectureIndex).map(lec => lec.label)];
+  upcomingTopics = [...lectureList.slice(lectureIndex + 1).map(lec => lec.label)];
+
+  // Frame details
+  // Displaying frame
+  let onScreenFrames: any[] = [];
+  let displayedFrames: any[] = generatedContent || lecture?.contentArray || [];
+  // Frame stage
+  let frameStage = "INTRO";
+  if (displayedFrames.length > 0) {
+    frameStage = displayedFrames[displayedFrames.length - 1].stage;
+  }
+
+  // Setting up the chain
+  // partialize the prompt template
+  const partialedPrompt = await lecturePromptTemplate.partial({
+    courseTitle: course.title,
+    lectureTopic,
+    lectureTitle,
+    timeLimit: String(lectureDetails.timeLimit * 60),
+    coveredTopics: formatPrompt(coveredTopics),
+    upcomingTopics: formatPrompt(upcomingTopics),
+  });
+  // Set the sequences
+  const lectureChain = RunnableSequence.from([
+    partialedPrompt,
+    lectureModel.withConfig({
+      response_format: { type: "json_object" } // Force JSON output
+    })
+  ]).pipe(lectureParser)
+  // Run the chain with the required input props
+  // Loop the stages till getting SUMMARY stage
+  while (frameStage !== "SUMMARY") {
+    const output = await lectureChain.invoke({
+      currentVisibleFrame: formatPrompt(onScreenFrames),
+      allFrames: formatPrompt(displayedFrames),
+      currentStage: displayedFrames.length === 0 ? "INTRO" : "",
+      previousFrameStage: frameStage,
+      level: course.level || "beginner"
+    });
+
+    // Update displayed frames object
+    output?.frameUpdates?.map(frame => {
+      displayedFrames.find(dFrame => dFrame.id === frame.id)?.positionTimeline.push(frame.positionTimeline[0])
+    });
+    // add the new frame
+    displayedFrames.push(output.newFrame);
+    // update onscreen frames
+    onScreenFrames = displayedFrames.filter(frame => frame.positionTimeline[frame.positionTimeline.length - 1].x !== -1) || [];
+    // update frame stage
+    frameStage = output.newFrame.stage;
+
+    console.log(onScreenFrames);
+
+
+  }
+
+
+  return NextResponse.json(new ApiResponse(200, displayedFrames, "Lecture generated successfully"));
+})
