@@ -32,6 +32,11 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.container{
+  padding: 1em 4em;
+
+}
+
 .btn{
   transition: 0.3s ease-in-out;
   cursor: pointer;
