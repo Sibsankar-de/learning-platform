@@ -23,7 +23,7 @@ export const Button = ({ children, className, variant = 'primary', onClick, disa
   }
 
   return (
-    <button className={clsx(className, variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-300 rounded-xl', 'flex items-center justify-center')} onClick={onClick}>
+    <button className={clsx(className, variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-300 rounded-xl', 'flex items-center justify-center px-4 py-2')} onClick={onClick}>
       {children}
     </button>
   )
