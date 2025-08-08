@@ -29,19 +29,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-  <html lang="en" className="dark" style={{ colorScheme: "dark" }}>
+    <html lang="en" className="light" style={{ colorScheme: "light" }}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider attribute="class">
-          <NotificationProvider> {/* ✅ Wrap here */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light" // Always start light
+          enableSystem={false} // Ignore OS preference
+        >
+          <NotificationProvider>
             <RouterProvider>
               <NavBar />
               {children}
             </RouterProvider>
           </NotificationProvider>
         </ThemeProvider>
-
       </body>
     </html>
   );

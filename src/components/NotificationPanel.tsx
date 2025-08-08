@@ -15,6 +15,7 @@ import {
   Award,
   MessageCircle,
   Clock,
+  CircleX,
 } from "lucide-react";
 import { ToggleNav } from "./ui/toggleNav";
 
@@ -211,10 +212,10 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
               </CardTitle>
               <Button
                 variant="ghost"
+                className="!p-0 h-8 w-8"
                 onClick={onClose}
-                className="h-8 w-8"
               >
-                <X className="w-4 h-4" />
+                <X size={15}/>
               </Button>
             </div>
 
@@ -296,7 +297,7 @@ const NotificationItem = ({ notification }: { notification: Notification }) => {
             {!notification.isRead && (
               <Button
                 variant="ghost"
-                className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                className="h-8 w-8 !p-0"
                 onClick={(e) => {
                   e.stopPropagation();
                 }}
