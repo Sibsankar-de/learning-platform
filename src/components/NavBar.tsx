@@ -8,6 +8,9 @@ import { BsFire } from "react-icons/bs";
 import { RiRobot2Fill, RiRobot2Line } from "react-icons/ri";
 import { Button } from "./ui/Button";
 import { NotificationPanel, useNotifications } from "./NotificationPanel";
+import { Bell, Bot, Flame } from "lucide-react";
+import { NavOpt } from "./ui/NavOpt";
+import Link from "next/link";
 
 export const NavBar = () => {
   const user = {
@@ -40,12 +43,14 @@ export const NavBar = () => {
         )}
       >
         {/* Logo and App Name */}
-        <div className="flex items-center gap-2 justify-center">
-          <div>
-            <FaBookOpen />
+        <Link href="/" >
+          <div className="flex items-center gap-2 justify-center">
+            <div>
+              <FaBookOpen />
+            </div>
+            <div>TeachMe!!</div>
           </div>
-          <div>TeachMe!!</div>
-        </div>
+        </Link>
 
         {/* Right Side Controls */}
         <div className="flex gap-6 items-center justify-center">
@@ -55,15 +60,17 @@ export const NavBar = () => {
           </Button>
 
           {/* Streak */}
-          <Button className="flex items-center gap-1 px-2 " variant="nav">
-            {user.streak}
-            <BsFire size={20}/>
+          <Button className="flex items-center gap-2 px-2 !bg-[#77777740] " variant="nav">
+            <span className="p-1 rounded-full bg-[#f6a98024]">
+              <Flame />
+            </span>
+            <span className="pr-1">{user.streak}</span>
           </Button>
 
           {/* AI Assistant */}
-          <Button className=" " variant="nav">
-            {!isAssistant ? <RiRobot2Line size={24}/> : <RiRobot2Fill size={24}/>}
-          </Button>
+          <NavOpt opt="assistant">
+            <Bot />
+          </NavOpt>
 
           {/* Notification Button */}
           <Button
@@ -71,9 +78,9 @@ export const NavBar = () => {
             variant="nav"
             onClick={() => setIsNotificationOpen(true)}
           >
-            {!isNotificationPage ? <FaRegBell size={24}/> : <FaBell size={24}/>}
+            <Bell />
             {unreadCount > 0 && (
-              <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></div>
+              <div className="absolute bottom-2 right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-[var(--background)]"></div>
             )}
           </Button>
 
