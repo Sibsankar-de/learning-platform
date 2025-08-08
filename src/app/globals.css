@@ -5,12 +5,13 @@
 :root {
   --font-size: 14px;
   --background: #f8f6ff;
-  --foreground: #1a0b2e;
+  --foreground: #060317;
   --card: #ffffff;
   --card-foreground: #1a0b2e;
   --popover: #ffffff;
   --popover-foreground: #1a0b2e;
-  --primary: #b854ff;
+  --primary: #6b2c91;
+  /* previous primary : #b854ff */
   --primary-foreground: #ffffff;
   --secondary: #e5bfff;
   --secondary-foreground: #1a0b2e;
@@ -44,7 +45,8 @@
 }
 
 .dark {
-  --background: #1a0b2e;
+  --background:#060317;
+  /* #1a0b2e */
   --foreground: #f8f6ff;
   --card: #2a1a4a;
   --card-foreground: #f8f6ff;

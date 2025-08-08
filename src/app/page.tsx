@@ -72,10 +72,10 @@ export default function Home() {
 
 
   return (
-    <div className="min-h-screen container">
+    <div className="min-h-screen container mx-auto flex flex-col gap-6 ">
       
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex justify-between items-center my-10">
           <div>
             <h1 className="text-3xl text-[var(--foreground)] mb-2">My Courses</h1>
             <p className="text-[var(--accent)]">

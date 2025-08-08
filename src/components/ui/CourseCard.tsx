@@ -16,7 +16,7 @@ type Course = {
 
 export const CourseCard = ({ id, title, thumbnail, startDate, progress, isCompleted = progress === 100 }: Course) => {
     return (
-        <div className={clsx("bg-[var(--bgfill)] flex items-center gap-4 rounded-lg p-4 w-full", "hover: shadow-md hover:brightness-110")}>
+        <div className={clsx("bg-[var(--card)] flex items-center gap-4 rounded-lg p-4 w-full", "hover: shadow-md hover:brightness-110")}>
             {/* thumbnail */}
             <div className="w-28 h-21 rounded-md overflow-hidden flex-shrink-0">
                 <img
