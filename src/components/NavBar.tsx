@@ -57,7 +57,7 @@ export const NavBar = () => {
           {/* Streak */}
           <Button className="flex items-center gap-1 px-2 " variant="nav">
             {user.streak}
-            <BsFire />
+            <BsFire size={20}/>
           </Button>
 
           {/* AI Assistant */}

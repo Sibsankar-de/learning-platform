@@ -5,7 +5,7 @@
 :root {
   --font-size: 14px;
   --background: #f8f6ff;
-  --foreground: #060317;
+  --foreground: #0a052a;
   --card: #ffffff;
   --card-foreground: #1a0b2e;
   --popover: #ffffff;
@@ -45,7 +45,7 @@
 }
 
 .dark {
-  --background:#060317;
+  --background:#0a052a;
   /* #1a0b2e */
   --foreground: #f8f6ff;
   --card: #2a1a4a;

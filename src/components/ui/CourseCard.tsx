@@ -37,7 +37,7 @@ export const CourseCard = ({ id, title, thumbnail, startDate, progress, isComple
                     </div>
                     {/* Continue Learning */}
                     <div>
-                        <Button disabled={progress === 100} >
+                        <Button disabled={isCompleted} >
 
                             <CirclePlay className="w-5 h-5" />
                             <span className="ml-2">Continue</span>
