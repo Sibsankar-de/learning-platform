@@ -11,13 +11,14 @@ type Course = {
     thumbnail: string,
     startDate: string,
     progress: number
+    isCompleted: boolean
 }
 
-export const CourseCard = ({ id, title, thumbnail, startDate, progress }: Course) => {
+export const CourseCard = ({ id, title, thumbnail, startDate, progress, isCompleted = progress === 100 }: Course) => {
     return (
-        <div className={clsx("bg-[var(--bgfill)] flex items-center justify-center rounded-lg p-4 w-80%", "hover: shadow-md hover:brightness-110")}>
+        <div className={clsx("bg-[var(--card)] flex items-center gap-4 rounded-lg p-4 w-full", "hover: shadow-md hover:brightness-110")}>
             {/* thumbnail */}
-            <div className="w-20 h-20 rounded-md overflow-hidden flex-shrink-0">
+            <div className="w-28 h-21 rounded-md overflow-hidden flex-shrink-0">
                 <img
                     src={thumbnail}
                     alt={title}
@@ -25,31 +26,37 @@ export const CourseCard = ({ id, title, thumbnail, startDate, progress }: Course
                 />
             </div>
 
-            <div className={clsx("flex flex-col justify-center items-center gap-1")}>
+            <div className={clsx("flex flex-col justify-center gap-1 w-full")}>
                 <div className={clsx("flex justify-between items-center")}>
                     <div>
                         <h3>{title}</h3>
-                        <div className="text-xs text-gray-400"><CalendarDays />{startDate}</div>
+                        <div className="text-xs text-gray-400 flex gap-2 items-center">
+                            <CalendarDays size={"1em"}/>
+                            <span>{startDate}</span>
+                        </div>
                     </div>
                     {/* Continue Learning */}
                     <div>
-                        <Button disabled={progress === 100} >
-                            <div className='flex items-center justify-center'>
-                                <CirclePlay className="w-5 h-5" />
-                                <span className="ml-2">Continue</span>
-                            </div>
+                        <Button disabled={isCompleted} >
+
+                            <CirclePlay className="w-5 h-5" />
+                            <span className="ml-2">Continue</span>
+
                         </Button>
                     </div>
                 </div>
                 {/* Progress Bar */}
                 <div className="w-full mt-2">
+                    <div className="flex justify-between item-center m-2  ">
+                        <p className="text-xs text-right mt-1 text-[var(--primary)]">Progress</p>
+                        <div className="text-xs text-right mt-1 text-[var(--primary)]">{progress}% completed</div>
+                    </div>
                     <div className="w-full h-2 bg-gray-300 rounded-full">
                         <div
                             className="h-2 bg-[var(--primary)] rounded-full transition-all duration-300"
                             style={{ width: `${progress}%` }}
                         />
                     </div>
-                    <div className="text-xs text-right mt-1 text-[var(--primary)]">{progress}% completed</div>
                 </div>
 
             </div>
