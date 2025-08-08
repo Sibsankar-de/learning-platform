@@ -14,7 +14,7 @@ type ButtonProps = {
 
 export const Button = ({ children, className, variant = 'primary', onClick, disabled }: ButtonProps) => {
   const variants: Record<string, string> = {
-    "primary": "bg-[var(--primary)] text-[var(--foreground)]",
+    "primary": "bg-[var(--primary)] text-white",
     "secondary": "bg-[var(--secondary)] text-[var(--foreground)] ",
     "ghost": "bg-transparent border-4 border-[var(--secondary)] text-[var(--foreground)] ",
     "nav": "bg-transparent text-[var(--foreground)] hover:bg-[#77777740] !rounded-full active:bg-[#77777750] !p-1",

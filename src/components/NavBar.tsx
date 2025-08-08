@@ -8,6 +8,7 @@ import { NotificationPanel, useNotifications } from "./NotificationPanel";
 import { Bell, Bot, Flame, NotebookPen } from "lucide-react";
 import { NavOpt } from "./ui/NavOpt";
 import Link from "next/link";
+import ThemeToggle from "./ui/ThemeToggle";
 
 export const NavBar = () => {
   const user = {
@@ -37,7 +38,7 @@ export const NavBar = () => {
     <>
       <div
         className={clsx(
-          "flex justify-between items-center bg-transparent border-b-2 border-[var(--accent)] px-[20px] py-[12px] z-30 relative"
+          "flex justify-between items-center border-b-2 border-[var(--accent)] px-[20px] py-[12px] z-30 sticky top-0 backdrop-blur-[20px] bg-[var(--drop)]",
         )}
       >
         {/* Logo and App Name */}
@@ -52,6 +53,8 @@ export const NavBar = () => {
 
         {/* Right Side Controls */}
         <div className="flex gap-4 items-center justify-center">
+          {/* theme Toggle */}
+          <ThemeToggle />
           {/* Start New */}
           <Button className="text-sm px-[20px] py-[10px] max-sm:hidden">
             Start New
@@ -59,15 +62,15 @@ export const NavBar = () => {
 
           {/* Streak */}
           <Button className="flex items-center gap-2 !px-2 !bg-[#77777740] " variant="nav">
-            <span className="p-1 rounded-full bg-[#f6a98024]">
-              <Flame className=" !text-gray-300"/>
+            <span className="">
+              <Flame />
             </span>
             <span className="pr-1">{user.streak}</span>
           </Button>
 
           {/* AI Assistant */}
           <NavOpt opt="assistant">
-            <Bot className=" !text-gray-300"/>
+            <Bot />
           </NavOpt>
 
           {/* Notification Button */}
@@ -76,7 +79,7 @@ export const NavBar = () => {
             variant="nav"
             onClick={() => setIsNotificationOpen(true)}
           >
-            <Bell className=" !text-gray-300"/>
+            <Bell />
             {unreadCount > 0 && (
               <div className="absolute bottom-2 right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-[var(--background)]"></div>
             )}
