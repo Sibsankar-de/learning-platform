@@ -50,16 +50,16 @@
 .dark {
   --background: #0a052a;
   /* #1a0b2e */
-  --foreground: #f2f2f2;
+  --foreground: #f8f6ff;
   --drop: #0a052ab4;
   --card: #2a1a4a;
   --card-foreground: #f8f6ff;
   --popover: #2a1a4a;
   --popover-foreground: #f8f6ff;
- --primary: #6b2c91;
-   --primary-transparent: #1e04363a;
+  --primary: #b854ff;
+  --primary-transparent: #1e04363a;
   --primary-foreground: #ffffff;
-  --secondary: #54326a;
+  --secondary: #6b2c91;
   --secondary-foreground: #f8f6ff;
   --tertiary: #303030;
   --muted: #6d679893;

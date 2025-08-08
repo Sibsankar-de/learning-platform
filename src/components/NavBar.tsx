@@ -8,6 +8,7 @@ import { NotificationPanel, useNotifications } from "./NotificationPanel";
 import { Bell, Bot, Flame, NotebookPen } from "lucide-react";
 import { NavOpt } from "./ui/NavOpt";
 import Link from "next/link";
+import ThemeToggle from "./ui/ThemeToggle";
 
 export const NavBar = () => {
   const user = {
@@ -52,6 +53,8 @@ export const NavBar = () => {
 
         {/* Right Side Controls */}
         <div className="flex gap-4 items-center justify-center">
+          {/* theme Toggle */}
+          <ThemeToggle />
           {/* Start New */}
           <Button className="text-sm px-[20px] py-[10px] max-sm:hidden">
             Start New
