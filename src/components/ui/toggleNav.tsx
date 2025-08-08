@@ -19,9 +19,9 @@ export const ToggleNav = ({ options, activeTab, onTabChange }: ToggleNavProps) =
                         onTabChange && onTabChange(option.value);
                     }}
                     className={clsx(
-                        "px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 cursor-pointer ",
+                        "px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 cursor-pointer text-[var(--primary)]",
                         tab === option.value
-                            && "bg-[var(--secondary)] text-[var(--foreground)]"
+                            && "bg-[var(--secondary)] !text-[var(--foreground)]"
                             
                     )}
                 >
