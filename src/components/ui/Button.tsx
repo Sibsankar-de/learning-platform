@@ -14,16 +14,16 @@ type ButtonProps = {
 
 export const Button = ({ children, className, variant = 'primary', onClick, disabled }: ButtonProps) => {
   const variants: Record<string, string> = {
-    "primary": "bg-[var(--primary)] text-[var(--foreground)] px-4 py-2",
-    "secondary": "bg-[var(--secondary)] text-[var(--foreground)] px-4 py-2",
+    "primary": "bg-[var(--primary)] text-[var(--foreground)]",
+    "secondary": "bg-[var(--secondary)] text-[var(--foreground)] ",
     "ghost": "bg-transparent border-4 border-[var(--secondary)] text-[var(--foreground)] ",
-    "nav": "bg-transparent text-[var(--foreground)] hover:bg-[#77777740] !rounded-full active:bg-[#77777750] p-1",
+    "nav": "bg-transparent text-[var(--foreground)] hover:bg-[#77777740] !rounded-full active:bg-[#77777750] !p-1",
     "destructive": "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-    "outline": ""
+    "outline": "border-1 border-[var(--accent)] text-[var(--foreground)] bg-[var(--primary-transparent)] "
   }
 
   return (
-    <button disabled={disabled} className={clsx(className, variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-300 rounded-xl', 'flex items-center justify-center ')} onClick={onClick}>
+    <button disabled={disabled} className={clsx(className, variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-300 rounded-xl', 'flex items-center justify-center gap-2  px-4 py-2')} onClick={onClick}>
       {children}
     </button>
   )
