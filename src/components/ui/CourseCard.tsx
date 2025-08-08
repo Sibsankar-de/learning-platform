@@ -3,7 +3,7 @@
 import clsx from 'clsx'
 import React from 'react'
 import { Button } from './Button'
-import { CalendarDays, CirclePlay } from "lucide-react";
+import { CalendarDays, CirclePlay, Dot, ShieldCheck, SkipForward } from "lucide-react";
 
 type Course = {
     id: number,
@@ -30,26 +30,41 @@ export const CourseCard = ({ id, title, thumbnail, startDate, progress, isComple
                 <div className={clsx("flex justify-between items-center")}>
                     <div>
                         <h3>{title}</h3>
-                        <div className="text-xs text-gray-400 flex gap-2 items-center">
-                            <CalendarDays size={"1em"}/>
-                            <span>{startDate}</span>
+                        <div className='flex items-center text-gray-400'>
+                            <div className="text-sm text-gray-400 flex gap-2 items-center">
+                                <CalendarDays size={"1em"} />
+                                <span>{startDate}</span>
+                            </div>
+                            <Dot />
+                            <div className='flex items-center gap-2 text-sm text-gray-400'>
+                                {/* next topicName */}
+                                <SkipForward size={15} />
+                                <span>Next Topic Title</span>
+                            </div>
                         </div>
                     </div>
-                    {/* Continue Learning */}
+                    {/* Continue Learning or view certificate */}
                     <div>
-                        <Button disabled={isCompleted} >
-
-                            <CirclePlay className="w-5 h-5" />
-                            <span className="ml-2">Continue</span>
-
-                        </Button>
+                        {!isCompleted ?
+                            (<Button>
+                                <CirclePlay />
+                                <span >
+                                    Continue
+                                </span>
+                            </Button>)
+                            : <Button>
+                                <ShieldCheck />
+                                <span >
+                                    View Certificate
+                                </span>
+                            </Button>}
                     </div>
                 </div>
                 {/* Progress Bar */}
                 <div className="w-full mt-2">
                     <div className="flex justify-between item-center m-2  ">
-                        <p className="text-xs text-right mt-1 text-[var(--primary)]">Progress</p>
-                        <div className="text-xs text-right mt-1 text-[var(--primary)]">{progress}% completed</div>
+                        <p className="text-sm text-right mt-1 text-[var(--primary)]">Progress</p>
+                        <div className="text-sm text-right mt-1 text-[var(--primary)]">{progress}% completed</div>
                     </div>
                     <div className="w-full h-2 bg-gray-300 rounded-full">
                         <div

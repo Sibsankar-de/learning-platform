@@ -13,6 +13,7 @@
   --primary: #6b2c91;
   /* previous primary : #b854ff */
   --primary-foreground: #ffffff;
+  --primary-transparent: #1e04363a;
   --secondary: #e5bfff;
   --secondary-foreground: #1a0b2e;
   --muted: #f0ebff;
@@ -45,7 +46,7 @@
 }
 
 .dark {
-  --background:#0a052a;
+  --background: #0a052a;
   /* #1a0b2e */
   --foreground: #f8f6ff;
   --card: #2a1a4a;
@@ -58,7 +59,7 @@
   --secondary-foreground: #f8f6ff;
   --muted: #6d679893;
   --muted-foreground: #c084fc;
-  --accent: #6b2c91;
+  --accent: #6a2c9185;
   --accent-foreground: #f8f6ff;
   --destructive: #d4183d;
   --destructive-foreground: #ffffff;
@@ -190,4 +191,8 @@
 
 html {
   font-size: var(--font-size);
+}
+
+.primary-grad {
+  background: linear-gradient(338deg, var(--primary-transparent), var(--card));
 }
