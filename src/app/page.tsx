@@ -110,7 +110,7 @@ export default function Home() {
         {/* previous Course continuation */}
         <div className="flex items-center gap-4">
           <Button><span><CirclePlay /></span><span>Continue Learning</span></Button>
-          <div className="flex items-center text-[var(--primary)]">
+          <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200">
             <Clock size={16} className="mr-2" />
             <div className="flex items-center">
               <span>Next</span>
