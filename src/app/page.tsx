@@ -87,8 +87,8 @@ export default function Home() {
 
 
   return (
+    
     <div className="min-h-screen container mx-auto flex flex-col gap-6 my-6">
-
       {/* Header */}
       {/* <div className="flex justify-between items-center my-10">
         <div>
@@ -102,7 +102,7 @@ export default function Home() {
           Add New Course
         </Button>
       </div> */}
-      <div className="rounded-lg p-10 w-full primary-grad border-[var(--accent)] border-1">
+      <div className="rounded-lg p-10 w-full primary-grad">
         <div className="mb-7">
           <h1 className="text-4xl font-medium mb-2">Good Morning, <span className="text-[var(--primary)]">Sibsankar</span></h1>
           <h4 className="text-[var(--primary)] text-xl">What are we learning today?</h4>

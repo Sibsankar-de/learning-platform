@@ -8,7 +8,7 @@ import { NotificationPanel, useNotifications } from "./NotificationPanel";
 import { Bell, Bot, Flame, NotebookPen } from "lucide-react";
 import { NavOpt } from "./ui/NavOpt";
 import Link from "next/link";
-import ThemeToggle from "./ui/ThemeToggle";
+import { ProfileDropdown } from "./ProfileDropdown";
 
 export const NavBar = () => {
   const user = {
@@ -34,6 +34,9 @@ export const NavBar = () => {
   const { unreadCount } = useNotifications();
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
+  // Handle profile dropdown state
+  const [profileDropdownState, setProfileDropdownState] = useState(false);
+
   return (
     <>
       <div
@@ -53,8 +56,7 @@ export const NavBar = () => {
 
         {/* Right Side Controls */}
         <div className="flex gap-4 items-center justify-center">
-          {/* theme Toggle */}
-          <ThemeToggle />
+         
           {/* Start New */}
           <Button className="text-sm px-[20px] py-[10px] max-sm:hidden">
             Start New
@@ -86,19 +88,22 @@ export const NavBar = () => {
           </Button>
 
           {/* Profile */}
-          <Button
-            className=" rounded-full overflow-hidden"
-            variant="nav"
-          >
-            <img
-              src={profileSrc}
-              alt="Profile"
-              height={30}
-              width={30}
-              onClick={() => router.push("/profile")}
-              className="rounded-full"
-            />
-          </Button>
+          <div>
+            <Button
+              className=" rounded-full overflow-hidden"
+              variant="nav"
+              onClick={(e) => setProfileDropdownState(!profileDropdownState)}
+            >
+              <img
+                src={profileSrc}
+                alt="Profile"
+                height={30}
+                width={30}
+                className="rounded-full"
+              />
+            </Button>
+            <ProfileDropdown openState={profileDropdownState} onClose={() => setProfileDropdownState(false)} />
+          </div>
         </div>
       </div>
 
@@ -110,4 +115,3 @@ export const NavBar = () => {
     </>
   );
 };
-
