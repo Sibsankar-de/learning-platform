@@ -32,10 +32,16 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const { navigateTo } = useRouter();
+
   const router = useRouter();
 
-
+    const handleClick = () => {
+    if (authMode === "login") {
+      router.push("/auth/signup");
+    } else {
+      router.push("/auth/login");
+    }
+  };
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -62,7 +68,7 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
     setIsLoading(false);
     
     // Navigate to home page after successful authentication
-    navigateTo("home");
+    router.push("/");
   };
 
   const handleSocialAuth = async (provider: string) => {
@@ -72,7 +78,7 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
     await new Promise(resolve => setTimeout(resolve, 1000));
     
     setIsLoading(false);
-    navigateTo("home");
+    router.push("/"); // Redirect to home after social auth
   };
 
   return (
@@ -275,7 +281,7 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
                     <Input
                       id="email"
                       type="email"
-                      placeholder="john@example.com"
+                      placeholder="arka@example.com"
                       className="pl-10 h-12"
                       value={formData.email}
                       onChange={(e) => handleInputChange("email", e.target.value)}
@@ -340,7 +346,7 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
                         required
                       />
                       <Button
-                        variant="ghost"
+                        variant="none"
                         size="icon"
                         className="absolute right-0 top-0 h-12 px-3"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
@@ -380,7 +386,7 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
 
                       <Label htmlFor="agreeToTerms" className="text-sm text-muted-foreground cursor-pointer">
                         I agree to the{" "}
-                        <span className="text-primary hover:underline cursor-pointer">
+                        <span className="text-primary hover:underline cursor-pointer" >
                           Terms of Service
                         </span>{" "}
                         and{" "}
@@ -414,6 +420,7 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
                   <Button
                     type="button"
                     variant="link"
+                    onClick={() => router.push("/auth/forgotpassword")}
                     className="text-primary hover:underline p-0 h-auto"
                   >
                     Forgot your password?
@@ -421,16 +428,16 @@ export default function AuthPage({ mode = "login" }: AuthPageProps) {
                 )}
 
                 <div className="text-sm text-muted-foreground flex items-center justify-center space-x-1">
-                  {authMode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="text-primary hover:underline p-0 h-auto text-sm"
-                    onClick={() => setAuthMode(authMode === "login" ? "signup" : "login")}
-                  >
-                    {authMode === "login" ? "Sign up" : "Sign in"}
-                  </Button>
-                </div>
+                {authMode === "login"
+                ? "Don't have an account?" : "Already have an account?"}{" "}
+                     <Button
+                     type="button"
+                     variant="link"
+                     className="text-primary hover:underline p-0 h-auto text-sm"
+                     onClick={handleClick}>
+        {authMode === "login" ? "Sign up" : "Sign in"}
+      </Button>
+    </div>
               </div>
             </CardContent>
           </Card>
