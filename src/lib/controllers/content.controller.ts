@@ -13,13 +13,20 @@ import { string, z } from "zod";
 import { Lecture } from "../models/lecture.model";
 
 // configure langchain with openAi
+// const lectureModel = new ChatOpenAI({
+//   configuration: {
+//     baseURL: "https://openrouter.ai/api/v1",
+//     apiKey: process.env.OPENROUTER_API_KEY,
+//   },
+//   model: "deepseek/deepseek-chat-v3-0324:free",
+//   temperature: 0.7,
+// });
+
+// openAI lecture model
 const lectureModel = new ChatOpenAI({
-  configuration: {
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey: process.env.OPENROUTER_API_KEY,
-  },
-  model: "deepseek/deepseek-chat-v3-0324:free",
-  temperature: 0.7,
+  apiKey: process.env.OPENAI_API_KEY,
+  model: "gpt-4.1-mini",
+  temperature: 0.6,
 });
 
 // Define the system prompt for the lecture generation
@@ -39,7 +46,7 @@ Each frame is a JSON object with the following structure:
 
 JSON Format:
 {{
-  "id": "frame_001",
+  "id": "frame_1",
   "type": "text" | "code" | "image" | "chart" | "table",
   "stage": "INTRO" | "TOPIC" | "SUMMARY",
   "content": (varies by type),
@@ -48,7 +55,7 @@ JSON Format:
   ],
   "highlights": [
     {{
-      "type": "underline" | "box" | "arrow" | "circle",
+      "type": "underline" | "circle" | "box" | "marker" | "arrow",
       "start": {{ "x": number, "y": number }},
       "end": {{ "x": number, "y": number }},
       "style": {{ "color": string, "thickness": number }},
@@ -66,9 +73,9 @@ JSON Format:
   - **image**: Must include a "description" and "images" array of 1–2 scraped image URLs. description should be in Markdown format.
   - **chart**: Must include "chartType" and "data" array
   - **table**: Markdown table
-- **positionTimeline**: Timeline of frame’s canvas positions over time. Add entries instead of replacing. Each entry must include "x", "y", "width", "height", "scale", and "time". "x", "y", "width", "height" must be within 0 to 100 depending on the CURRENT_VISIBLE_FRAME. To hide a frame, use {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": t }}.
-- In a **positionTimeline**, the "time" parameter is in seconds and it indicates the duration for which the preceding position in the list is maintained.
-- **highlights**: Optional. You may return multiple highlight objects to draw attention to parts of the content using shapes like underlines, boxes, or arrows.
+- **positionTimeline**: Timeline of frame’s canvas positions over time. Add entries instead of replacing. Each entry must include "x", "y", "width", "height", "scale", and "time". "x", "y", "width", "height" must be within 0 to 100 depending on the CURRENT_VISIBLE_FRAME. To hide a frame, use {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": 0 }}. This is the end of this frame's timeline. Each slide should get hidden.
+- In a **positionTimeline**, the "time" parameter is in seconds and it indicates the duration for which the current position will be maintained.
+- **highlights**: Optional. You may return multiple highlight objects to draw attention to parts of the content using shapes like underlines, boxes, or arrows. This is not important so use highlights only if there is needed otherwise leave it.
 
 ## FRAME UPDATES
 Return a separate list: frameUpdates[], where each object updates one visible frame’s position:
@@ -78,7 +85,7 @@ Return a separate list: frameUpdates[], where each object updates one visible fr
 Example of a frame update:
 JSON Format:
 {{
-  "id": "frame_002",
+  "id": "frame_2",
   "positionTimeline": [
     {{ "x": 60, "y": 20, "width": 30, "height": 20, "scale": 0.8, "time": 60 }}
   ]
@@ -94,6 +101,7 @@ You are provided the following:
   - **CURRENT_FRAME_STAGE**: The current stage of the lecture frame
   - **PREVIOUS_FRAME_STAGE**: One of "INTRO", "TOPIC", "SUMMARY"
   - **TIME_LIMIT**: The time limit for the whole lecture given in seconds
+  - **COMPLETED_TIME**: The time till which the course completed in seconds
   - **COVERED_TOPICS**: Topics already completed
   - **UPCOMING_TOPICS**: Remaining topics to cover
   - **CURRENT_VISIBLE_FRAME**: List with objects of currently visible frames
@@ -111,10 +119,12 @@ You are provided the following:
 - Ensure content is clear and understandable for the given **LEVEL**.
 - For "SUMMARY": generate a single frame that concludes the lesson with bullet points, key takeaways, or a visual wrap-up.
 - Don't use any highlights in INTRO stage and SUMMARY stage.
+- Use highlights only for those frames where it requires to mark some line or object otherwise keep it blank.
 - Use only text frames in INTRO and SUMMARY stage.
 - Use different types of frames to explain topic according to the DISPLAYED_FRAMES
-- Strictly follow the TIME_LIMIT which is given in seconds. This is the total time for this lecture. So generate that much frames with proper time lines so that it can meet the TIME_LIMIT.
+- Follow the TIME_LIMIT along with the COMPLETED_TIME which is given in seconds. Please follow and calculate the time line properly for a frame.
 - The data inside the content object must follow the valid JSON structure.
+- Generate More and more frames for longer timelimit instead of using a large duration for a single frame.
 
 ## OUTPUT FORMAT
 Return a single JSON object with two keys:
@@ -130,7 +140,7 @@ Return a single JSON object with two keys:
     "content": {{
       "data": "Some content related to the image to explain using those image in markdown format",
       "images":[
-        Valid web scrapped Image url (You can use unsplash images also)
+        Valid web scrapped Image url Relavent to the topic and useful for understanding the topic
       ]
     }},
 3. TYPE : code
@@ -152,14 +162,14 @@ Example output (text frame):
 JSON Format:
 {{
   "newFrame": {{
-    "id": "frame_006",
+    "id": "frame_6",
     "type": "text",
     "stage": "TOPIC",
     "content": {{
       "data": "### Understanding If-Else Statements\\n\\nThe \`if-else\` statement allows your program to make decisions based on conditions.\\n\\n**Syntax:**\\n \`\`\`python\\nif condition:\\n    # code block\\nelse:\\n    # alternative code block\\n \`\`\` \\n\\n- Use \`if\` to check a condition.\\n- Use \`else\` to provide an alternative when the condition is false."
     }},
     "positionTimeline": [
-      {{ "x": 20, "y": 30, "width": 60, "height": 40, "scale": 1, "time": 120 }}
+      {{ "x": 50, "y": 30, "width": 70, "height": 35, "scale": 1, "time": 120 }}
     ],
     "highlights": [
       {{
@@ -173,9 +183,9 @@ JSON Format:
   }},
   "frameUpdates": [
     {{
-      "id": "frame_005",
+      "id": "frame_5",
       "positionTimeline": [
-        {{ "x": 60, "y": 20, "width": 30, "height": 20, "scale": 0.8, "time": 100 }}
+        {{ "x": 80, "y": 10, "width": 30, "height": 20, "scale": 0.8, "time": 100 }}
       ]
     }}
   ]
@@ -196,6 +206,7 @@ LECTURE_TITLE : {lectureTitle},
 CURRENT_FRAME_STAGE : {currentStage},
 PREVIOUS_FRAME_STAGE : {previousFrameStage},
 TIME_LIMIT : {timeLimit},
+COMPLETED_TIME : {completedTime},
 COVERED_TOPICS : {coveredTopics},
 UPCOMING_TOPICS : {upcomingTopics},
 CURRENT_VISIBLE_FRAME : {currentVisibleFrame},
@@ -220,7 +231,7 @@ const HighlightSchema = z.object({
     x: z.number(),
     y: z.number()
   }),         // End index of the highlight
-  type: z.enum(["underline", "circle", "box", "strike", "marker"]), // Type of highlight
+  type: z.enum(["underline", "circle", "box", "marker", "arrow"]), // Type of highlight
   style: z.object({
     color: z.string(),
     thickness: z.number().default(2)
@@ -272,10 +283,25 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   const course = await Course.findById(courseId);
   if (!course) throw new ApiError(404, "Course not found");
 
-  const lecture = await Lecture.findOne({ key: lectureKey, courseId });
+  let lecture = await Lecture.findOne({ lectureKey, courseId });
 
   // validate if the user is authorized to create a lecture for this course
   if (course.studentId.toString() !== userId.toString()) throw new ApiError(403, "You are not authorized to create a lecture for this course");
+
+  // create new lecture if not available
+  if (!lecture) {
+    lecture = await Lecture.create({
+      lectureKey,
+      studentId: userId,
+      courseId,
+      title: lectureDetails.lecture_title,
+      description: lectureDetails?.lecture_description || "",
+      completionTime: {
+        estimated: lectureDetails.timeLimit,
+        actual: 0
+      },
+    });
+  }
 
 
   // Course topic and coverup details
@@ -303,6 +329,11 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   // Displaying frame
   let onScreenFrames: any[] = [];
   let displayedFrames: any[] = generatedContent || lecture?.contentArray || [];
+  let completedTime: number = lecture?.completedTime || 0;
+
+  // Get onscreen frames if exists
+  onScreenFrames = displayedFrames.filter(frame => frame.positionTimeline[frame.positionTimeline.length - 1].x !== -1) || [];
+
   // Frame stage
   let frameStage = "INTRO";
   if (displayedFrames.length > 0) {
@@ -328,31 +359,66 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   ]).pipe(lectureParser)
   // Run the chain with the required input props
   // Loop the stages till getting SUMMARY stage
-  while (frameStage !== "SUMMARY") {
-    const output = await lectureChain.invoke({
-      currentVisibleFrame: formatPrompt(onScreenFrames),
-      allFrames: formatPrompt(displayedFrames),
-      currentStage: displayedFrames.length === 0 ? "INTRO" : "",
-      previousFrameStage: frameStage,
-      level: course.level || "beginner"
-    });
+  const stream = new ReadableStream({
+    // Start the controller
+    async start(controller) {
+      // Start looping the stages
+      while (frameStage !== "SUMMARY") {
+        const output = await lectureChain.invoke({
+          currentVisibleFrame: formatPrompt(onScreenFrames),
+          allFrames: formatPrompt(displayedFrames),
+          currentStage: displayedFrames.length === 0 ? "INTRO" : "",
+          previousFrameStage: frameStage,
+          level: course.level || "beginner",
+          completedTime
+        });
 
-    // Update displayed frames object
-    output?.frameUpdates?.map(frame => {
-      displayedFrames.find(dFrame => dFrame.id === frame.id)?.positionTimeline.push(frame.positionTimeline[0])
-    });
-    // add the new frame
-    displayedFrames.push(output.newFrame);
-    // update onscreen frames
-    onScreenFrames = displayedFrames.filter(frame => frame.positionTimeline[frame.positionTimeline.length - 1].x !== -1) || [];
-    // update frame stage
-    frameStage = output.newFrame.stage;
+        // Update displayed frames object
+        output?.frameUpdates?.map(frame => {
+          displayedFrames.find(dFrame => dFrame.id === frame.id)?.positionTimeline.push(frame.positionTimeline[0]);
+          // Calculate the completed time
+          frame.positionTimeline.forEach(item => completedTime += item.time);
+        });
+        // add the new frame
+        displayedFrames.push(output?.newFrame);
+        // Add the correct id
+        displayedFrames[displayedFrames.length - 1].id = `frame_${displayedFrames.length}`;
+        // calculate completed time for new frame
+        completedTime += output.newFrame.positionTimeline[0]?.time;
+        // update onscreen frames
+        onScreenFrames = displayedFrames.filter(frame => frame.positionTimeline[frame.positionTimeline.length - 1].x !== -1) || [];
+        // update frame stage
+        frameStage = output.newFrame.stage;
 
-    console.log(onScreenFrames);
+        console.log(onScreenFrames);
+        console.log("Completed time: ", completedTime);
 
+        // create client sharing object
+        const sharingObject = {
+          displayedFrames,
+          onScreenFrames
+        }
 
-  }
+        // chunk with an end point
+        const chunk = JSON.stringify(sharingObject) + "//__chunk_end__//";
+        controller.enqueue(chunk);
+      };
+      // End the controller
+      controller.close();
+    }
+  });
 
+  // store the content to the lecture
+  lecture.contentArray = displayedFrames;
 
-  return NextResponse.json(new ApiResponse(200, displayedFrames, "Lecture generated successfully"));
-})
+  await lecture.save({ validateBeforeSave: false });
+
+  return new NextResponse(stream, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache",
+    },
+  });
+});
+
+// 

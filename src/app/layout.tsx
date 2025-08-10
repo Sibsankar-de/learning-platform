@@ -36,7 +36,7 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="light" // Always start light
-          enableSystem={false} // Ignore OS preference
+          enableSystem={true} // Ignore OS preference
         >
           <NotificationProvider>
             <RouterProvider>
