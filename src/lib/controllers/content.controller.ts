@@ -295,6 +295,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       studentId: userId,
       courseId,
       title: lectureDetails.lecture_title,
+      description: lectureDetails?.lecture_description || "",
       completionTime: {
         estimated: lectureDetails.timeLimit,
         actual: 0
@@ -419,3 +420,5 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
     },
   });
 });
+
+// 
