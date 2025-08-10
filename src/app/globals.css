@@ -7,7 +7,7 @@
   --background: #f8f6ff;
   --foreground: #0a052a;
   --drop: #ffffffb0;
-  --card: #cdcafc34;
+  --card: #f4f1ff;
   --card-foreground: #1a0b2e;
   --popover: #ffffff;
   --popover-foreground: #1a0b2e;
@@ -60,12 +60,14 @@
   --primary: #9054ff;
   --primary-transparent: #1e04363a;
   --primary-foreground: #ffffff;
-  --secondary: #2a1a4a;
+  /* --secondary: #2a1a4a; */
+  --secondary: #6a2c9185;
   --secondary-foreground: #f8f6ff;
   --tertiary: #303030;
   --muted: #6d679893;
   --muted-foreground: #c084fc;
-  --accent: #6a2c9185;
+  --accent: #2a1a4a;
+  /* --accent: #6a2c9185; */
   --accent-foreground: #f8f6ff;
   --destructive: #d4183d;
   --destructive-foreground: #ffffff;
@@ -200,5 +202,38 @@ html {
 }
 
 .primary-grad {
-  background: linear-gradient(338deg, var(--primary-transparent), var(--secondary));
+  background: linear-gradient(0deg, var(--background), var(--secondary));
+}
+
+/* Animation */
+.dropdown-open-anim {
+  animation: dropDwonOpenAnim 0.3s 1;
+}
+
+@keyframes dropDwonOpenAnim {
+  0% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-close-anim {
+  animation: dropDwonCloseAnim 0.3s ease-in-out 1;
+}
+
+@keyframes dropDwonCloseAnim {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
 }
