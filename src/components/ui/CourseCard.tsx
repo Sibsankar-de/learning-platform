@@ -4,6 +4,8 @@ import clsx from 'clsx'
 import React from 'react'
 import { Button } from './Button'
 import { CalendarDays, CirclePlay, Dot, ShieldCheck, SkipForward } from "lucide-react";
+import { useRouter } from 'next/navigation'
+
 
 type Course = {
     id: number,
@@ -15,6 +17,8 @@ type Course = {
 }
 
 export const CourseCard = ({ id, title, thumbnail, startDate, progress, isCompleted = progress === 100 }: Course) => {
+    
+const router = useRouter()
     return (
         <div className={clsx("bg-[var(--card)] flex items-center gap-4 rounded-lg p-4 w-full", "hover: shadow-md hover:brightness-110")}>
             {/* thumbnail */}
@@ -46,7 +50,7 @@ export const CourseCard = ({ id, title, thumbnail, startDate, progress, isComple
                     {/* Continue Learning or view certificate */}
                     <div>
                         {!isCompleted ?
-                            (<Button>
+                            (<Button onClick={()=>router.push(`/course/${title}`)}>
                                 <CirclePlay />
                                 <span >
                                     Continue
