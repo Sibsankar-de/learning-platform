@@ -35,14 +35,17 @@ const lectureSchema = new Schema({
     },
     completionTime: {
         estimated: {
-            type: Number
+            type: Number,
+            default: 0
         },
         actual: {
-            type: Number
+            type: Number,
+            default: 0
         }
     },
     completedTime: {
-        type: Number
+        type: Number,
+        default: 0
     },
     isCompleted: {
         type: Boolean,
@@ -52,7 +55,7 @@ const lectureSchema = new Schema({
         type: [String],
         default: []
     },
-    consistancyScore: {
+    attentionScore: {
         type: Number
     },
     startDate: {
