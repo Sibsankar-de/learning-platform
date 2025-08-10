@@ -100,7 +100,7 @@ const quizeSchema = new Schema({
             type: Date
         }
     },
-    consistancyScore: {
+    attentionScore: {
         type: Number
     },
     isAttempted: {
