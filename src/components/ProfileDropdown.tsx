@@ -76,7 +76,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                         </Button>
                     </li>
                     {/* settings */}
-                    <li className='mb-1'>
+                    <li className='mb-1' onClick={() => handleLinkClick("/settings")}>
                         <Button variant='secondary'>
                             <span className='text-[var(--primary)]'>
                                 <Settings size={15} />

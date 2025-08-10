@@ -201,6 +201,11 @@ html {
   font-size: var(--font-size);
 }
 
+.page-container{
+  margin: 24px auto;
+  min-height: 100vh;
+}
+
 .primary-grad {
   background: linear-gradient(0deg, var(--background), var(--secondary));
 }
