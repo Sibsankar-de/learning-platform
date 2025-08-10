@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { Button } from "./ui/Button";
 import { NotificationPanel, useNotifications } from "./NotificationPanel";
-import { Bell, Bot, Flame, NotebookPen } from "lucide-react";
+import { Bell, Bot, Flame, LogIn, NotebookPen } from "lucide-react";
 import { NavOpt } from "./ui/NavOpt";
 import Link from "next/link";
 import { ProfileDropdown } from "./ProfileDropdown";
@@ -69,6 +69,16 @@ export const NavBar = () => {
             </span>
             <span className="pr-1">{user.streak}</span>
           </Button>
+
+           {/* Login Button */}
+              <Button 
+                variant="outline" 
+                className="border-primary/20 hover:bg-primary/5 text-primary"
+                onClick={() => router.push("/auth")}
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Login
+              </Button>
 
           {/* AI Assistant */}
           <NavOpt opt="assistant">
