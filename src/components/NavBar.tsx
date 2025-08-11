@@ -71,14 +71,14 @@ export const NavBar = () => {
           </Button>
 
            {/* Login Button */}
-              <Button 
+              {/* <Button 
                 variant="outline" 
                 className="border-primary/20 hover:bg-primary/5 text-primary"
                 onClick={() => router.push("/auth")}
               >
                 <LogIn className="w-4 h-4 mr-2" />
                 Login
-              </Button>
+              </Button> */}
 
           {/* AI Assistant */}
           <NavOpt opt="assistant">

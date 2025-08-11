@@ -272,7 +272,7 @@ const lectureParser = StructuredOutputParser.fromZodSchema(OutputSchema);
 // convert the object data to the langchain supported prompt format
 function formatPrompt(obj: any) {
   return JSON.stringify(obj).replaceAll("{", "{{").replaceAll("}", "}}");
-}
+};
 
 // Function to generate a lecture frames
 export const createLecture = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
@@ -295,10 +295,12 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       studentId: userId,
       courseId,
       title: lectureDetails.lecture_title,
+      description: lectureDetails?.lecture_description || "",
       completionTime: {
         estimated: lectureDetails.timeLimit,
         actual: 0
       },
+      startDate: new Date()
     });
   }
 
@@ -418,4 +420,39 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       "Cache-Control": "no-cache",
     },
   });
+});
+
+// update the lecture deatils
+export const updateLectureDetails = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const { userId } = context!;
+  const { lectureId, lectureTime, completedTime, isCompleted, endDate } = await req.json();
+
+  if (!lectureId) throw new ApiError(400, "Lecture id is required");
+  const lecture = await Lecture.findOne({ _id: lectureId, studentId: userId });
+
+  if (!lecture) throw new ApiError(402, "Lecture not found");
+
+  // update with available values
+  lecture.completionTime.actual = lectureTime || lecture.completionTime.actual;
+  lecture.completedTime = completedTime || lecture.completedTime;
+  lecture.isCompleted = isCompleted || lecture.isCompleted;
+  if (endDate) lecture.endDate = endDate;
+
+  await lecture.save({ validateBeforeSave: false });
+
+  return NextResponse.json(new ApiResponse(200, {}, "Lecture updated"));
+});
+
+// Add attention score to the lecture
+export const addLecturePoints = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const { userId } = context!;
+  const { lectureId, attentionScore } = await req.json();
+
+  if (!lectureId) throw new ApiError(400, "Lecture id is required");
+  // add attention score
+  await Lecture.findOneAndUpdate({ _id: lectureId, studentId: userId }, {
+    attentionScore
+  }, { new: true });
+
+  return NextResponse.json(new ApiResponse(200, {}, "Attention score added"));
 });

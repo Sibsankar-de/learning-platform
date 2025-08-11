@@ -6,13 +6,51 @@ import { ApiResponse } from "../utils/response-handler";
 import { ApiError } from "../utils/error-handler";
 import { generateCourseKey } from "../utils/generate-key";
 import { Course, CourseGenMessage, CourseGenRoom } from "../models/course.model";
+import { z } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
 
 
 // Initiating OpenAI client with openrouter
 const openaiClient = new OpenAI({
   baseURL: "https://openrouter.ai/api/v1",
   apiKey: process.env.OPENROUTER_API_KEY,
-})
+});
+
+// Course output schema
+const CourseMapSchema = z.object({
+  course_title: z.string(),
+  course_description: z.string(),
+  duration_weeks: z.number(),
+  level: z.string(),
+  weeks: z.array(
+    z.object({
+      week_number: z.number(),
+      week_title: z.string(),
+      topics: z.array(
+        z.object({
+          topic_title: z.string(),
+          lectures: z.array(
+            z.object({
+              title: z.string(),
+              description: z.string(),
+              time_estimate: z.number()
+            })
+          ),
+          quiz: z.object({
+            title: z.string(),
+            description: z.string()
+          })
+        })
+      )
+    })
+  ),
+  final_assessment: z.object({
+    title: z.string(),
+    description: z.string()
+  })
+});
+// schema to json
+const courseJsonObj = zodToJsonSchema(CourseMapSchema, "Course Map");
 
 // Function to create a course
 export const createCourseMap = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
@@ -77,14 +115,14 @@ json
         {
           "topic_title": "string",
           "lectures": [
-            { "title": "string", "time_estimate": "number (e.g. 15)" }
+            { "title": "string", "description": "string", "time_estimate": "number (e.g. 15)" }
           ],
-          "quiz": { "title": "string" }
+          "quiz": { "title": "string", "description": "string" }
         }
       ]
     }
   ],
-  "final_assessment": { "title": "string" }
+  "final_assessment": { "title": "string", "description": "string" }
 }
 
 EXAMPLE
@@ -103,19 +141,45 @@ OUTPUT:
         {
           "topic_title": "Python for Data Analysis",
           "lectures": [
-            { "title": "Pandas Basics", "time_estimate": 15 },
-            { "title": "Data Cleaning Techniques", "time_estimate": 10 },
-            { "title": "Data Visualization with Matplotlib", "time_estimate": 20 }
+            { 
+              "title": "Pandas Basics", 
+              "description": "Learn how to use Pandas for data manipulation, including creating DataFrames, selecting data, and performing basic operations.", 
+              "time_estimate": 15 
+            },
+            { 
+              "title": "Data Cleaning Techniques", 
+              "description": "Explore methods to handle missing values, remove duplicates, and correct inconsistent data for accurate analysis.", 
+              "time_estimate": 10 
+            },
+            { 
+              "title": "Data Visualization with Matplotlib", 
+              "description": "Understand how to create charts, plots, and graphs using Matplotlib to visually represent data insights.", 
+              "time_estimate": 20 
+            }
           ],
-          "quiz": { "title": "Python Data Analysis Quiz" }
+          "quiz": { 
+            "title": "Python Data Analysis Quiz", 
+            "description": "Test your understanding of Python data handling, cleaning, and visualization concepts covered in this topic." 
+          }
         },
         {
           "topic_title": "Statistics Essentials",
           "lectures": [
-            { "title": "Descriptive Statistics", "time_estimate": 10 },
-            { "title": "Probability Distributions", "time_estimate": 15 }
+            { 
+              "title": "Descriptive Statistics", 
+              "description": "Learn key statistical measures such as mean, median, mode, variance, and standard deviation to summarize data.", 
+              "time_estimate": 10 
+            },
+            { 
+              "title": "Probability Distributions", 
+              "description": "Understand different probability distributions, including normal, binomial, and Poisson, and their applications.", 
+              "time_estimate": 15 
+            }
           ],
-          "quiz": { "title": "Statistics Quiz" }
+          "quiz": { 
+            "title": "Statistics Quiz", 
+            "description": "Evaluate your grasp of descriptive statistics and probability distributions through practical questions." 
+          }
         }
       ]
     },
@@ -126,24 +190,53 @@ OUTPUT:
         {
           "topic_title": "Machine Learning Basics",
           "lectures": [
-            { "title": "Introduction to Supervised Learning", "time_estimate": 20 },
-            { "title": "Linear Regression", "time_estimate": 15 }
+            { 
+              "title": "Introduction to Supervised Learning", 
+              "description": "Discover the fundamentals of supervised learning, including how models are trained with labeled datasets.", 
+              "time_estimate": 20 
+            },
+            { 
+              "title": "Linear Regression", 
+              "description": "Learn how linear regression models work, their mathematical foundation, and how to implement them in Python.", 
+              "time_estimate": 15 
+            }
           ],
-          "quiz": { "title": "ML Basics Quiz" }
+          "quiz": { 
+            "title": "ML Basics Quiz", 
+            "description": "Check your knowledge of supervised learning concepts and basic machine learning algorithms." 
+          }
         },
         {
           "topic_title": "Data Science Project",
           "lectures": [
-            { "title": "Project Setup", "time_estimate": 10 },
-            { "title": "Data Exploration", "time_estimate": 15 },
-            { "title": "Model Building", "time_estimate": 20 }
+            { 
+              "title": "Project Setup", 
+              "description": "Set up your project environment, organize files, and prepare tools needed for the data science workflow.", 
+              "time_estimate": 10 
+            },
+            { 
+              "title": "Data Exploration", 
+              "description": "Perform exploratory data analysis (EDA) to understand dataset characteristics, patterns, and anomalies.", 
+              "time_estimate": 15 
+            },
+            { 
+              "title": "Model Building", 
+              "description": "Build, train, and evaluate machine learning models to solve your data science project problem.", 
+              "time_estimate": 20 
+            }
           ],
-          "quiz": { "title": "Project Review" }
+          "quiz": { 
+            "title": "Project Review", 
+            "description": "Test your understanding of project setup, exploration, and model building processes." 
+          }
         }
       ]
     }
   ],
-  "final_assessment": { "title": "Data Science Capstone Project" }
+  "final_assessment": { 
+    "title": "Data Science Capstone Project", 
+    "description": "Complete a full-scale data science project from data collection to model deployment, applying all concepts learned during the course." 
+  }
 }
 
 CONTEXT: ${suggestion}
@@ -166,58 +259,7 @@ CONTEXT: ${suggestion}
       json_schema: {
         strict: true,
         name: 'Course Map',
-        schema: {
-          course_title: { type: 'string' },
-          course_description: { type: 'string' },
-          duration_weeks: { type: 'number' },
-          level: { type: 'string' },
-          weeks: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                week_number: { type: 'number' },
-                week_title: { type: 'string' },
-                topics: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      topic_title: { type: 'string' },
-                      lectures: {
-                        type: 'array',
-                        items: {
-                          type: 'object',
-                          properties: {
-                            title: { type: 'string' },
-                            time_estimate: { type: 'number' }
-                          },
-                          required: ['title', 'time_estimate']
-                        }
-                      },
-                      quiz: {
-                        type: 'object',
-                        properties: {
-                          title: { type: 'string' }
-                        },
-                        required: ['title']
-                      }
-                    },
-                    required: ['topic_title', 'lectures', 'quiz']
-                  }
-                }
-              },
-              required: ['week_number', 'week_title', 'topics']
-            }
-          },
-          final_assessment: {
-            type: 'object',
-            properties: {
-              title: { type: 'string' }
-            },
-            required: ['title']
-          }
-        }
+        schema: courseJsonObj
       }
     }
   });
