@@ -152,7 +152,7 @@ export default function ForgotPasswordPage() {
                 <Button
                   variant="outline"
                   onClick={() => router.push("/auth/login")}
-                  className="h-12"
+                  className="h-12 justify-center"
                 >
                   Back to Login
                 </Button>
@@ -161,7 +161,7 @@ export default function ForgotPasswordPage() {
                     setIsSuccess(false);
                     setEmail("");
                   }}
-                  className="h-12"
+                  className="h-12 justify-center"
                 >
                   Resend Email
                 </Button>

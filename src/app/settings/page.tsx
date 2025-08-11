@@ -1,9 +1,9 @@
-import React from 'react'
+
+import { redirect } from 'next/navigation';
 
 const MainPage = () => {
-    return (
-        <div>page</div>
-    )
+
+    redirect('/settings/general') // Redirect to the general settings page
 }
 
 export default MainPage;
