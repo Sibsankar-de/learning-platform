@@ -10,7 +10,6 @@ import {
   BookOpen,
   Eye,
   EyeOff,
-  ArrowLeft,
   Mail,
   Lock,
   User,
@@ -18,6 +17,7 @@ import {
   CircleUser,
 } from "lucide-react";
 import { FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa";
+import { CountryCodeSelector } from "@/components/countryCodeSelector";
 
 function page() {
   const [showPassword, setShowPassword] = useState(false);
@@ -35,7 +35,8 @@ function page() {
     password: "",
     confirmPassword: "",
     agreeToTerms: false,
-    rememberMe: false
+    rememberMe: false,
+    countryCode: "IN" // by default
   });
 
   const handleInputChange = (field: string, value: string | boolean) => {
@@ -172,16 +173,19 @@ function page() {
 
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="+1 (555) 123-4567"
-                  className="pl-10 h-12"
-                  value={formData.phone}
-                  onChange={(e) => handleInputChange("phone", e.target.value)}
-                />
+              <div className="flex items-center gap-2">
+                <CountryCodeSelector className="!h-12" countryCode={formData.countryCode} onChange={e => setFormData({ ...formData, countryCode: e })} />
+                <div className="relative w-full">
+                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="+1 (555) 123-4567"
+                    className="pl-10 h-12"
+                    value={formData.phone}
+                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                  />
+                </div>
               </div>
             </div>
 

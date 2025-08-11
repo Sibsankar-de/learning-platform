@@ -5,7 +5,7 @@ import * as AvatarPrimitive from "@radix-ui/react-avatar";
 
 import { cn } from "./utils";
 
-export function Avatar({ className, src }: { className: string, src?: string }) {
+export function Avatar({ className, src }: { className?: string, src?: string }) {
   const user = {
     gender: "male"
   }

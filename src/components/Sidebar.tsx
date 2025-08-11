@@ -9,7 +9,7 @@ export const Sidebar = () => {
     const pathname = usePathname();
 
     const links = [
-        { href: "/settings", label: "General", icon: <User size={20} />, desc: "Profile and personal information" },
+        { href: "/settings/general", label: "General", icon: <User size={20} />, desc: "Profile and personal information" },
         { href: "/settings/preferences", label: "Preferences", icon: <Settings size={20} />, desc: "Learning and display preferences" },
         { href: "/settings/security", label: "Security", icon: <Shield size={20} />, desc: "Password and authentication" },
         { href: "/settings/certificates", label: "Certificates", icon: <Award size={20} />, desc: "Manage your certificates" },

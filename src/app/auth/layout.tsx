@@ -1,12 +1,4 @@
 import {
-  BookOpen,
-  Eye,
-  EyeOff,
-  ArrowLeft,
-  Mail,
-  Lock,
-  User,
-  Phone,
   Brain,
   Zap,
   Sparkles,
@@ -65,7 +57,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                     <GraduationCap className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm text-foreground/80">Smart Learning</h3>
+                    <h3 className="text-sm text-foreground/80 text-start">Smart Learning</h3>
                     <p className="text-xs text-muted-foreground">Adaptive content for every learner</p>
                   </div>
                 </div>
@@ -77,7 +69,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                     <Brain className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-sm text-foreground/80">AI Insights</h3>
+                    <h3 className="text-sm text-foreground/80 text-start">AI Insights</h3>
                     <p className="text-xs text-muted-foreground">Personalized learning analytics</p>
                   </div>
                 </div>

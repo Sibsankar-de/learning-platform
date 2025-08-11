@@ -11,12 +11,12 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 <h1 className="text-4xl mb-2">Settings</h1>
                 <p className="text-md mb-6 !text-[var(--primary)]">Manage your account settings and preferences</p>
             </div>
-            <div className="flex gap-6">
+            <div className="flex gap-12">
                 {/* Sidebar */}
                 <Sidebar />
 
                 {/* Main content */}
-                <div className="flex-1 p-6">{children}</div>
+                <div className="flex-1">{children}</div>
             </div>
         </div>
     );
