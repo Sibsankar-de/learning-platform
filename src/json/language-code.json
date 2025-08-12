@@ -1,0 +1,24 @@
+[
+    
+        {
+            "code": "hi",
+            "name": "हिन्दी"
+        },
+        {
+            "code": "en",
+            "name": "English"
+        },
+        {
+            "code": "bn",
+            "name": "বাংলা"
+        },
+        {
+            "code": "ta",
+            "name": "தமிழ்"
+        },
+        {
+            "code": "te",
+            "name": "తెలుగు"
+        }
+    
+]

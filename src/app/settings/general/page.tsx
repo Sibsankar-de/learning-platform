@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Camera } from 'lucide-react';
 import React, { useState } from 'react'
-import countryCodes from '@/json/country-code.json';
 import { CountryCodeSelector } from '@/components/countryCodeSelector';
+import { PrimaryCard } from '@/components/ui/card';
 
 const General = () => {
 
@@ -38,8 +38,7 @@ const General = () => {
 
 
     return (
-        <div className="bg-[var(--card)] p-6 rounded-lg shadow-md w-full">
-
+        <PrimaryCard>
             <div>
                 <h2 className="text-lg font-semibold text-[var(--foreground)]">Profile Information</h2>
                 <p className="text-sm text-[var(--primary)] mb-6">
@@ -128,7 +127,8 @@ const General = () => {
                     </Button>
                 </div>
             </form>
-        </div>
+
+        </PrimaryCard>
     )
 }
 
