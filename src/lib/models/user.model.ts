@@ -1,10 +1,49 @@
 import mongoose, { Schema, models } from "mongoose";
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken";
-import { on } from "events";
+
+const tokenSchema = {
+    token: {
+        type: String
+    },
+    deviceId: {
+        type: String,
+        default: ""
+    },
+    deviceInfo: {
+        deviceName: {
+            type: String,
+            default: ""
+        },
+        osName: {
+            type: String,
+            default: ""
+        },
+        browserName: {
+            type: String,
+            default: ""
+        }
+    },
+    lastActive: {
+        type: Date(),
+        default: Date.now()
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now()
+    }
+}
 
 const userSchema = new Schema(
     {
+        firstName: {
+            type: String,
+            required: true
+        },
+        lastName: {
+            type: String,
+            required: true
+        },
         fullName: {
             type: String,
             required: true
@@ -30,6 +69,11 @@ const userSchema = new Schema(
         countryCode: {
             type: String
         },
+        gender: {
+            type: String,
+            required: true,
+            enum: ['male', 'female', 'others']
+        },
         address: {
             type: Object
         },
@@ -39,7 +83,7 @@ const userSchema = new Schema(
         },
         authBy: {
             type: String,
-            enum: ["local", "google"],
+            enum: ["local", "google", "github", "linkedin"],
             default: "local"
         },
         isEmailVerified: {
@@ -56,35 +100,61 @@ const userSchema = new Schema(
         },
         courseIds: {
             enrolled: {
-                type: [String],
+                type: [mongoose.Types.ObjectId],
                 default: []
             },
             completed: {
-                type: [String],
+                type: [mongoose.Types.ObjectId],
                 default: []
             },
             onGoing: {
-                type: [String],
+                type: [mongoose.Types.ObjectId],
                 default: []
             }
         },
-        refreshToken: {
-            type: String
+        preferences: {
+            audioLanguage: {
+                type: String
+            },
+            caption: {
+                type: Boolean
+            },
+            autoPlay: {
+                type: Boolean
+            },
+            lectureLevel: {
+                type: String,
+                default: "Intermediate",
+                enum: ['Beginner', 'Intermediate', 'Advanced']
+            }
+        },
+        notifications: {
+            emailNotification: {
+                type: Boolean,
+                default: false
+            }
+        },
+        refreshTokens: {
+            type: [tokenSchema],
+            default: []
         }
     },
     { timestamps: true }
 );
 
+// hash the password before storing
 userSchema.pre('save', async function (next) {
     if (!this.isModified('password')) next();
     this.password = await bcrypt.hash(this.password, 10);
     next();
 })
 
+// method to check the password
 userSchema.methods.checkPassword = async function (password: string) {
     return await bcrypt.compare(password, this.password)
 }
 
+// get the password reset token
 userSchema.methods.generatePasswordResetToken = async function () {
     return await jwt.sign(
         {
@@ -98,6 +168,7 @@ userSchema.methods.generatePasswordResetToken = async function () {
     )
 }
 
+// generate accesstoken
 userSchema.methods.getAccessToken = async function () {
     return await jwt.sign(
         {
@@ -111,6 +182,7 @@ userSchema.methods.getAccessToken = async function () {
     )
 }
 
+// generate refreshtoken
 userSchema.methods.getRefreshToken = async function () {
     return await jwt.sign(
         {
