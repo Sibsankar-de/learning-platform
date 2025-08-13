@@ -114,11 +114,11 @@ function page() {
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    id="firstName"
                     placeholder="John"
                     className="pl-10 h-12"
                     value={formData.firstName}
-                    onChange={(e) => handleInputChange("firstName", e.target.value)}
+                    onChange={(e) => handleInputChange("firstName", e)}
+                    placeHolderClass="ml-10"
                     required
                   />
                 </div>
@@ -128,11 +128,11 @@ function page() {
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    id="lastName"
                     placeholder="Doe"
                     className="pl-10 h-12"
                     value={formData.lastName}
-                    onChange={(e) => handleInputChange("lastName", e.target.value)}
+                    onChange={(e) => handleInputChange("lastName", e)}
+                    placeHolderClass="ml-10"
                     required
                   />
                 </div>
@@ -144,12 +144,12 @@ function page() {
               <div className="relative">
                 <CircleUser className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  id="username"
                   type="text"
                   placeholder="jhon910"
                   className="pl-10 h-12"
                   value={formData.userName}
-                  onChange={(e) => handleInputChange("userName", e.target.value)}
+                  onChange={(e) => handleInputChange("userName", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
               </div>
@@ -160,12 +160,12 @@ function page() {
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  id="email"
                   type="email"
                   placeholder="user@example.com"
                   className="pl-10 h-12"
                   value={formData.email}
-                  onChange={(e) => handleInputChange("email", e.target.value)}
+                  onChange={(e) => handleInputChange("email", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
               </div>
@@ -178,12 +178,13 @@ function page() {
                 <div className="relative w-full">
                   <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    id="phone"
-                    type="tel"
+                    type="number"
                     placeholder="+1 (555) 123-4567"
                     className="pl-10 h-12"
                     value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                    onChange={(e) => handleInputChange("phone", e)}
+                    placeHolderClass="ml-10"
+                    required
                   />
                 </div>
               </div>
@@ -194,12 +195,12 @@ function page() {
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   className="pl-10 pr-10 h-12"
                   value={formData.password}
-                  onChange={(e) => handleInputChange("password", e.target.value)}
+                  onChange={(e) => handleInputChange("password", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
                 <Button
@@ -217,12 +218,12 @@ function page() {
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm your password"
                   className="pl-10 pr-10 h-12"
                   value={formData.confirmPassword}
-                  onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
+                  onChange={(e) => handleInputChange("confirmPassword", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
                 <Button
@@ -240,7 +241,6 @@ function page() {
               <div className="flex items-center space-x-2">
                 <input
                   type="checkbox"
-                  id="agreeToTerms"
                   checked={formData.agreeToTerms}
                   onChange={(e) => handleInputChange("agreeToTerms", e.target.checked)}
                   required

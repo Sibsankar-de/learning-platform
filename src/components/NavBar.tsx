@@ -9,6 +9,7 @@ import { Bell, Bot, Flame, LogIn, NotebookPen } from "lucide-react";
 import { NavOpt } from "./ui/NavOpt";
 import Link from "next/link";
 import { ProfileDropdown } from "./ProfileDropdown";
+import { Avatar } from "./ui/avatar";
 
 export const NavBar = () => {
   const user = {
@@ -104,13 +105,7 @@ export const NavBar = () => {
               variant="nav"
               onClick={(e) => setProfileDropdownState(!profileDropdownState)}
             >
-              <img
-                src={profileSrc}
-                alt="Profile"
-                height={30}
-                width={30}
-                className="rounded-full"
-              />
+             <Avatar className="h-7.5 w-7.5"/>
             </Button>
             <ProfileDropdown openState={profileDropdownState} onClose={() => setProfileDropdownState(false)} />
           </div>

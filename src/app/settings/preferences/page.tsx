@@ -1,23 +1,131 @@
 "use client";
 
-import React from 'react'
+import { ToggleButton } from '@/components/ui/toggle-Button';
+import React, { useState } from 'react';
+import languageCodes from '@/json/language-code.json';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/components/ui/utils';
+import { PrimaryCard } from '@/components/ui/card';
 
 const preferencesPage = () => {
+
+    // State for different toggles
+    const [emailNotifications, setEmailNotifications] = useState(true);
+    const [pushNotifications, setPushNotifications] = useState(true);
+    const [darkMode, setDarkMode] = useState(true);
+    const [autoPlay, setAutoPlay] = useState(true);
+
+    // State to manage Language data
+    const [languageData, setLanguageData] = useState({
+        name: "",
+        code: "en" // by default
+    });
+
+
+
     return (
-        <div className='flex flex-col items-center w-full h-fit'>
+        <div >
             {/* lecture preferences */}
-            <div className='flex flex-col justify-center w-full h-fit p-4 bg-[var(--card)] rounded-lg'>
-                <div>
+            <PrimaryCard className='mb-6'>
+                <div className=' mb-8'>
                     <h2 className="text-lg font-semibold text-[var(--foreground)]">Lecture Preferences</h2>
-                    <p className="text-sm text-[var(--primary)] mb-6">
+                    <p className="text-sm text-[var(--primary)]">
                         Customize your learning experience
                     </p>
                 </div>
                 {/* preferred audio language */}
-                {/* difficulty level */}
+                <div className='flex flex-col justify-center mb-4'>
+                    <div>
+                        <h6 className="font-semibold text-[var(--foreground)] mb-2">Preferred Audio Language</h6>
+                    </div>
+                    <div>
+                        <Select value={languageData.code} onValueChange={e => setLanguageData({ ...languageData, code: e })}>
+                            <SelectTrigger className={cn(" border-2 w-full",)}>
+                                <SelectValue className='!bg-[var(--primary)]'>
+                                    {(() => {
+                                        const selectedLanguage = languageCodes.find(c => c.code === languageData.code);
+                                        return selectedLanguage ? (
+                                            <div className="flex items-center gap-2">
+                                                {/* <span className="text-base">{selectedLanguage.code}</span> */}
+                                                <span className="text-sm">{selectedLanguage.name}</span>
+                                            </div>
+                                        ) : null;
+                                    })()}
+                                </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                                {languageCodes.map((language) => (
+                                    <SelectItem key={language.code} value={language.code}>
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-base">{language.code}</span>
+                                            <span className="text-sm text-muted-foreground">{language.name}</span>
+                                        </div>
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
                 {/* autoplay videos */}
-            </div>
+                <div className='flex items-center justify-between'>
+                    <div>
+                        <h6 className="font-semibold text-[var(--foreground)]">Autoplay Videos</h6>
+                        <p className="text-sm text-[var(--primary)] mb-4">
+                            Automatically play next video in sequence
+                        </p>
+                    </div>
+                    <div>
+                        <ToggleButton checked={autoPlay} onChange={(checked) => setAutoPlay(checked)} />
+                    </div>
+                </div>
+                {/* dark mode */}
+                <div className='flex items-center justify-between'>
+                    <div>
+                        <h6 className="font-semibold text-[var(--foreground)]">Dark Mode</h6>
+                        <p className="text-sm text-[var(--primary)] ">
+                            Use dark theme for better viewing
+                        </p>
+                    </div>
+                    <div>
+                        <ToggleButton checked={darkMode} onChange={(checked) => setDarkMode(checked)} />
+                    </div>
+                </div>
+            </PrimaryCard>
+            {/* Notification preferences */}
+            <PrimaryCard >
+                <div className='mb-8'>
+                    <h2 className="text-lg font-semibold text-[var(--foreground)]">Notification Preferences</h2>
+                    <p className="text-sm text-[var(--primary)] ">
+                        Choose what notifications you want to recieve
+                    </p>
+                </div>
+                {/* Email notifications */}
+                <div className='flex items-center justify-between'>
+                    <div>
+                        <h6 className="font-semibold text-[var(--foreground)]">Email Notifications</h6>
+                        <p className="text-sm text-[var(--primary)] mb-4">
+                            Recieve updates via email
+                        </p>
+                    </div>
+                    <div>
+                        <ToggleButton checked={emailNotifications} onChange={(checked) => setEmailNotifications(checked)} />
+                    </div>
+                </div>
+                {/* push notifications */}
+                <div className='flex items-center justify-between'>
+                    <div>
+                        <h6 className="font-semibold text-[var(--foreground)]">Push Notifications</h6>
+                        <p className="text-sm text-[var(--primary)] ">
+                            Get notified about important updates
+                        </p>
+                    </div>
+                    <div>
+                        <ToggleButton checked={pushNotifications} onChange={(checked) => setPushNotifications(checked)} />
+                    </div>
+                </div>
+            </PrimaryCard>
         </div>
     )
 }
+
 export default preferencesPage;

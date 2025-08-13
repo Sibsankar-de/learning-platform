@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Camera } from 'lucide-react';
 import React, { useState } from 'react'
-import countryCodes from '@/json/country-code.json';
 import { CountryCodeSelector } from '@/components/countryCodeSelector';
+import { PrimaryCard } from '@/components/ui/card';
 
 const General = () => {
 
@@ -24,10 +24,10 @@ const General = () => {
 
 
     // Handle form changes
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
+    const handleChange = (e:string, field: string) => {
         setFormData({
             ...formData,
-            [field]: e.target.value
+            [field]: e
         });
     };
     // Handle form submission
@@ -38,8 +38,7 @@ const General = () => {
 
 
     return (
-        <div className="bg-[var(--card)] p-6 rounded-lg shadow-md w-full">
-
+        <PrimaryCard>
             <div>
                 <h2 className="text-lg font-semibold text-[var(--foreground)]">Profile Information</h2>
                 <p className="text-sm text-[var(--primary)] mb-6">
@@ -61,7 +60,7 @@ const General = () => {
                 {/* First Name & Last Name */}
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <Label className='mb-2' htmlFor='firstName'>First Name</Label>
+                        <Label htmlFor='firstName'>First Name</Label>
                         <Input
                             id="firstName"
                             name="firstName"
@@ -71,7 +70,7 @@ const General = () => {
                         />
                     </div>
                     <div>
-                        <Label className='mb-2' htmlFor='lastName'>Last Name</Label>
+                        <Label htmlFor='lastName'>Last Name</Label>
                         <Input
                             id="lastName"
                             name="lastName"
@@ -83,18 +82,17 @@ const General = () => {
                 </div>
                 {/* username */}
                 <div>
-                    <Label className='mb-2' htmlFor='username'>Username</Label>
+                    <Label htmlFor='username'>Username</Label>
                     <Input
                         id='username'
                         name="username"
                         value={formData.userName}
-                        readOnly
                         placeholder="sibsankar_de"
                     />
                 </div>
                 {/* Email */}
                 <div>
-                    <Label className='mb-2' htmlFor='Email'>Email Address</Label>
+                    <Label htmlFor='Email'>Email Address</Label>
                     <Input
                         id='Email'
                         name="email"
@@ -107,7 +105,7 @@ const General = () => {
 
                 {/* Phone */}
                 <div>
-                    <Label className='mb-2' htmlFor='phone'>Phone Number</Label>
+                    <Label htmlFor='phone'>Phone Number</Label>
                     <div className='flex items-center gap-2'>
                         <CountryCodeSelector countryCode={formData.countryCode} onChange={e => setFormData({ ...formData, countryCode: e })} />
                         <Input
@@ -123,12 +121,14 @@ const General = () => {
                 {/* Save Button */}
                 <div className="flex justify-end mt-6">
                     <Button
-                        variant='primary'>
+                        variant='primary'
+                        className='px-4 py-3'>
                         Save Changes
                     </Button>
                 </div>
             </form>
-        </div>
+
+        </PrimaryCard>
     )
 }
 

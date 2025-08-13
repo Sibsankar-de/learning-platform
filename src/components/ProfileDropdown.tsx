@@ -6,6 +6,7 @@ import { DropDown } from './ui/dropDown';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
+import { Avatar } from './ui/avatar';
 
 export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, onClose: () => void }) => {
     const router = useRouter();
@@ -40,13 +41,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                         className=" rounded-full overflow-hidden"
                         variant="nav"
                     >
-                        <img
-                            src={profileSrc}
-                            alt="Profile"
-                            height={35}
-                            width={35}
-                            className="rounded-full"
-                        />
+                        <Avatar className="h-12 w-12" />
                     </Button>
                 </div>
                 <div className="flex flex-col items-start justify-center ml-3 text-[var(--primary)]">
@@ -89,9 +84,9 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                 <div className='border-[var(--secondary)] border-b-1 border-t-1 p-2'>
                     <div className='flex items-center gap-2 pl-2 mb-2'>
                         <span className='text-[var(--primary)]'>
-                            <Palette size={15}/>
+                            <Palette size={15} />
                         </span>
-                         <span >Theme</span>
+                        <span >Theme</span>
                     </div>
                     <ul className='bg-[var(--background)] rounded-md p-2 grid grid-cols-3 w-full gap-2 '>
                         {
