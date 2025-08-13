@@ -110,12 +110,12 @@ function page() {
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  id="email"
                   type="email"
                   placeholder="user@example.com"
                   className="pl-10 h-12"
                   value={formData.email}
-                  onChange={(e) => handleInputChange("email", e.target.value)}
+                  onChange={(e) => handleInputChange("email", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
               </div>
@@ -126,21 +126,14 @@ function page() {
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
+                  type={"password"}
                   placeholder="Enter your password"
                   className="pl-10 pr-10 h-12"
                   value={formData.password}
-                  onChange={(e) => handleInputChange("password", e.target.value)}
+                  onChange={(e) => handleInputChange("password", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
-                <Button
-                  variant="none"
-                  className="absolute right-0 top-0 h-12 px-3"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </Button>
               </div>
             </div>
 

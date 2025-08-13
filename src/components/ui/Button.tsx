@@ -3,6 +3,7 @@
 
 import React from 'react';
 import clsx from 'clsx';
+import { cn } from './utils';
 
 type ButtonProps = {
   children: React.ReactNode,
@@ -25,7 +26,7 @@ export const Button = ({ children, className, variant = 'primary', onClick, disa
   
 
   return (
-    <button disabled={disabled} className={clsx(className, variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2')} onClick={onClick}>
+    <button disabled={disabled} className={cn(variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2',className)} onClick={onClick}>
       {children}
     </button>
   )
