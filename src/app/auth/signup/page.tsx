@@ -112,7 +112,7 @@ function page() {
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                   <Input
                     placeholder="John"
                     className="pl-10 h-12"
@@ -126,7 +126,7 @@ function page() {
               <div className="space-y-2">
                 <Label htmlFor="lastName">Last Name</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                   <Input
                     placeholder="Doe"
                     className="pl-10 h-12"
@@ -142,7 +142,7 @@ function page() {
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <div className="relative">
-                <CircleUser className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <CircleUser className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                 <Input
                   type="text"
                   placeholder="jhon910"
@@ -158,7 +158,7 @@ function page() {
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                 <Input
                   type="email"
                   placeholder="user@example.com"
@@ -176,7 +176,7 @@ function page() {
               <div className="flex items-center gap-2">
                 <CountryCodeSelector className="!h-12" countryCode={formData.countryCode} onChange={e => setFormData({ ...formData, countryCode: e })} />
                 <div className="relative w-full">
-                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                   <Input
                     type="number"
                     placeholder="+1 (555) 123-4567"
@@ -193,7 +193,7 @@ function page() {
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                 <Input
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
@@ -203,20 +203,13 @@ function page() {
                   placeHolderClass="ml-10"
                   required
                 />
-                <Button
-                  variant="none"
-                  className="absolute right-0 top-0 h-12 px-3"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </Button>
               </div>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirm Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                 <Input
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm your password"
@@ -226,13 +219,6 @@ function page() {
                   placeHolderClass="ml-10"
                   required
                 />
-                <Button
-                  variant="none"
-                  className="absolute right-0 top-0 h-12 px-3"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </Button>
               </div>
             </div>
 
@@ -246,7 +232,7 @@ function page() {
                   required
                   className="h-4 w-4 accent-blue-600 rounded border-gray-300 focus:ring-2 focus:ring-blue-500" />
 
-                <Label htmlFor="agreeToTerms" className="text-sm text-muted-foreground cursor-pointer">
+                <Label htmlFor="agreeToTerms" className="text-sm text-muted-foreground cursor-pointer mb-0">
                   I agree to the{" "}
                   <span className="text-primary hover:underline cursor-pointer" >
                     Terms of Service
