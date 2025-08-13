@@ -26,6 +26,7 @@ export const createUser = asyncHandler(async (req: NextRequest) => {
     });
     if (existedUser) throw new ApiError(402, "User already exist");
 
+    // create new user
     const newUser = await User.create({
         firstName,
         lastName,
@@ -33,7 +34,11 @@ export const createUser = asyncHandler(async (req: NextRequest) => {
         userName,
         email,
         password,
-        authBy: 'local'
+        authBy: 'email',
+        certificatePreferences: {
+            certificateName: firstName + ' ' + lastName,
+            certificateEmail: email
+        },
     })
 
     if (!newUser) throw new ApiError(401, "Failed to create user");
@@ -68,18 +73,26 @@ export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context
 });
 
 // generate tokens
-export const generateAccessAndRefrehToken = async (userId: mongoose.Types.ObjectId, deviceDetails: Record<string, any>) => {
+export const generateAccessAndRefrehToken = async (userId: mongoose.Types.ObjectId, deviceId: string, deviceDetails: Record<string, any>) => {
     try {
         const user = await User.findById(userId);
         if (!user) throw new ApiError(401, "User not found");
-        const accessToken = await user.getAccessToken();
-        const refreshToken = await user.getRefreshToken();
+        const accessToken = await user.getAccessToken(deviceId);
+        const refreshToken = await user.getRefreshToken(deviceId);
 
         const tokenData = {
             token: refreshToken,
+            deviceId: deviceId,
             deviceInfo: deviceDetails,
         }
-        user.refreshTokens?.push(tokenData);
+
+        // update or add refresh token
+        user.refreshTokens.findIndex((item: Record<string, any>) => item.deviceId === deviceId) !== -1
+            ? user.refreshTokens = user.refreshTokens.map((item: Record<string, any>) => item.deviceId === deviceId ? tokenData : item)
+            :
+            user.refreshTokens?.push(tokenData);
+
+        // save user with updated refresh tokens
         await user.save({ validateBeforeSave: false });
         return { accessToken, refreshToken };
     } catch (error) {
@@ -99,9 +112,9 @@ export const cookieOptions = {
 
 // log in
 export const loginUser = asyncHandler(async (req: NextRequest) => {
-    const { userKey, password, deviceDetails } = await req.json();
+    const { userKey, password, deviceId, deviceDetails } = await req.json();
 
-    if (!userKey || !password || !deviceDetails) throw new ApiError(400, "All fields are required");
+    if (!userKey || !password || !deviceId) throw new ApiError(400, "All fields are required");
 
     // check email
     const user = await User.findOne({
@@ -121,7 +134,7 @@ export const loginUser = asyncHandler(async (req: NextRequest) => {
     // check for login validation
     if (user.refreshTokens?.length === 2) throw new ApiError(403, "Login limit exceed");
 
-    const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id, deviceDetails);
+    const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id, deviceId, deviceDetails);
 
     // set token cookies
     (await cookies()).set('accessToken', accessToken, cookieOptions);
@@ -133,7 +146,7 @@ export const loginUser = asyncHandler(async (req: NextRequest) => {
         isAllDetailsFilled = true;
     }
 
-    return NextResponse.json(new ApiResponse(200, { redirectToHome: isAllDetailsFilled }, "User logged in"))
+    return NextResponse.json(new ApiResponse(200, { redirectToHome: isAllDetailsFilled }, "User logged in"));
 
 });
 
@@ -163,6 +176,30 @@ export const logoutUser = asyncHandler(async (req: NextRequest) => {
     (await cookies()).delete('refreshToken');
 
     return NextResponse.json(new ApiResponse(200, {}, "User logged out"));
+});
+
+// refresh access token
+export const refreshAccessToken = asyncHandler(async (req: NextRequest) => {
+    const refreshToken = req.cookies.get('refreshToken')?.value;
+    if (!refreshToken) throw new ApiError(400, "Invalid request");
+    const verifiedToken = await jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+
+    if (!verifiedToken || typeof verifiedToken !== 'object' || !('_id' in verifiedToken)) {
+        throw new ApiError(401, "Unauthorised request");
+    }
+    // userId from token
+    const decodedToken = (verifiedToken as jwt.JwtPayload);
+    const user = await User.findById(decodedToken?._id);
+    if (!user) throw new ApiError(402, "User not found");
+    // check if refresh token exists
+    if (!user.refreshTokens.some((item: Record<string, any>) => item.token === refreshToken)) {
+        throw new ApiError(404, "Session not found");
+    }
+    // generate new access token
+    const accessToken = await user.getAccessToken(decodedToken?.deviceId);
+    // set new access token cookie
+    (await cookies()).set('accessToken', accessToken, cookieOptions);
+    return NextResponse.json(new ApiResponse(200, { accessToken }, "Access token refreshed"));
 });
 
 // check for auth

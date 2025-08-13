@@ -1,6 +1,7 @@
 import mongoose, { Schema, models } from "mongoose";
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken";
+import { browser } from "process";
 
 const tokenSchema = {
     token: {
@@ -22,10 +23,22 @@ const tokenSchema = {
         browserName: {
             type: String,
             default: ""
+        },
+        browserVersion: {
+            type: String,
+            default: ""
+        },
+        osVersion: {
+            type: String,
+            default: ""
+        },
+        ipAddress: {
+            type: String,
+            default: ""
         }
     },
     lastActive: {
-        type: Date(),
+        type: Date,
         default: Date.now()
     },
     createdAt: {
@@ -71,7 +84,6 @@ const userSchema = new Schema(
         },
         gender: {
             type: String,
-            required: true,
             enum: ['male', 'female', 'others']
         },
         address: {
@@ -83,8 +95,8 @@ const userSchema = new Schema(
         },
         authBy: {
             type: String,
-            enum: ["local", "google", "github", "linkedin"],
-            default: "local"
+            enum: ["email", "google", "github", "linkedin"],
+            default: "email"
         },
         isEmailVerified: {
             type: Boolean,
@@ -117,10 +129,12 @@ const userSchema = new Schema(
                 type: String
             },
             caption: {
-                type: Boolean
+                type: Boolean,
+                default: true
             },
             autoPlay: {
-                type: Boolean
+                type: Boolean,
+                default: true
             },
             lectureLevel: {
                 type: String,
@@ -128,10 +142,24 @@ const userSchema = new Schema(
                 enum: ['Beginner', 'Intermediate', 'Advanced']
             }
         },
-        notifications: {
+        notificationOptions: {
             emailNotification: {
                 type: Boolean,
                 default: false
+            }
+        },
+        socialLinks: {
+            type: Object,
+            default: {}
+        },
+        certificatePreferences: {
+            certificateName: {
+                type: String,
+                default: ""
+            },
+            certificateEmail: {
+                type: String,
+                default: ""
             }
         },
         refreshTokens: {
@@ -169,11 +197,12 @@ userSchema.methods.generatePasswordResetToken = async function () {
 }
 
 // generate accesstoken
-userSchema.methods.getAccessToken = async function () {
+userSchema.methods.getAccessToken = async function (deviceId: string) {
     return await jwt.sign(
         {
             _id: this._id,
-            email: this.email
+            email: this.email,
+            deviceId: deviceId || "",
         },
         process.env.ACCESS_TOKEN_SECRET,
         {
@@ -183,11 +212,12 @@ userSchema.methods.getAccessToken = async function () {
 }
 
 // generate refreshtoken
-userSchema.methods.getRefreshToken = async function () {
+userSchema.methods.getRefreshToken = async function (deviceId: string) {
     return await jwt.sign(
         {
             _id: this._id,
-            email: this.email
+            email: this.email,
+            deviceId: deviceId || "",
         },
         process.env.REFRESH_TOKEN_SECRET,
         {
