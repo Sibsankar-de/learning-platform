@@ -155,7 +155,7 @@ function page() {
           <div className="text-center space-y-3 flex flex-col items-center">
             <Button
               variant="link"
-              onClick={() => router.push("/auth/forgotpassword")}
+              onClick={() => router.push("/account/reset-password")}
               className="text-primary hover:underline p-0 h-auto"
             >
               Forgot your password?
