@@ -108,14 +108,14 @@ function page() {
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                 <Input
-                  id="email"
                   type="email"
                   placeholder="user@example.com"
                   className="pl-10 h-12"
                   value={formData.email}
-                  onChange={(e) => handleInputChange("email", e.target.value)}
+                  onChange={(e) => handleInputChange("email", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
               </div>
@@ -124,42 +124,19 @@ function page() {
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
                 <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
+                  type={"password"}
                   placeholder="Enter your password"
                   className="pl-10 pr-10 h-12"
                   value={formData.password}
-                  onChange={(e) => handleInputChange("password", e.target.value)}
+                  onChange={(e) => handleInputChange("password", e)}
+                  placeHolderClass="ml-10"
                   required
                 />
-                <Button
-                  variant="none"
-                  className="absolute right-0 top-0 h-12 px-3"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </Button>
               </div>
             </div>
-
-            {/* Checkboxes */}
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="rememberMe"
-                  checked={formData.rememberMe}
-                  onChange={(e) => handleInputChange("rememberMe", e.target.checked)}
-                  className="h-4 w-4 accent-blue-600 rounded border-gray-300 focus:ring-2 focus:ring-blue-500" />
-
-                <Label htmlFor="rememberMe" className="text-sm text-muted-foreground cursor-pointer">
-                  Remember me for 30 days
-                </Label>
-              </div>
-            </div>
-
+            
             <Button
               className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center"
               disabled={isLoading}

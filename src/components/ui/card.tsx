@@ -81,6 +81,18 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+const PrimaryCard = ({ className, children }: { children: React.ReactNode, className?: string }) => (
+  <div
+    className={cn("bg-[var(--card)] p-6 rounded-lg shadow-md w-full", className
+
+    )}
+  >
+    {children}
+  </div>
+
+
+)
+
 export {
   Card,
   CardHeader,
@@ -89,4 +101,7 @@ export {
   CardAction,
   CardDescription,
   CardContent,
+  PrimaryCard
 };
+
+

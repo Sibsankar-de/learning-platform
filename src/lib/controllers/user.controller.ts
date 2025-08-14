@@ -14,9 +14,9 @@ import { sendMail } from "../utils/send-mail";
 // create user
 export const createUser = asyncHandler(async (req: NextRequest) => {
     const body = await req.json();
-    const { fullName, userName, email, password } = body;
+    const { firstName, lastName, userName, email, password } = body;
 
-    if ([fullName, userName, email, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if ([firstName, lastName, userName, email, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
     const existedUser = await User.findOne({
         $or: [
@@ -26,12 +26,19 @@ export const createUser = asyncHandler(async (req: NextRequest) => {
     });
     if (existedUser) throw new ApiError(402, "User already exist");
 
+    // create new user
     const newUser = await User.create({
-        fullName,
+        firstName,
+        lastName,
+        fullName: firstName + ' ' + lastName,
         userName,
         email,
         password,
-        authBy: 'local'
+        authBy: 'email',
+        certificatePreferences: {
+            certificateName: firstName + ' ' + lastName,
+            certificateEmail: email
+        },
     })
 
     if (!newUser) throw new ApiError(401, "Failed to create user");
@@ -42,9 +49,9 @@ export const createUser = asyncHandler(async (req: NextRequest) => {
 // add phone number and username
 export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { phoneNo, countryCode, userName } = await req.json();
+    const { phoneNo, countryCode, userName, gender } = await req.json();
 
-    if ([phoneNo, countryCode].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if ([phoneNo, countryCode, gender].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
     const user = await User.findById(userId);
     if (!user) throw new ApiError(402, "User not found");
@@ -56,28 +63,42 @@ export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context
 
     user.phoneNo = phoneNo;
     user.countryCode = countryCode;
+    user.gender = gender;
     if (userName)
         user.userName = userName;
 
     await user.save({ validateBeforeSave: false });
 
     return NextResponse.json(new ApiResponse(200, {}, "User details updated"));
-})
+});
 
 // generate tokens
-export const generateAccessAndRefrehToken = async (userId: mongoose.Types.ObjectId) => {
+export const generateAccessAndRefrehToken = async (userId: mongoose.Types.ObjectId, deviceId: string, deviceDetails: Record<string, any>) => {
     try {
         const user = await User.findById(userId);
         if (!user) throw new ApiError(401, "User not found");
-        const accessToken = await user.getAccessToken();
-        const refreshToken = await user.getRefreshToken();
-        user.refreshToken = refreshToken
+        const accessToken = await user.getAccessToken(deviceId);
+        const refreshToken = await user.getRefreshToken(deviceId);
+
+        const tokenData = {
+            token: refreshToken,
+            deviceId: deviceId,
+            deviceInfo: deviceDetails,
+        }
+
+        // update or add refresh token
+        user.refreshTokens.findIndex((item: Record<string, any>) => item.deviceId === deviceId) !== -1
+            ? user.refreshTokens = user.refreshTokens.map((item: Record<string, any>) => item.deviceId === deviceId ? tokenData : item)
+            :
+            user.refreshTokens?.push(tokenData);
+
+        // save user with updated refresh tokens
         await user.save({ validateBeforeSave: false });
         return { accessToken, refreshToken };
     } catch (error) {
         throw new ApiError(500, "Internal error on generating tokens");
     }
-}
+};
 
 // cookie options
 const expiresDate = new Date(Date.now() + process.env.LOG_COOKIE_EXPIRY * 24 * 60 * 60 * 1000);
@@ -87,13 +108,13 @@ export const cookieOptions = {
     sameSite: 'none' as const,
     path: '/',
     expires: expiresDate
-}
+};
 
 // log in
 export const loginUser = asyncHandler(async (req: NextRequest) => {
-    const { userKey, password } = await req.json();
+    const { userKey, password, deviceId, deviceDetails } = await req.json();
 
-    if (!userKey || !password) throw new ApiError(400, "All fields are required");
+    if (!userKey || !password || !deviceId) throw new ApiError(400, "All fields are required");
 
     // check email
     const user = await User.findOne({
@@ -110,9 +131,12 @@ export const loginUser = asyncHandler(async (req: NextRequest) => {
     const isPasswordOk = await user.checkPassword(password);
     if (!isPasswordOk) throw new ApiError(401, "Invalid password");
 
-    const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id);
+    // check for login validation
+    if (user.refreshTokens?.length === 2) throw new ApiError(403, "Login limit exceed");
 
+    const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id, deviceId, deviceDetails);
 
+    // set token cookies
     (await cookies()).set('accessToken', accessToken, cookieOptions);
     (await cookies()).set('refreshToken', refreshToken, cookieOptions);
 
@@ -122,13 +146,14 @@ export const loginUser = asyncHandler(async (req: NextRequest) => {
         isAllDetailsFilled = true;
     }
 
-    return NextResponse.json(new ApiResponse(200, { redirectToHome: isAllDetailsFilled }, "User logged in"))
+    return NextResponse.json(new ApiResponse(200, { redirectToHome: isAllDetailsFilled }, "User logged in"));
 
 });
 
 // logout user
 export const logoutUser = asyncHandler(async (req: NextRequest) => {
     const token = req.cookies.get('accessToken')?.value;
+    const refreshToken = req.cookies.get('refreshToken')?.value;
     if (!token) throw new ApiError(400, "Invalid request");
 
     const verifiedToken = await jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
@@ -137,33 +162,63 @@ export const logoutUser = asyncHandler(async (req: NextRequest) => {
         throw new ApiError(401, "Unauthorised request");
     }
 
-    const user = await User.findByIdAndUpdate((verifiedToken as jwt.JwtPayload)._id, {
-        refreshtoken: ''
-    }, { new: true });
+    // userId from token 
+    const userId = (verifiedToken as jwt.JwtPayload)._id;
+    const user = await User.findById(userId);
+
+    // remove the current session from refreshTokens
+    user.refreshTokens = user.refreshTokens?.filter((item: Record<string, any>) => item.token !== refreshToken);
+
+    await user.save({ validateBeforeSave: false });
+
 
     (await cookies()).delete('accessToken');
     (await cookies()).delete('refreshToken');
 
     return NextResponse.json(new ApiResponse(200, {}, "User logged out"));
-})
+});
+
+// refresh access token
+export const refreshAccessToken = asyncHandler(async (req: NextRequest) => {
+    const refreshToken = req.cookies.get('refreshToken')?.value;
+    if (!refreshToken) throw new ApiError(400, "Invalid request");
+    const verifiedToken = await jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+
+    if (!verifiedToken || typeof verifiedToken !== 'object' || !('_id' in verifiedToken)) {
+        throw new ApiError(401, "Unauthorised request");
+    }
+    // userId from token
+    const decodedToken = (verifiedToken as jwt.JwtPayload);
+    const user = await User.findById(decodedToken?._id);
+    if (!user) throw new ApiError(402, "User not found");
+    // check if refresh token exists
+    if (!user.refreshTokens.some((item: Record<string, any>) => item.token === refreshToken)) {
+        throw new ApiError(404, "Session not found");
+    }
+    // generate new access token
+    const accessToken = await user.getAccessToken(decodedToken?.deviceId);
+    // set new access token cookie
+    (await cookies()).set('accessToken', accessToken, cookieOptions);
+    return NextResponse.json(new ApiResponse(200, { accessToken }, "Access token refreshed"));
+});
 
 // check for auth
 export const checkAuth = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
     let isAuthenticated = false;
-    const user = await User.findById(userId).select("-password -refreshToken");
+    const user = await User.findById(userId).select("-password -refreshTokens");
 
     if (!user.phoneNo || !user.userName) throw new ApiError(403, "User details are not complete. Please update your profile");
 
     if (userId) isAuthenticated = true;
 
     return NextResponse.json(new ApiResponse(200, { isAuthenticated }, "authentication checked"));
-})
+});
 
 // update user
 export const updateUser = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { email, userName, fullName, phoneNo, countryCode } = await req.json();
+    const { email, userName, fullName, phoneNo, countryCode, gender } = await req.json();
     if ([email, userName, fullName, phoneNo, countryCode].some(e => e == '')) throw new ApiError(402, "All fields are required");
 
     // check for new email 
@@ -179,7 +234,7 @@ export const updateUser = asyncHandler(async (req: NextRequest, context: Middlew
     }, { new: true }).select("-password -refreshToken");
 
     return NextResponse.json(new ApiResponse(200, updatedUser, "User details updated"));
-})
+});
 
 // update password
 export const updatePassword = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
@@ -200,7 +255,7 @@ export const updatePassword = asyncHandler(async (req: NextRequest, context: Mid
 
 
     return NextResponse.json(new ApiResponse(200, "Password updated"));
-})
+});
 
 // update avatar
 export const updateAvatar = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
@@ -225,7 +280,7 @@ export const updateAvatar = asyncHandler(async (req: NextRequest, context: Middl
     user.save({ validateBeforeSave: false });
 
     return NextResponse.json(new ApiResponse(200, user, "Avatar updated"));
-})
+});
 
 // reset password
 export const genearteResetPasswordToken = asyncHandler(async (req: NextRequest) => {
@@ -301,7 +356,7 @@ export const getUserById = asyncHandler(async (req: NextRequest, context: Middle
     if (!user) throw new ApiError(402, "User not found");
 
     return NextResponse.json(new ApiResponse(200, user, "User fetched"));
-})
+});
 
 // fetch current user
 export const getCurrentUser = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
