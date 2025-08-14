@@ -1,24 +1,22 @@
 [
-    
-        {
-            "code": "hi",
-            "name": "हिन्दी"
-        },
-        {
-            "code": "en",
-            "name": "English"
-        },
-        {
-            "code": "bn",
-            "name": "বাংলা"
-        },
-        {
-            "code": "ta",
-            "name": "தமிழ்"
-        },
-        {
-            "code": "te",
-            "name": "తెలుగు"
-        }
-    
+    {
+        "code": "hi-IN",
+        "name": "हिन्दी"
+    },
+    {
+        "code": "en-IN",
+        "name": "English"
+    },
+    {
+        "code": "bn-IN",
+        "name": "বাংলা"
+    },
+    {
+        "code": "ta-IN",
+        "name": "தமிழ்"
+    },
+    {
+        "code": "te-IN",
+        "name": "తెలుగు"
+    }
 ]

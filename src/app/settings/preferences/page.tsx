@@ -18,7 +18,7 @@ const preferencesPage = () => {
     // State to manage Language data
     const [languageData, setLanguageData] = useState({
         name: "",
-        code: "en" // by default
+        code: "en-IN" // by default
     });
 
 

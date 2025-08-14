@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, createContext, useContext } from "react";
 import { Button } from "./ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Avatar } from "./ui/avatar";
 import {
   Bell,
   X,
@@ -210,11 +210,11 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
                 )}
               </CardTitle>
               <Button
-                variant="ghost"
-                className="!p-0 h-8 w-8"
+                variant="secondary"
+                className="!p-0 h-8 w-8 justify-center"
                 onClick={onClose}
               >
-                <X size={15}/>
+                <X size={15} />
               </Button>
             </div>
 
@@ -274,10 +274,7 @@ const NotificationItem = ({ notification }: { notification: Notification }) => {
       <div className="flex items-start space-x-3">
         <div className="relative">
           {notification.avatar ? (
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={notification.avatar} />
-              <AvatarFallback>{getNotificationIcon(notification.type)}</AvatarFallback>
-            </Avatar>
+            <Avatar className="h-10 w-10" />
           ) : (
             <div className="flex items-center justify-center w-10 h-10 bg-muted rounded-full">
               {getNotificationIcon(notification.type)}
@@ -293,17 +290,6 @@ const NotificationItem = ({ notification }: { notification: Notification }) => {
             <h4 className={`text-sm ${!notification.isRead ? 'font-medium' : 'font-normal'}`}>
               {notification.title}
             </h4>
-            {!notification.isRead && (
-              <Button
-                variant="ghost"
-                className="h-8 w-8 !p-0"
-                onClick={(e) => {
-                  e.stopPropagation();
-                }}
-              >
-                <Check className="w-3 h-3" />
-              </Button>
-            )}
           </div>
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
             {notification.message}

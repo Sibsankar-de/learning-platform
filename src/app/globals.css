@@ -368,3 +368,29 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
+.grid-bg-2 {
+  /* grid size + colors you can tweak */
+  --size: 80px;
+  /* cell size */
+  --line: 1px;
+  /* line thickness */
+  --color: #7941e252;
+  /* line color */
+  /* background color */
+
+  background:
+    /* vertical lines, shifted right by 1 line */
+    repeating-linear-gradient(to right,
+      transparent 0,
+      transparent calc(var(--size) - var(--line)),
+      var(--color) calc(var(--size) - var(--line)),
+      var(--color) var(--size)),
+    /* horizontal lines, shifted down by 1 line */
+    repeating-linear-gradient(to bottom,
+      transparent 0,
+      transparent calc(var(--size) - var(--line)),
+      var(--color) calc(var(--size) - var(--line)),
+      var(--color) var(--size)),
+    var(--background);
+}

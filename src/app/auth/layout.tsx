@@ -9,7 +9,7 @@ import {
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-r from-primary/15 via-background to-background flex">
+    <div className="min-h-[calc(100vh-63px)] bg-gradient-to-r from-primary/15 via-background to-background flex">
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
 
