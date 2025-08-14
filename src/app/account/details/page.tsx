@@ -127,7 +127,7 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
     router.push("/");
   };
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({
       ...prev,
       [field]: value
@@ -140,7 +140,7 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-primary/20 rounded-full animate-slow-pulse" />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-secondary/20 rounded-full animate-slow-pulse" style={{ animationDelay: "2s" }} />
-        
+
         {/* Floating icons */}
         <div className="absolute top-1/4 left-1/4 text-primary/30 animate-slow-bounce">
           <Brain className="w-8 h-8" />
@@ -201,7 +201,7 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
                       type="text"
                       placeholder="Enter your username"
                       value={formData.username}
-                      onChange={(e) => handleInputChange("username", e.target.value)}
+                      onChange={(e) => handleInputChange("username", e)}
                       className="pl-10 h-12 bg-input-background border-border focus:border-primary"
                       required
                     />
@@ -266,7 +266,7 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
                         type="tel"
                         placeholder="(555) 123-4567"
                         value={formData.phoneNumber}
-                        onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
+                        onChange={(e) => handleInputChange("phoneNumber", e)}
                         className="pl-10 h-12 bg-input-background border-border focus:border-primary"
                         required
                       />
@@ -275,30 +275,29 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
                 </div>
                 {/* Email notification */}
                 <div className="space-y-2">
-        <div className="flex items-center space-x-2">
-           <input
-      type="checkbox"
-      id="emailNotifications"
-      checked={formData.emailNotifications}
-      onChange={(e) => handleInputChange("emailNotifications", e.target.checked)}
-      className="w-4 h-4 accent-indigo-500 border-gray-300 rounded cursor-pointer focus:ring-2 focus:ring-indigo-500"
-    />
-    <label
-      htmlFor="emailNotifications"
-      className="text-foreground cursor-pointer flex items-center space-x-2"
-    >
-      <span>Receive email notifications for more updates</span>
-    </label>
-  </div>
-  <p className="text-sm text-muted-foreground ml-6">
-    Get notified about new courses, assignments, and important platform updates.
-    You can change this setting anytime in your preferences.
-  </p>
-</div>
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="emailNotifications"
+                      checked={formData.emailNotifications}
+                      onChange={(e) => handleInputChange("emailNotifications", e.target.checked)}
+                      className="w-4 h-4 accent-indigo-500 border-gray-300 rounded cursor-pointer focus:ring-2 focus:ring-indigo-500"
+                    />
+                    <label
+                      htmlFor="emailNotifications"
+                      className="text-foreground cursor-pointer flex items-center space-x-2"
+                    >
+                      <span>Receive email notifications for more updates</span>
+                    </label>
+                  </div>
+                  <p className="text-sm text-muted-foreground ml-6">
+                    Get notified about new courses, assignments, and important platform updates.
+                    You can change this setting anytime in your preferences.
+                  </p>
+                </div>
 
                 {/* Submit button */}
                 <Button
-                  type="submit"
                   className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground"
                   disabled={isLoading || !formData.username || !formData.gender || !formData.phoneNumber}
                 >
