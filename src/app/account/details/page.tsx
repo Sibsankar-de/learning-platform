@@ -5,22 +5,16 @@ import { Button } from "../../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../components/ui/select";
 import { useRouter } from "next/navigation";
 import {
   User,
   Phone,
-  ArrowLeft,
   CheckCircle,
   Github,
   Linkedin,
-  Brain,
-  Zap,
-  Sparkles,
-  Cpu,
-  BookMarked,
-  GraduationCap,
 } from "lucide-react";
+import { CountryCodeSelector } from "@/components/countryCodeSelector";
+import { GenderSelector } from "@/components/genderSelector";
 
 interface SocialAuthCompletePageProps {
   provider?: "google" | "github" | "linkedin";
@@ -30,49 +24,13 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
   const router = useRouter();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedCountryCode, setSelectedCountryCode] = useState("us");
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<string, any>>({
     username: "",
     gender: "",
+    countryCode: "IN",
     phoneNumber: "",
     emailNotifications: true
   });
-
-  const countryCodes = [
-    { code: "us", name: "United States", flag: "🇺🇸", dialCode: "+1" },
-    { code: "ca", name: "Canada", flag: "🇨🇦", dialCode: "+1" },
-    { code: "gb", name: "United Kingdom", flag: "🇬🇧", dialCode: "+44" },
-    { code: "au", name: "Australia", flag: "🇦🇺", dialCode: "+61" },
-    { code: "de", name: "Germany", flag: "🇩🇪", dialCode: "+49" },
-    { code: "fr", name: "France", flag: "🇫🇷", dialCode: "+33" },
-    { code: "es", name: "Spain", flag: "🇪🇸", dialCode: "+34" },
-    { code: "it", name: "Italy", flag: "🇮🇹", dialCode: "+39" },
-    { code: "nl", name: "Netherlands", flag: "🇳🇱", dialCode: "+31" },
-    { code: "se", name: "Sweden", flag: "🇸🇪", dialCode: "+46" },
-    { code: "no", name: "Norway", flag: "🇳🇴", dialCode: "+47" },
-    { code: "dk", name: "Denmark", flag: "🇩🇰", dialCode: "+45" },
-    { code: "fi", name: "Finland", flag: "🇫🇮", dialCode: "+358" },
-    { code: "jp", name: "Japan", flag: "🇯🇵", dialCode: "+81" },
-    { code: "kr", name: "South Korea", flag: "🇰🇷", dialCode: "+82" },
-    { code: "cn", name: "China", flag: "🇨🇳", dialCode: "+86" },
-    { code: "in", name: "India", flag: "🇮🇳", dialCode: "+91" },
-    { code: "sg", name: "Singapore", flag: "🇸🇬", dialCode: "+65" },
-    { code: "hk", name: "Hong Kong", flag: "🇭🇰", dialCode: "+852" },
-    { code: "nz", name: "New Zealand", flag: "🇳🇿", dialCode: "+64" },
-    { code: "br", name: "Brazil", flag: "🇧🇷", dialCode: "+55" },
-    { code: "mx", name: "Mexico", flag: "🇲🇽", dialCode: "+52" },
-    { code: "ar", name: "Argentina", flag: "🇦🇷", dialCode: "+54" },
-    { code: "cl", name: "Chile", flag: "🇨🇱", dialCode: "+56" },
-    { code: "za", name: "South Africa", flag: "🇿🇦", dialCode: "+27" }
-  ];
-
-  const genderOptions = [
-    { value: "male", label: "Male" },
-    { value: "female", label: "Female" },
-    { value: "non-binary", label: "Non-binary" },
-    { value: "prefer-not-to-say", label: "Prefer not to say" },
-    { value: "other", label: "Other" }
-  ];
 
   const getProviderIcon = () => {
     switch (provider) {
@@ -135,195 +93,125 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
   };
 
   return (
-    <div className="min-h-screen bg-background bg-grid-pattern relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-primary/20 rounded-full animate-slow-pulse" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-secondary/20 rounded-full animate-slow-pulse" style={{ animationDelay: "2s" }} />
+    <Card className="bg-card/80 backdrop-blur-xl border-border/50 shadow-2xl">
+      <CardHeader className="text-center space-y-4">
+        <div className="flex items-center justify-center space-x-3">
+          <div className="p-2 bg-primary/10 rounded-lg">
+            <CheckCircle className="w-6 h-6 text-primary" />
+          </div>
+          <div className="p-2 bg-muted/50 rounded-lg">
+            {getProviderIcon()}
+          </div>
+        </div>
+        <div>
+          <CardTitle className="text-2xl text-foreground">
+            Complete Your Profile
+          </CardTitle>
+          <p className="text-muted-foreground mt-2">
+            Successfully authenticated with {getProviderName()}. Please provide additional information to complete your account setup.
+          </p>
+        </div>
+      </CardHeader>
 
-        {/* Floating icons */}
-        <div className="absolute top-1/4 left-1/4 text-primary/30 animate-slow-bounce">
-          <Brain className="w-8 h-8" />
-        </div>
-        <div className="absolute top-1/3 right-1/4 text-primary/30 animate-slow-bounce" style={{ animationDelay: "1s" }}>
-          <Zap className="w-6 h-6" />
-        </div>
-        <div className="absolute bottom-1/3 left-1/3 text-primary/30 animate-slow-bounce" style={{ animationDelay: "2s" }}>
-          <Sparkles className="w-7 h-7" />
-        </div>
-        <div className="absolute bottom-1/4 right-1/3 text-primary/30 animate-slow-bounce" style={{ animationDelay: "3s" }}>
-          <Cpu className="w-8 h-8" />
-        </div>
-        <div className="absolute top-1/2 left-1/6 text-primary/30 animate-slow-bounce" style={{ animationDelay: "4s" }}>
-          <BookMarked className="w-6 h-6" />
-        </div>
-        <div className="absolute top-2/3 right-1/6 text-primary/30 animate-slow-bounce" style={{ animationDelay: "5s" }}>
-          <GraduationCap className="w-8 h-8" />
-        </div>
-      </div>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Username */}
+          <div className="space-y-2">
+            <Label htmlFor="username" className="text-foreground">
+              Username
+            </Label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-2" />
+              <Input
+                id="username"
+                type="text"
+                placeholder="Enter your username"
+                value={formData.username}
+                onChange={(e) => handleInputChange("username", e)}
+                className="pl-10"
+                placeHolderClass="ml-10"
+                required
+              />
+            </div>
+          </div>
 
-      {/* Main content */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
+          {/* Gender */}
+          <div className="space-y-2">
+            <Label htmlFor="gender" className="text-foreground">Gender</Label>
+            <GenderSelector gender={formData.gender} onChange={(e) => handleInputChange("gender", e)} className="!h-12" />
+          </div>
 
-          {/* Main card */}
-          <Card className="bg-card/80 backdrop-blur-xl border-border/50 shadow-2xl">
-            <CardHeader className="text-center space-y-4">
-              <div className="flex items-center justify-center space-x-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <CheckCircle className="w-6 h-6 text-primary" />
-                </div>
-                <div className="p-2 bg-muted/50 rounded-lg">
-                  {getProviderIcon()}
-                </div>
+          {/* Phone Number */}
+          <div className="space-y-2">
+            <Label htmlFor="phone" className="text-foreground">
+              Phone Number
+            </Label>
+            <div className="flex gap-2">
+              <CountryCodeSelector countryCode={formData.countryCode} onChange={(e) => handleInputChange("countryCode", e)} className="!h-12" />
+              <div className="relative flex-1">
+                <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-2" />
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="(555) 123-4567"
+                  value={formData.phoneNumber}
+                  onChange={(e) => handleInputChange("phoneNumber", e)}
+                  className="pl-10"
+                  placeHolderClass="ml-10"
+                  required
+                />
               </div>
-              <div>
-                <CardTitle className="text-2xl text-foreground">
-                  Complete Your Profile
-                </CardTitle>
-                <p className="text-muted-foreground mt-2">
-                  Successfully authenticated with {getProviderName()}. Please provide additional information to complete your account setup.
-                </p>
+            </div>
+          </div>
+          {/* Email notification */}
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="emailNotifications"
+                checked={formData.emailNotifications}
+                onChange={(e) => handleInputChange("emailNotifications", e.target.checked)}
+                className="w-4 h-4 accent-indigo-500 border-gray-300 rounded cursor-pointer focus:ring-2 focus:ring-indigo-500"
+              />
+              <label
+                htmlFor="emailNotifications"
+                className="text-foreground cursor-pointer flex items-center space-x-2"
+              >
+                <span>Receive email notifications for more updates</span>
+              </label>
+            </div>
+            <p className="text-sm text-muted-foreground ml-6">
+              Get notified about new courses, assignments, and important platform updates.
+              You can change this setting anytime in your preferences.
+            </p>
+          </div>
+
+          {/* Submit button */}
+          <Button
+            className="w-full h-12 justify-center"
+            variant="primary"
+            disabled={isLoading || Object.keys(formData).some((e: string) => formData[e] === "")}
+          >
+            {isLoading ? (
+              <div className="flex items-center space-x-2">
+                <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                <span>Completing Setup...</span>
               </div>
-            </CardHeader>
+            ) : (
+              "Complete Account Setup"
+            )}
+          </Button>
+        </form>
 
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Username */}
-                <div className="space-y-2">
-                  <Label htmlFor="username" className="text-foreground">
-                    Username
-                  </Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                    <Input
-                      id="username"
-                      type="text"
-                      placeholder="Enter your username"
-                      value={formData.username}
-                      onChange={(e) => handleInputChange("username", e)}
-                      className="pl-10 h-12 bg-input-background border-border focus:border-primary"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Gender */}
-                <div className="space-y-2">
-                  <Label htmlFor="gender" className="text-foreground">
-                    Gender
-                  </Label>
-                  <Select value={formData.gender} onValueChange={(value) => handleInputChange("gender", value)}>
-                    <SelectTrigger className="h-12 bg-input-background border-border focus:border-primary">
-                      <SelectValue placeholder="Select your gender" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {genderOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Phone Number */}
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-foreground">
-                    Phone Number
-                  </Label>
-                  <div className="flex gap-2">
-                    <Select value={selectedCountryCode} onValueChange={setSelectedCountryCode}>
-                      <SelectTrigger className="w-32 h-12 bg-input-background border-border focus:border-primary">
-                        <SelectValue>
-                          {(() => {
-                            const selectedCountry = countryCodes.find(c => c.code === selectedCountryCode);
-                            return selectedCountry ? (
-                              <div className="flex items-center gap-2">
-                                <span className="text-base">{selectedCountry.flag}</span>
-                                <span className="text-sm">{selectedCountry.dialCode}</span>
-                              </div>
-                            ) : null;
-                          })()}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {countryCodes.map((country) => (
-                          <SelectItem key={country.code} value={country.code}>
-                            <div className="flex items-center gap-3">
-                              <span className="text-base">{country.flag}</span>
-                              <span className="text-sm">{country.dialCode}</span>
-                              <span className="text-sm text-muted-foreground">{country.name}</span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <div className="relative flex-1">
-                      <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="(555) 123-4567"
-                        value={formData.phoneNumber}
-                        onChange={(e) => handleInputChange("phoneNumber", e)}
-                        className="pl-10 h-12 bg-input-background border-border focus:border-primary"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-                {/* Email notification */}
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      id="emailNotifications"
-                      checked={formData.emailNotifications}
-                      onChange={(e) => handleInputChange("emailNotifications", e.target.checked)}
-                      className="w-4 h-4 accent-indigo-500 border-gray-300 rounded cursor-pointer focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <label
-                      htmlFor="emailNotifications"
-                      className="text-foreground cursor-pointer flex items-center space-x-2"
-                    >
-                      <span>Receive email notifications for more updates</span>
-                    </label>
-                  </div>
-                  <p className="text-sm text-muted-foreground ml-6">
-                    Get notified about new courses, assignments, and important platform updates.
-                    You can change this setting anytime in your preferences.
-                  </p>
-                </div>
-
-                {/* Submit button */}
-                <Button
-                  className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground"
-                  disabled={isLoading || !formData.username || !formData.gender || !formData.phoneNumber}
-                >
-                  {isLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                      <span>Completing Setup...</span>
-                    </div>
-                  ) : (
-                    "Complete Account Setup"
-                  )}
-                </Button>
-              </form>
-
-              {/* Provider indication */}
-              <div className="mt-6 pt-6 border-t border-border/50">
-                <div className="flex items-center justify-center space-x-2 text-sm text-muted-foreground">
-                  <span>Authenticated via</span>
-                  {getProviderIcon()}
-                  <span>{getProviderName()}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Provider indication */}
+        <div className="mt-6 pt-6 border-t border-border/50">
+          <div className="flex items-center justify-center space-x-2 text-sm text-muted-foreground">
+            <span>Authenticated via</span>
+            {getProviderIcon()}
+            <span>{getProviderName()}</span>
+          </div>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
