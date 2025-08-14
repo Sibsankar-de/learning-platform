@@ -1,4 +1,4 @@
-import { updateLectureDetails } from "@/lib/controllers/content.controller"
+import { updateLectureDetails } from "@/lib/controllers/lecture.controller"
 import { verifyAuth } from "@/lib/middlewares/auth.middleware"
 import { runMiddlewares } from "@/lib/utils/middlewareControll"
 import { withDbAndCors } from "@/lib/utils/withDbAndCors"

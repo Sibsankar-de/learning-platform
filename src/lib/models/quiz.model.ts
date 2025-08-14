@@ -1,7 +1,7 @@
 import mongoose, { models, mongo, Schema } from "mongoose";
 
-const quizeSchema = new Schema({
-    quizeKey: {
+const quizSchema = new Schema({
+    quizKey: {
         type: String,
         required: true
     },
@@ -106,11 +106,15 @@ const quizeSchema = new Schema({
     isAttempted: {
         type: Boolean,
         default: false
+    },
+    isAllQuestionsGenerated: {
+        type: Boolean,
+        default: false
     }
 }, { timestamps: true });
 
-if (process.env.NODE_ENV === "development" && models.Quize) {
-    delete models.Quize;
+if (process.env.NODE_ENV === "development" && models.Quiz) {
+    delete models.Quiz;
 }
 
-export const Quize = models.Quize || mongoose.model("Quize", quizeSchema);
+export const Quiz = models.Quiz || mongoose.model("Quiz", quizSchema);
