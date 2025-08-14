@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa";
 import { CountryCodeSelector } from "@/components/countryCodeSelector";
+import SocialAuthCompletePage from "../../account/details/page";
+
 
 function page() {
   const [showPassword, setShowPassword] = useState(false);
@@ -70,6 +72,7 @@ function page() {
               variant="outline"
               className=" bg-transparent justify-center hover:border-fuchsia-500 transition-all  border border-gray-700"
               // onClick={() => handleSocialAuth("google")}
+              // onClick={() => SocialAuthCompletePage({provider: "google"})}
               disabled={isLoading}
             >
               <FaGoogle className="w-5 h-5" />
@@ -80,6 +83,7 @@ function page() {
               variant="outline"
               className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all  border-gray-700"
               // onClick={() => handleSocialAuth("github")}
+              // onClick={() => SocialAuthCompletePage({provider: "github"})}
               disabled={isLoading}
             >
               <FaGithub className="w-5 h-5" />
@@ -90,6 +94,7 @@ function page() {
               variant="outline"
               className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all  border-gray-700"
               // onClick={() => handleSocialAuth("linkedin")}
+              // onClick={() => SocialAuthCompletePage({provider: "linkedin"})}
               disabled={isLoading}
             >
               <FaLinkedin className="w-5 h-5 " />
