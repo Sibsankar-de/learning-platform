@@ -51,6 +51,14 @@ const lectureSchema = new Schema({
         type: Boolean,
         default: false
     },
+    completionDate: {
+        estimated: {
+            type: Date
+        },
+        actual: {
+            type: Date
+        }
+    },
     resources: {
         type: [String],
         default: []

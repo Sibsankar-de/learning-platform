@@ -98,6 +98,7 @@ You are provided the following:
   - **COURSE_TITLE**: The title of the course
   - **LECTURE_TOPIC**: The specific topic for this lecture
   - **LECTURE_TITLE**: The title of the lecture
+  - **LECTURE_DESCRIPTION**: The description of the lecture
   - **CURRENT_FRAME_STAGE**: The current stage of the lecture frame
   - **PREVIOUS_FRAME_STAGE**: One of "INTRO", "TOPIC", "SUMMARY"
   - **TIME_LIMIT**: The time limit for the whole lecture given in seconds
@@ -203,6 +204,7 @@ Use the provided values ->
 COURSE_TITLE : {courseTitle}
 LECTURE_TOPIC : {lectureTopic},
 LECTURE_TITLE : {lectureTitle},
+LECTURE_DESCRIPTION : {lectureDescription},
 CURRENT_FRAME_STAGE : {currentStage},
 PREVIOUS_FRAME_STAGE : {previousFrameStage},
 TIME_LIMIT : {timeLimit},
@@ -279,6 +281,8 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   const userId = context?.userId!;
   const { lectureKey, courseId, generatedContent, lectureDetails } = await req.json();
 
+  // lectureDeatils: {lecture_title, topic_title, lecture_description, timeLimit, completionDate}
+
   if (!lectureKey || !courseId) throw new ApiError(400, "Lecture title and course ID are required");
   const course = await Course.findById(courseId);
   if (!course) throw new ApiError(404, "Course not found");
@@ -299,6 +303,9 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       completionTime: {
         estimated: lectureDetails.timeLimit,
         actual: 0
+      },
+      completionDate: {
+        estimated: lectureDetails.completionDate,
       },
       startDate: new Date()
     });
@@ -347,6 +354,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
     courseTitle: course.title,
     lectureTopic,
     lectureTitle,
+    lectureDescription: lectureDetails.lecture_description || "",
     timeLimit: String(lectureDetails.timeLimit * 60),
     coveredTopics: formatPrompt(coveredTopics),
     upcomingTopics: formatPrompt(upcomingTopics),

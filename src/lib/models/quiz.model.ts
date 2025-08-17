@@ -27,11 +27,14 @@ const quizSchema = new Schema({
             type: String,
             required: true
         },
-        questionText: {
+        question: {
             type: String,
             required: true
         },
         options: [{
+            id: {
+                type: String
+            },
             label: {
                 type: String
             },
@@ -45,11 +48,14 @@ const quizSchema = new Schema({
             type: String,
             required: true
         },
-        questionText: {
+        question: {
             type: String,
             required: true
         },
         answer: {
+            id: {
+                type: String,
+            },
             label: {
                 type: String
             },
@@ -60,7 +66,8 @@ const quizSchema = new Schema({
     }],
     maxScore: {
         type: Number,
-        required: true
+        required: true,
+        default: 100
     },
     completionTime: {
         type: Number

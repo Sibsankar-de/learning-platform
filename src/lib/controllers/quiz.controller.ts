@@ -2,10 +2,219 @@ import { NextRequest, NextResponse } from "next/server";
 import { asyncHandler } from "../utils/asynchandler";
 import { MiddlewareContext } from "../../../types/middleware";
 import { ApiResponse } from "../utils/response-handler";
+import { ChatOpenAI } from "@langchain/openai";
+import { ChatPromptTemplate } from "@langchain/core/prompts";
+import { z } from "zod";
+import { StructuredOutputParser } from "langchain/output_parsers";
+import { Quiz } from "../models/quiz.model";
+import { ApiError } from "../utils/error-handler";
+import { Course } from "../models/course.model";
+import { RunnableSequence } from "@langchain/core/runnables";
 
+// configure langchain with deepseek
+const quizModel = new ChatOpenAI({
+    configuration: {
+        baseURL: "https://openrouter.ai/api/v1",
+        apiKey: process.env.OPENROUTER_API_KEY,
+    },
+    model: "deepseek/deepseek-chat-v3-0324:free",
+    temperature: 0.7,
+});
+
+// // openAI lecture model
+// const quizModel = new ChatOpenAI({
+//     apiKey: process.env.OPENAI_API_KEY,
+//     model: "gpt-4.1-mini",
+//     temperature: 0.6,
+// });
+
+// quiz model system prompt
+const QUIZ_SYSTEM_PROMPT = `
+You are a highly-effective educational assistant that specializes in creating comprehensive and accurate quiz questions. Your primary function is to generate a JSON object containing a set of multiple-choice questions based on a provided topic.
+
+Your output must always be a JSON object. This object will contain a single key, "quiz_questions," which holds an array of question objects. Each question object must have the following keys:
+
+- "id": A unique integer starting from 1 for the first question.
+- "question": A string containing the quiz question. This question must be formatted using Markdown to support rich text, including headings, bolding, italics, code blocks, tables, and LaTeX for mathematical and scientific notation.
+- "options": An array of four strings. These strings represent the multiple-choice options for the question.
+- "answer_index": An integer representing the index (0-3) of the correct option within the "options" array.
+- "answer_explanation": A string providing a clear and concise explanation for the correct answer.
+- "completion_time": An integer representing the estimated time in minutes to complete the quiz.
+
+## INSTRUCTIONS FOR QUESTION GENERATION:
+1.  ANALYSIS OF INPUT:
+    You will be provided with the following information:
+    -   **TOPICS_COMPLETED**: A list of topics the user has already finished.
+    -   **TOPICS_REMAINING**: A list of topics the user has yet to study.
+    -   **QUIZ_TOPIC**: The specific topic for which you must generate the quiz questions.
+    -   **QUIZ_TITLE**: The title of the quiz.
+    -   **QUIZ_DESCRIPTION**: The description of the quiz.
+    -   **LEVEL**: The difficulty level of the questions. Possible values are "beginner," "intermediate," or "advanced." If this is not provided, default to "intermediate."
+
+2.  QUESTION GENERATION:
+    -   Generate a total of 7 to 10 questions.
+    -   The questions must be directly related to the QUIZ_TOPIC.
+    -   Draw on knowledge from the TOPICS_COMPLETED to create questions that build upon previously learned material.
+    -   Avoid questions that require knowledge of TOPICS_REMAINING.
+    -   Ensure each question has one and only one correct answer.
+    -   Vary the question types (e.g., direct recall, application of concepts, problem-solving, theoretical understanding).
+    -   Format each question using appropriate Markdown. For example, use Markdown code blocks for programming snippets (\`\`\`python ... \`\`\`), and use LaTeX for mathematical expressions ($E=mc^2$).
+
+3.  JSON OUTPUT REQUIREMENTS:
+    -   Construct a single, well-formed JSON object.
+    -   Do not include any text, explanations, or conversational filler outside of the JSON block. Your entire output must be the JSON object itself.
+    -   The JSON object should strictly follow the structure defined above.
+
+
+## EXAMPLE OUTPUT:
+{{
+  "quiz_questions": [
+    {{
+      "id": 1,
+      "question": "What is the primary purpose of CSS Flexbox?",
+      "options": [
+        "To create responsive layouts",
+        "To style text",
+        "To add animations",
+        "To manage browser history"
+      ],
+      "answer_index": 0,
+      "answer_explanation": "CSS Flexbox is primarily used to create responsive layouts by allowing items in a container to be aligned and distributed efficiently."
+    }},
+    {{
+      "id": 2,
+      "question": "How do you center a flex item horizontally?",
+      "options": [
+        "Using \`justify-content: center;\`",
+        "Using \`align-items: center;\`",
+        "Using \`margin: auto;\`",
+        "Using \`text-align: center;\`"
+      ],
+      "answer_index": 0,
+      "answer_explanation": "\`justify-content: center;\` centers flex items horizontally within the flex container."
+    }}
+    // Additional questions would follow...
+  ],
+  "completion_time": 15,
+}}
+
+## INSTRUCTIONS
+Now generate:
+- A single newFrame object with relevant content and positioning
+- A frameUpdates[] list for currently visible frames
+
+**Strictly Provide the Output in a valid JSON format
+
+## USE THE PROVIDED PARAMETERS->
+TOPICS_COMPLETED : {topics_completed},
+TOPICS_REMAINING : {topics_remaining},
+QUIZ_TOPIC : {quiz_topic},
+LEVEL : {level},
+QUIZ_TITLE : {quiz_title},
+QUIZ_DESCRIPTION : {quiz_description}
+`
+
+// prompt template
+const quizPromptTemplate = ChatPromptTemplate.fromMessages([
+    ["system", JSON.stringify(QUIZ_SYSTEM_PROMPT)],
+    ["user", "Generate quiz questions along with answers and explaination."],
+]);
+
+// ZOD schemas for model output
+const quizQuestionSchema = z.object({
+    id: z.number().int(),
+    question: z.string(),
+    options: z.array(z.string()).length(4),
+    answer_index: z.number().int(),
+    answer_explanation: z.string(),
+});
+
+const quizOutputSchema = z.object({
+    quiz_questions: z.array(quizQuestionSchema),
+});
+
+// output parser
+const quizParser = StructuredOutputParser.fromZodSchema(quizOutputSchema);
+
+// convert the object data to the langchain supported prompt format
+function formatPrompt(obj: any) {
+    return JSON.stringify(obj).replaceAll("{", "{{").replaceAll("}", "}}");
+};
+
+// create and get quiz
 export const createQuiz = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { generatedQuiz, quizKey, courseId, quizDetails } = await req.json();
+    const { quizKey, courseId, quizDetails } = await req.json();
+    if (!quizKey || !courseId || !quizDetails) throw new ApiError(400, "Some fields are missing");
+
+    const course = await Course.findById(courseId);
+    if (!course) throw new ApiError(404, "Course not found");
+    // find the quiz if already generated
+    let quiz = await Quiz.findOne({ quizKey, studentId: userId, courseId });
+    if (quiz && quiz.isAllQuestionsGenerated) throw new ApiError(402, "Quiz already generated");
+
+    // if quiz not found, create a new one
+    if (!quiz) {
+        quiz = await Quiz.create({
+            quizKey,
+            courseId,
+            studentId: userId,
+            title: quizDetails.title,
+            description: quizDetails.description,
+            maxScore: 100,
+            completionDate: {
+                estimated: quizDetails.completionDate,
+            },
+        });
+    };
+
+    // Course topic and coverup details
+    const courseMap = course.courseMap;
+    let quiztitle = quizDetails.title || "";
+    let quizDescription = quizDetails.description || "";
+    let coveredTopics = [];
+    let upcomingTopics = [];
+    let level = quizDetails.level || "intermediate";
+    let quizTopics = [];
+
+    // Listing topics
+    for (const week of courseMap) {
+        for (const topic of week.topics) {
+            const lectures = topic.lectures.map((lec: Record<string, any>) => lec.label);
+            if (quizTopics.length === 0) {
+                coveredTopics.push(...lectures);
+            }
+            if (quizTopics.length > 0) {
+                upcomingTopics.push(...lectures);
+            }
+            if (topic.quiz.key === quizKey) {
+                quizTopics.push(...lectures)
+            }
+        }
+    };
+    // Set the sequences
+    const lectureChain = RunnableSequence.from([
+        quizPromptTemplate,
+        quizModel.withConfig({
+            response_format: { type: "json_object" } // Force JSON output
+        })
+    ]).pipe(quizParser);
+
+    // generate quiz questions using the model
+    const output = await lectureChain.invoke({
+        topics_completed: formatPrompt(coveredTopics),
+        topics_remaining: formatPrompt(upcomingTopics),
+        quiz_topic: formatPrompt(quizTopics),
+        level: formatPrompt(level),
+        quiz_title: formatPrompt(quiztitle),
+        quiz_description: formatPrompt(quizDescription),
+    });
+
+    console.log(output);
+
+
+    // parse the output
+
 
     return NextResponse.json(new ApiResponse(200, {}, "Quiz generated successfully"));
 });

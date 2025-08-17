@@ -14,16 +14,11 @@ import { sendMail } from "../utils/send-mail";
 // create user
 export const createUser = asyncHandler(async (req: NextRequest) => {
     const body = await req.json();
-    const { firstName, lastName, userName, email, password } = body;
+    const { firstName, lastName, email, password } = body;
 
-    if ([firstName, lastName, userName, email, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if ([firstName, lastName, email, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
-    const existedUser = await User.findOne({
-        $or: [
-            { userName },
-            { email }
-        ]
-    });
+    const existedUser = await User.findOne({ email });
     if (existedUser) throw new ApiError(402, "User already exist");
 
     // create new user
@@ -31,7 +26,6 @@ export const createUser = asyncHandler(async (req: NextRequest) => {
         firstName,
         lastName,
         fullName: firstName + ' ' + lastName,
-        userName,
         email,
         password,
         authBy: 'email',
@@ -39,11 +33,11 @@ export const createUser = asyncHandler(async (req: NextRequest) => {
             certificateName: firstName + ' ' + lastName,
             certificateEmail: email
         },
-    })
+    });
 
     if (!newUser) throw new ApiError(401, "Failed to create user");
 
-    return NextResponse.json(new ApiResponse(200, {}, "User created"))
+    return NextResponse.json(new ApiResponse(200, {}, "User created"));
 });
 
 // add phone number and username
@@ -59,7 +53,7 @@ export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context
 
     // check for new email 
     const userByNewUserName = await User.findOne({ userName });
-    if (userByNewUserName && user.userName !== userName) throw new ApiError(402, "Username is already in use");
+    if (userByNewUserName && user?.userName !== userName) throw new ApiError(402, "Username is already in use");
 
     user.phoneNo = phoneNo;
     user.countryCode = countryCode;

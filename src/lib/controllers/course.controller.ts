@@ -8,58 +8,31 @@ import { generateCourseKey } from "../utils/generate-key";
 import { Course, CourseGenMessage, CourseGenRoom } from "../models/course.model";
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
+import { ChatOpenAI } from "@langchain/openai";
+import { ChatPromptTemplate } from "@langchain/core/prompts";
+import { RunnableSequence } from "@langchain/core/runnables";
+import { StructuredOutputParser } from "langchain/output_parsers";
 
 
-// Initiating OpenAI client with openrouter
-const openaiClient = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.OPENROUTER_API_KEY,
+// configure langchain with deepseek
+const courseMapModel = new ChatOpenAI({
+  configuration: {
+    baseURL: "https://openrouter.ai/api/v1",
+    apiKey: process.env.OPENROUTER_API_KEY,
+  },
+  model: "deepseek/deepseek-chat-v3-0324:free",
+  temperature: 0.7,
 });
 
-// Course output schema
-const CourseMapSchema = z.object({
-  course_title: z.string(),
-  course_description: z.string(),
-  duration_weeks: z.number(),
-  level: z.string(),
-  weeks: z.array(
-    z.object({
-      week_number: z.number(),
-      week_title: z.string(),
-      topics: z.array(
-        z.object({
-          topic_title: z.string(),
-          lectures: z.array(
-            z.object({
-              title: z.string(),
-              description: z.string(),
-              time_estimate: z.number()
-            })
-          ),
-          quiz: z.object({
-            title: z.string(),
-            description: z.string()
-          })
-        })
-      )
-    })
-  ),
-  final_assessment: z.object({
-    title: z.string(),
-    description: z.string()
-  })
-});
-// schema to json
-const courseJsonObj = zodToJsonSchema(CourseMapSchema, "Course Map");
+// // openAI lecture model
+// const courseMapModel = new ChatOpenAI({
+//     apiKey: process.env.OPENAI_API_KEY,
+//     model: "gpt-4.1-mini",
+//     temperature: 0.6,
+// });
 
-// Function to create a course
-export const createCourseMap = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
-  const userId = context?.userId!;
-  const { prompt, suggestion, roomId } = await req.json();
-  if (!prompt) throw new ApiError(400, "Prompt is required to create a course");
-
-  // Using deepseek to generate course content
-  const SYSTEM_PROMPT = `
+// course generation system prompt
+const SYSTEM_PROMPT = `
 You are a professional course designer. Generate comprehensive course maps in JSON format based on user requirements. Follow these guidelines precisely:
 
 1. Course Structure:
@@ -100,177 +73,167 @@ You are a professional course designer. Generate comprehensive course maps in JS
 - Only modify relevant sections based on the new prompt, preserving existing structure where appropriate.
 
 7. Output Format:
-- Strictly use this JSON schema:
-json
-{
+Strictly use this JSON schema:
+
+\`\`\`json
+{{
   "course_title": "string (generated based on input)",
   "course_description": "string (generated based on input)",
   "duration_weeks": "number (user-specified or calculated)",
   "level": "string (user-specified or 'Basic to Advanced')",
   "weeks": [
-    {
+    {{
       "week_number": "number",
       "week_title": "string (generated based on input)",
       "topics": [
-        {
+        {{
           "topic_title": "string",
           "lectures": [
-            { "title": "string", "description": "string", "time_estimate": "number (e.g. 15)" }
+            {{ "title": "string", "description": "string", "time_estimate": "number (e.g. 15)" }}
           ],
-          "quiz": { "title": "string", "description": "string" }
-        }
+          "quiz": {{ "title": "string", "description": "string" }}
+        }}
       ]
-    }
+    }}
   ],
-  "final_assessment": { "title": "string", "description": "string" }
-}
+  "final_assessment": {{ "title": "string", "description": "string" }}
+}}
+\`\`\`
 
 EXAMPLE
 USER: "Create a course on Data Science for beginners"
 OUTPUT: 
-{
+
+\`\`\`json
+{{
   "course_title": "Data Science Fundamentals",
   "course_description": "A comprehensive introduction to Data Science covering Python, Statistics, and Machine Learning.",
   "duration_weeks": 2,
   "level": "Beginners",
   "weeks": [
-    {
+    {{
       "week_number": 1,
       "week_title": "Introduction to Data Science",
       "topics": [
-        {
+        {{
           "topic_title": "Python for Data Analysis",
           "lectures": [
-            { 
+            {{ 
               "title": "Pandas Basics", 
               "description": "Learn how to use Pandas for data manipulation, including creating DataFrames, selecting data, and performing basic operations.", 
               "time_estimate": 15 
-            },
-            { 
+            }},
+            {{ 
               "title": "Data Cleaning Techniques", 
               "description": "Explore methods to handle missing values, remove duplicates, and correct inconsistent data for accurate analysis.", 
               "time_estimate": 10 
-            },
-            { 
+            }},
+            {{ 
               "title": "Data Visualization with Matplotlib", 
               "description": "Understand how to create charts, plots, and graphs using Matplotlib to visually represent data insights.", 
               "time_estimate": 20 
-            }
+            }}
           ],
-          "quiz": { 
+          "quiz": {{ 
             "title": "Python Data Analysis Quiz", 
             "description": "Test your understanding of Python data handling, cleaning, and visualization concepts covered in this topic." 
-          }
-        },
-        {
+          }}
+        }},
+        {{
           "topic_title": "Statistics Essentials",
           "lectures": [
-            { 
+            {{ 
               "title": "Descriptive Statistics", 
               "description": "Learn key statistical measures such as mean, median, mode, variance, and standard deviation to summarize data.", 
               "time_estimate": 10 
-            },
-            { 
+            }},
+            {{ 
               "title": "Probability Distributions", 
               "description": "Understand different probability distributions, including normal, binomial, and Poisson, and their applications.", 
               "time_estimate": 15 
-            }
+            }}
           ],
-          "quiz": { 
+          "quiz": {{ 
             "title": "Statistics Quiz", 
             "description": "Evaluate your grasp of descriptive statistics and probability distributions through practical questions." 
-          }
-        }
+          }}
+        }}
       ]
-    },
-    {
-      "week_number": 2,
-      "week_title": "Machine Learning Basics",
-      "topics": [
-        {
-          "topic_title": "Machine Learning Basics",
-          "lectures": [
-            { 
-              "title": "Introduction to Supervised Learning", 
-              "description": "Discover the fundamentals of supervised learning, including how models are trained with labeled datasets.", 
-              "time_estimate": 20 
-            },
-            { 
-              "title": "Linear Regression", 
-              "description": "Learn how linear regression models work, their mathematical foundation, and how to implement them in Python.", 
-              "time_estimate": 15 
-            }
-          ],
-          "quiz": { 
-            "title": "ML Basics Quiz", 
-            "description": "Check your knowledge of supervised learning concepts and basic machine learning algorithms." 
-          }
-        },
-        {
-          "topic_title": "Data Science Project",
-          "lectures": [
-            { 
-              "title": "Project Setup", 
-              "description": "Set up your project environment, organize files, and prepare tools needed for the data science workflow.", 
-              "time_estimate": 10 
-            },
-            { 
-              "title": "Data Exploration", 
-              "description": "Perform exploratory data analysis (EDA) to understand dataset characteristics, patterns, and anomalies.", 
-              "time_estimate": 15 
-            },
-            { 
-              "title": "Model Building", 
-              "description": "Build, train, and evaluate machine learning models to solve your data science project problem.", 
-              "time_estimate": 20 
-            }
-          ],
-          "quiz": { 
-            "title": "Project Review", 
-            "description": "Test your understanding of project setup, exploration, and model building processes." 
-          }
-        }
-      ]
-    }
+    }}
   ],
-  "final_assessment": { 
+  "final_assessment": {{ 
     "title": "Data Science Capstone Project", 
     "description": "Complete a full-scale data science project from data collection to model deployment, applying all concepts learned during the course." 
-  }
-}
+  }}
+}}
+\`\`\`
 
-CONTEXT: ${suggestion}
+CONTEXT: {suggestion}
 `
-  // generate response
-  const response = await openaiClient.chat.completions.create({
-    model: "deepseek/deepseek-chat-v3-0324:free",
-    messages: [
-      {
-        role: "system",
-        content: SYSTEM_PROMPT
-      },
-      {
-        role: "user",
-        content: prompt
-      }
-    ],
-    response_format: {
-      type: 'json_schema',
-      json_schema: {
-        strict: true,
-        name: 'Course Map',
-        schema: courseJsonObj
-      }
-    }
+
+const courseMapPromptTemplate = ChatPromptTemplate.fromMessages([
+  ["system", SYSTEM_PROMPT],
+  ["user", "Generate a course map based on the following requirements: {prompt}"],
+])
+
+// Course output schema
+const CourseMapSchema = z.object({
+  course_title: z.string(),
+  course_description: z.string(),
+  duration_weeks: z.number(),
+  level: z.string(),
+  weeks: z.array(
+    z.object({
+      week_number: z.number(),
+      week_title: z.string(),
+      topics: z.array(
+        z.object({
+          topic_title: z.string(),
+          lectures: z.array(
+            z.object({
+              title: z.string(),
+              description: z.string(),
+              time_estimate: z.number()
+            })
+          ),
+          quiz: z.object({
+            title: z.string(),
+            description: z.string()
+          })
+        })
+      )
+    })
+  ),
+  final_assessment: z.object({
+    title: z.string(),
+    description: z.string()
+  })
+});
+
+// parse the course map output
+const courseMapParser = StructuredOutputParser.fromZodSchema(CourseMapSchema);
+
+// Function to create a course
+export const createCourseMap = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const userId = context?.userId!;
+  const { userPrompt, suggestion, roomId } = await req.json();
+  if (!userPrompt) throw new ApiError(400, "Prompt is required to create a course");
+
+  // setup the chain
+  const chain = RunnableSequence.from([
+    courseMapPromptTemplate,
+    courseMapModel.withConfig({
+      response_format: { type: "json_object" } // Force JSON output
+    })
+  ]).pipe(courseMapParser);
+
+  // get output from the chain
+  const output = await chain.invoke({
+    suggestion: suggestion || "",
+    prompt: userPrompt,
   });
 
-  const generatedMap = response.choices[0].message.content;
-  if (!generatedMap || generatedMap.length === 0) {
-    throw new ApiError(500, "Failed to generate valid course map");
-  }
-
-  // courseMap structure
-  let courseMap = JSON.parse(generatedMap);
+  let courseMap = output as Record<string, any>;
   // content counts
   let totalLectures = 0;
   let totalQuizzes = 0;
@@ -284,15 +247,15 @@ CONTEXT: ${suggestion}
       topic.lectures = topic.lectures.map((lecture: Record<string, any>) => ({
         ...lecture,
         label: lecture.title.trim(),
-        Key: generateCourseKey(lecture.title.trim())
+        key: generateCourseKey(lecture.title.trim())
       }));
-      topic.quiz = { ...topic.quiz, label: topic.quiz.title.trim(), Key: generateCourseKey(topic.quiz.title.trim()) };
+      topic.quiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()) };
       totalLectures += topic.lectures.length;
       totalQuizzes += 1;
       totalLectureTime += topic.lectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
     });
   })
-  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), Key: generateCourseKey(courseMap.final_assessment.title.trim()) };
+  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()) };
 
   // add additional properties to courseMap
   courseMap.course_title = courseMap.course_title.trim();
@@ -322,7 +285,7 @@ CONTEXT: ${suggestion}
     roomId: room._id,
     userId,
     content: {
-      message: prompt
+      message: userPrompt
     },
     isAIResponse: false
   });
@@ -343,21 +306,45 @@ CONTEXT: ${suggestion}
 
 
 // create course using course map
+// function to create date
+function addDaysWithRule(baseDate: Date): Date {
+  const result = new Date(baseDate);
+
+  // check if after 6:00 PM
+  if (result.getHours() >= 18) {
+    result.setDate(result.getDate() + 7);
+  } else {
+    result.setDate(result.getDate() + 6);
+  }
+
+  // set time to 23:59:00
+  result.setHours(23, 59, 0, 0);
+
+  return result;
+}
+
 export const createCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
   const userId = context?.userId!;
   const { map, roomId, messageId } = await req.json();
 
   // get course map from message if not provided
   const message = await CourseGenMessage.findById(messageId);
-  const courseMap = map || message?.content?.courseMap;
+  let courseMap = map || message?.content?.courseMap;
   // validate course map
   if (!courseMap || !courseMap.weeks || courseMap.weeks.length === 0) {
     throw new ApiError(400, "Invalid course map provided");
-  }
+  };
+
+  // add the time line to the weeks
+  let weekDeadLine = new Date();
+  courseMap.weeks.forEach((week: any, index: number) => {
+    week.completion_deadline = addDaysWithRule(weekDeadLine);
+    weekDeadLine = new Date(week.completion_deadline);
+  });
 
   // create course
   const course = await Course.create({
-    key: generateCourseKey(courseMap.course_title),
+    courseKey: generateCourseKey(courseMap.course_title),
     studentId: userId,
     title: courseMap.course_title,
     description: courseMap.course_description,
@@ -392,7 +379,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
   }, { new: true });
 
   return NextResponse.json(new ApiResponse(200, course, "Course created successfully!"));
-})
+});
 
 // update course
 export const updateCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {

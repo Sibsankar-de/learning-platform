@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react";
-import { Button} from "../../components/ui/Button";
+import { Button } from "../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Progress } from "../../components/ui/progress";
 import { Badge } from "../../components/ui/badge";
@@ -192,14 +192,13 @@ export default function CourseDetailPage(props: { title: string }) {
       setDoubtText("");
     }
   };
-  const router=useRouter();
+  const router = useRouter();
 
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left Sidebar */}
-      <div className={`flex-shrink-0 bg-card border-r border-border transition-all duration-300 ${
-        sidebarCollapsed ? 'w-16' : 'w-80'
-      }`}>
+      <div className={`flex-shrink-0 bg-card border-r border-border transition-all duration-300 ${sidebarCollapsed ? 'w-16' : 'w-80'
+        }`}>
         {/* Sidebar Header */}
         <div className=" p-2 border-b border-border ">
           <div className="flex items-center justify-between">
@@ -216,7 +215,7 @@ export default function CourseDetailPage(props: { title: string }) {
               </div>
             )}
             <Button
-                 variant="none"
+              variant="none"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               className=""
             >
@@ -257,11 +256,10 @@ export default function CourseDetailPage(props: { title: string }) {
                     {mockLessons.map((lesson, index) => (
                       <div key={lesson.id}>
                         <button
-                          className={`w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors ${
-                            lesson.current
+                          className={`w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors ${lesson.current
                               ? "bg-primary/10 border border-primary/20"
                               : "hover:bg-muted"
-                          }`}
+                            }`}
                           onClick={() => {
                             if (lesson.type === "exercise") {
                               navigateTo("quiz", { lessonId: lesson.id });
@@ -282,9 +280,8 @@ export default function CourseDetailPage(props: { title: string }) {
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-medium truncate ${
-                              lesson.current ? "text-primary" : "text-foreground"
-                            }`}>
+                            <p className={`text-sm font-medium truncate ${lesson.current ? "text-primary" : "text-foreground"
+                              }`}>
                               {lesson.title}
                             </p>
                             <p className="text-xs text-muted-foreground">
@@ -298,8 +295,8 @@ export default function CourseDetailPage(props: { title: string }) {
                           )}
                         </button>
                         {index < mockLessons.length - 1 && (
-  <div className="my-2 h-px bg-gray-300 dark:bg-gray-700"></div>
-)}
+                          <div className="my-2 h-px bg-gray-300 dark:bg-gray-700"></div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -319,8 +316,8 @@ export default function CourseDetailPage(props: { title: string }) {
               </Button>
               <div className="text-center py-2">
                 <div className="w-8 h-2 bg-primary/20 rounded-full mx-auto mb-1">
-                  <div 
-                    className="h-full bg-primary rounded-full" 
+                  <div
+                    className="h-full bg-primary rounded-full"
                     style={{ width: `${mockCourseDetail.progress}%` }}
                   />
                 </div>
@@ -373,7 +370,7 @@ export default function CourseDetailPage(props: { title: string }) {
             {/* Video Player */}
             <Card>
               <CardContent className="p-0">
-                <div 
+                <div
                   className="relative aspect-video bg-black rounded-lg overflow-hidden group"
                   onMouseEnter={() => setShowVideoControls(true)}
                   onMouseLeave={() => setShowVideoControls(false)}
@@ -383,11 +380,10 @@ export default function CourseDetailPage(props: { title: string }) {
                     alt={currentLessonData?.title || "Course video"}
                     className="w-full h-full object-cover"
                   />
-                  
+
                   {/* Video Controls Overlay */}
-                  <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent transition-opacity duration-300 ${
-                    showVideoControls ? 'opacity-100' : 'opacity-0'
-                  }`}>
+                  <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent transition-opacity duration-300 ${showVideoControls ? 'opacity-100' : 'opacity-0'
+                    }`}>
                     {/* Play/Pause Center Button */}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="flex items-center gap-4">
@@ -472,7 +468,7 @@ export default function CourseDetailPage(props: { title: string }) {
                         <Input
                           placeholder="Ask a doubt or question about this lesson..."
                           value={doubtText}
-                          onChange={(e) => setDoubtText(e.target.value)}
+                          onChange={(e) => setDoubtText(e)}
                           className="pr-20"
                         />
                       </div>

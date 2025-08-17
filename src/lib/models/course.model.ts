@@ -69,7 +69,7 @@ const contentCounts = {
 // Course Schema
 const courseSchema = new Schema(
     {
-        key: {
+        courseKey: {
             type: String,
             required: true,
             unique: true
