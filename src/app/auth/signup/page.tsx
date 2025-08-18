@@ -198,11 +198,11 @@ function page() {
 
               <Label htmlFor="agreeToTerms" className="text-sm text-muted-foreground cursor-pointer mb-0">
                 I agree to the{" "}
-                <span className="text-primary hover:underline cursor-pointer" >
+                <span className="text-primary hover:underline cursor-pointer" onClick={()=>router.push("/termsandconditions")}>
                   Terms of Service
                 </span>{" "}
                 and{" "}
-                <span className="text-primary hover:underline cursor-pointer">
+                <span className="text-primary hover:underline cursor-pointer" onClick={()=>router.push("/privacy-policy")}>
                   Privacy Policy
                 </span>
               </Label>

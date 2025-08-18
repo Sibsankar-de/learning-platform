@@ -105,7 +105,8 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                 <ul className='p-0.5 '>
                     {/* privacy policy */}
                     <li>
-                        <Button variant='secondary'>
+                        <Button variant='secondary'
+                        onClick={()=>router.push("/privacy-policy")}>
                             <span className='text-[var(--primary)]'>
                                 <Shield size={15} />
                             </span>
@@ -114,7 +115,8 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                     </li>
                     {/* terms and condition */}
                     <li >
-                        <Button variant='secondary'>
+                        <Button variant='secondary'
+                        onClick={()=>router.push("/termsandconditions")}>
                             <span className='text-[var(--primary)]'>
                                 <FileText size={15} />
                             </span>
