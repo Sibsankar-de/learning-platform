@@ -104,8 +104,7 @@ export default function NotFound() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
           <Button 
             onClick={() => router.push("/")}
-            className="bg-gradient-to-r from-primary via-primary to-purple-600 hover:from-primary/90 hover:via-primary/90 hover:to-purple-600/90 text-primary-foreground min-w-[140px] shadow-lg hover:shadow-xl hover:shadow-primary/25 transition-all duration-300"
-            size="lg"
+            className="bg-gradient-to-r from-primary via-primary to-purple-600 hover:from-primary/90 hover:via-primary/90 hover:to-purple-600/90 text-primary-foreground min-w-[140px] shadow-lg hover:shadow-xl hover:shadow-primary/25 transition-all duration-300 flex justify-center"
           >
             <Home className="w-4 h-4 mr-2" />
             Go Home
@@ -114,8 +113,7 @@ export default function NotFound() {
           <Button 
             variant="outline" 
             onClick={() => window.history.back()}
-            size="lg"
-            className="min-w-[140px] border-primary/30 hover:bg-primary/10 bg-card/50 backdrop-blur-sm shadow-md hover:shadow-lg hover:shadow-primary/10 transition-all duration-300"
+            className="min-w-[140px] flex justify-center border-primary/30 hover:bg-primary/10 bg-card/50 backdrop-blur-sm shadow-md hover:shadow-lg hover:shadow-primary/10 transition-all duration-300"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Go Back
