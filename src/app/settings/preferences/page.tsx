@@ -40,7 +40,7 @@ const preferencesPage = () => {
                     </div>
                     <div>
                         <Select value={languageData.code} onValueChange={e => setLanguageData({ ...languageData, code: e })}>
-                            <SelectTrigger className={cn(" border-2 w-full",)}>
+                            <SelectTrigger className={cn(" border-2 w-full !h-12",)}>
                                 <SelectValue className='!bg-[var(--primary)]'>
                                     {(() => {
                                         const selectedLanguage = languageCodes.find(c => c.code === languageData.code);

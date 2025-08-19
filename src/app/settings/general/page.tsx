@@ -8,6 +8,7 @@ import { Camera } from 'lucide-react';
 import React, { useState } from 'react'
 import { CountryCodeSelector } from '@/components/countryCodeSelector';
 import { PrimaryCard } from '@/components/ui/card';
+import { GenderSelector } from '@/components/genderSelector';
 
 const General = () => {
 
@@ -16,6 +17,7 @@ const General = () => {
         firstName: "",
         lastName: "",
         email: "",
+        gender: "",
         phone: "",
         userName: "",
         countryCode: "IN"
@@ -24,7 +26,7 @@ const General = () => {
 
 
     // Handle form changes
-    const handleChange = (e:string, field: string) => {
+    const handleChange = (e: string, field: string) => {
         setFormData({
             ...formData,
             [field]: e
@@ -101,6 +103,12 @@ const General = () => {
                         onChange={e => handleChange(e, 'email')}
                         placeholder="user@example.com"
                     />
+                </div>
+
+                {/* Gender */}
+                <div className="space-y-2">
+                    <Label htmlFor="gender" className="text-foreground">Gender</Label>
+                    <GenderSelector gender={formData.gender} onChange={(e) => handleChange(e, "gender")} className="!h-12" />
                 </div>
 
                 {/* Phone */}
