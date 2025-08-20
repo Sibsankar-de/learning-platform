@@ -10,6 +10,7 @@ import { Quiz } from "../models/quiz.model";
 import { ApiError } from "../utils/error-handler";
 import { Course } from "../models/course.model";
 import { RunnableSequence } from "@langchain/core/runnables";
+import { generateCourseKey } from "../utils/generate-key";
 
 // configure langchain with deepseek
 const quizModel = new ChatOpenAI({
@@ -145,6 +146,8 @@ function formatPrompt(obj: any) {
 export const createQuiz = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
     const { quizKey, courseId, quizDetails } = await req.json();
+    // quizDetails: title, description, completionDate, level
+    // Validate the input
     if (!quizKey || !courseId || !quizDetails) throw new ApiError(400, "Some fields are missing");
 
     const course = await Course.findById(courseId);
@@ -209,12 +212,38 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
         quiz_title: formatPrompt(quiztitle),
         quiz_description: formatPrompt(quizDescription),
     });
-
-    console.log(output);
-
-
     // parse the output
+    const generatedContent = output.quiz_questions;
 
+    // separate the questions and solutions
+    let questions: Record<string, any> = [];
+    let solutions: Record<string, any> = [];
 
-    return NextResponse.json(new ApiResponse(200, {}, "Quiz generated successfully"));
+    // store the questions and solutions from the output
+    generatedContent.forEach((item) => {
+        questions.push({
+            id: item.id,
+            question: item.question,
+            options: item.options.map((opt, index) => ({ id: index + 1, value: opt }))
+        });
+
+        solutions.push({
+            questionId: item.id,
+            question: item.question,
+            answer: {
+                optionId: item.answer_index + 1,
+                optionIndex: item.answer_index,
+                value: item.options[item.answer_index],
+            }
+        })
+    });
+
+    // save to the quiz model
+    quiz.questions = questions;
+    quiz.solutions = solutions;
+    quiz.isAllQuestionsGenerated = true;
+
+    await quiz.save({ validateBeforeSave: false });
+
+    return NextResponse.json(new ApiResponse(200, quiz, "Quiz generated successfully"));
 });

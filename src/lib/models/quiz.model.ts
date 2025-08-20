@@ -1,5 +1,77 @@
 import mongoose, { models, mongo, Schema } from "mongoose";
 
+// quiz question schema
+const questionSchema = new Schema({
+    id: {
+        type: Number,
+        required: true
+    },
+    question: {
+        type: String,
+        required: true
+    },
+    options: [{
+        id: {
+            type: Number
+        },
+        value: {
+            type: String
+        }
+    }]
+}, { _id: false });
+
+// quiz solution schema
+const solutionSchema = new Schema({
+    questionId: {
+        type: Number,
+        required: true
+    },
+    question: {
+        type: String,
+        required: true
+    },
+    answer: {
+        optionId: {
+            type: Number,
+            required: true
+        },
+        optionIndex: {
+            type: Number,
+            required: true
+        },
+        value: {
+            type: String
+        }
+    }
+}, { _id: false });
+
+// quiz attempt schema
+const attemptSchema = new Schema({
+    id: {
+        type: String,
+        required: true
+    },
+    correctAnswersIds: [{
+        type: String
+    }],
+    timeTaken: {
+        type: Number
+    },
+    score: {
+        type: Number
+    },
+    isAllCorrect: {
+        type: Boolean
+    },
+    attemptDate: {
+        type: Date
+    },
+    focusChangeTimes: {
+        type: Number
+    }
+}, { _id: false });
+
+// quiz schema
 const quizSchema = new Schema({
     quizKey: {
         type: String,
@@ -22,48 +94,8 @@ const quizSchema = new Schema({
     description: {
         type: String
     },
-    questions: [{
-        id: {
-            type: String,
-            required: true
-        },
-        question: {
-            type: String,
-            required: true
-        },
-        options: [{
-            id: {
-                type: String
-            },
-            label: {
-                type: String
-            },
-            key: {
-                type: String
-            }
-        }]
-    }],
-    solutions: [{
-        id: {
-            type: String,
-            required: true
-        },
-        question: {
-            type: String,
-            required: true
-        },
-        answer: {
-            id: {
-                type: String,
-            },
-            label: {
-                type: String
-            },
-            key: {
-                type: String
-            }
-        }
-    }],
+    questions: [questionSchema],
+    solutions: [solutionSchema],
     maxScore: {
         type: Number,
         required: true,
@@ -72,30 +104,7 @@ const quizSchema = new Schema({
     completionTime: {
         type: Number
     },
-    attempts: [{
-        id: {
-            type: String,
-            required: true
-        },
-        correctAnswersIds: [{
-            type: String
-        }],
-        timeTaken: {
-            type: Number
-        },
-        score: {
-            type: Number
-        },
-        isAllCorrect: {
-            type: Boolean
-        },
-        attemptDate: {
-            type: Date
-        },
-        focusChangeTimes: {
-            type: Number
-        }
-    }],
+    attempts: [attemptSchema],
     numberOfAttempts: {
         type: Number
     },
