@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button } from './ui/Button';
 import Link from "next/link";
-import { ChartColumn, FileText, Heart, Monitor, Moon, Palette, Settings, Shield, SunDim } from 'lucide-react';
+import { ChartColumn, FileText, Heart, LogOut, Monitor, Moon, Palette, Settings, Shield, SunDim } from 'lucide-react';
 import { DropDown } from './ui/dropDown';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
@@ -102,7 +102,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                         }
                     </ul>
                 </div>
-                <ul className='p-0.5 '>
+                <ul className='p-0.5 border-b-2 border-[var(--secondary)]'>
                     {/* privacy policy */}
                     <li>
                         <Button variant='secondary'>
@@ -122,6 +122,14 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                         </Button>
                     </li>
                 </ul>
+                <div className='hover:bg-[#ff1f1f1e]'>
+                    <Button variant='none' className='text-red-600 flex items-center gap-2 pl-5'>
+                        <span>
+                            <LogOut size={15} />
+                        </span>
+                        <span>Logout</span>
+                    </Button>
+                </div>
 
             </div>
         </DropDown>
