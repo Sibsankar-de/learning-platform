@@ -234,6 +234,7 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
                 optionId: item.answer_index + 1,
                 optionIndex: item.answer_index,
                 value: item.options[item.answer_index],
+                explaination: item.answer_explanation
             }
         })
     });
@@ -245,5 +246,63 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
 
     await quiz.save({ validateBeforeSave: false });
 
-    return NextResponse.json(new ApiResponse(200, quiz, "Quiz generated successfully"));
+    return NextResponse.json(new ApiResponse(200, questions, "Quiz generated successfully"));
+});
+
+// check quiz answers
+export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { quizKey, courseId, attempt } = await req.json();
+    // Validate the input
+    if (!quizKey || !courseId || !attempt) throw new ApiError(400, "Some fields are missing");
+
+    // find the quiz
+    const quiz = await Quiz.findOne({ quizKey, studentId: userId, courseId });
+    if (!quiz) throw new ApiError(404, "Quiz not found");
+
+    // check the answers from the quiz solutions
+    const userAnswers = attempt.answers; // attempt.answers is a list with {questionId, optionId}
+    const solutions = quiz.solutions;
+
+    if (userAnswers.length !== solutions.length) throw new ApiError(402, "Answer all the questions");
+
+    // collect the results
+    let result: Record<string, any>[] = [], correctCount = 0;
+    
+    userAnswers.forEach((answer: Record<string, any>) => {
+        // find the answer from the solutions list
+        const checkedAnswer = solutions.find((e: Record<string, any>) => e.questionId === answer.questionId);
+        let isAnswerCorrect = false;
+        if (checkedAnswer.answer.optionId === answer.optionId) {
+            isAnswerCorrect = true;
+            // increament the correct answer count
+            correctCount++;
+        };
+        result.push({
+            questionId: answer.questionId,
+            optionId: answer.optionId,
+            isAnswerCorrect,
+            explaination: isAnswerCorrect ? checkedAnswer.answer.explaination : ""
+        });
+    });
+
+    // eavluate score
+    const score = ((100 / solutions.length) * correctCount).toFixed(2);
+
+    // update the attempt
+    quiz.attempts.push({
+        id: quiz.attempts.length + 1,
+        result,
+        timeTaken: attempt.timeTaken,
+        score,
+        isAllCorrect: solutions.length === correctCount,
+        attemptDate: attempt.attemptDate,
+        focusChangeTimes: attempt?.focusChangeTimes || 0
+    });
+
+    quiz.numberOfAttempts = quiz.attempts.length;
+    quiz.isAttempted = true;
+    await quiz.save({ validateBeforeSave: false });
+
+    return NextResponse.json(new ApiResponse(200, result, "Quiz attempt updated successfully"));
 });

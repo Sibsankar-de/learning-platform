@@ -41,6 +41,9 @@ const solutionSchema = new Schema({
         },
         value: {
             type: String
+        },
+        explaination: {
+            type: String
         }
     }
 }, { _id: false });
@@ -51,9 +54,10 @@ const attemptSchema = new Schema({
         type: String,
         required: true
     },
-    correctAnswersIds: [{
-        type: String
-    }],
+    result: {
+        type: [Object],
+        default: []
+    },
     timeTaken: {
         type: Number
     },
@@ -94,8 +98,14 @@ const quizSchema = new Schema({
     description: {
         type: String
     },
-    questions: [questionSchema],
-    solutions: [solutionSchema],
+    questions: {
+        type: [questionSchema],
+        default: []
+    },
+    solutions: {
+        type: [solutionSchema],
+        default: []
+    },
     maxScore: {
         type: Number,
         required: true,
@@ -104,7 +114,10 @@ const quizSchema = new Schema({
     completionTime: {
         type: Number
     },
-    attempts: [attemptSchema],
+    attempts: {
+        type: [attemptSchema],
+        default: []
+    },
     numberOfAttempts: {
         type: Number
     },
