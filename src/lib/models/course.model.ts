@@ -46,6 +46,22 @@ const courseGenMessageSchema = new Schema({
     },
 }, { timestamps: true });
 
+// points breakdown schema
+const pointsBreakdownSchema = new Schema({
+    label: {
+        type: String,
+        required: true,
+        enum: ["lecture", "quiz", "assessment", "exercise"]
+    },
+    points: {
+        type: Number,
+        required: true
+    },
+    date: {
+        type: Date,
+        default: Date.now
+    }
+}, { _id: false });
 
 // Course schema
 const contentCounts = {
@@ -79,6 +95,9 @@ const courseSchema = new Schema(
             ref: "User",
             required: true
         },
+        generatedFrom: {
+            type: mongoose.Types.ObjectId
+        },
         title: {
             type: String,
             required: true
@@ -87,17 +106,20 @@ const courseSchema = new Schema(
             type: String,
             required: true
         },
+        thumbnail: {
+            type: String
+        },
         level: {
             type: String,
         },
-        total_weeks: {
+        totalWeeks: {
             type: Number,
         },
         courseMap: {
             type: [Schema.Types.Mixed],
             required: true
         },
-        final_assessment: {
+        finalAssessment: {
             label: {
                 type: String,
             },
@@ -123,6 +145,9 @@ const courseSchema = new Schema(
             key: {
                 type: String
             },
+            label: {
+                type: String
+            },
             date: {
                 type: Date,
             }
@@ -131,8 +156,8 @@ const courseSchema = new Schema(
             key: {
                 type: String
             },
-            date: {
-                type: Date,
+            label: {
+                type: String
             }
         },
         isCompleted: {
@@ -143,12 +168,12 @@ const courseSchema = new Schema(
             type: Number,
             default: 0
         },
-        earnedPoints: {
+        totalPionts: {
             type: Number,
             default: 0
         },
         pointsBreakdown: {
-            type: [Schema.Types.Mixed],
+            type: [pointsBreakdownSchema],
             default: []
         },
         cirtificateId: {

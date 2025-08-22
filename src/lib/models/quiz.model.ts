@@ -107,12 +107,12 @@ const quizSchema = new Schema({
         default: []
     },
     maxScore: {
-        type: Number,
+        type: Number, // score within 100
         required: true,
         default: 100
     },
     completionTime: {
-        type: Number
+        type: Number // time in second
     },
     attempts: {
         type: [attemptSchema],
@@ -133,6 +133,10 @@ const quizSchema = new Schema({
         type: Number
     },
     isAttempted: {
+        type: Boolean,
+        default: false
+    },
+    isPassed: {
         type: Boolean,
         default: false
     },
