@@ -68,7 +68,8 @@ const attemptSchema = new Schema({
         type: Boolean
     },
     attemptDate: {
-        type: Date
+        type: Date,
+        default: Date.now()
     },
     focusChangeTimes: {
         type: Number

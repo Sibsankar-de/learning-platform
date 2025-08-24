@@ -6,7 +6,7 @@ import { ApiResponse } from "../utils/response-handler";
 import { ApiError } from "../utils/error-handler";
 import { Course } from "../models/course.model";
 import { ChatOpenAI } from "@langchain/openai";
-import { RunnableSequence } from "@langchain/core/runnables"
+import { RunnableSequence } from "@langchain/core/runnables";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { OutputFixingParser, StructuredOutputParser } from "langchain/output_parsers";
 import { string, z } from "zod";

@@ -8,15 +8,20 @@ declare namespace NodeJS {
         REFRESH_TOKEN_SECRET: string;
         ACCESS_TOKEN_EXPIRY: number;
         REFRESH_TOKEN_EXPIRY: number;
+        PASSWORD_RESET_TOKEN_SECRET: string;
         CLOUDINARY_CLOUD_NAME: string;
         CLOUDINARY_API_SECRET: string;
         CLOUDINARY_API_KEY: string;
         CLOUDINARY_FOLDER: string;
         OPENROUTER_API_KEY: string;
         OPENAI_API_KEY: string;
-        OAUTH_CLIENT_ID: string;
-        OAUTH_CLIENT_SECRET: string;
-        OAUTH_CLIENT_ORIGIN: string;
-        PASSWORD_RESET_TOKEN_SECRET: string;
+        OAUTH_CLIENT_URI: string;
+        OAUTH_CALLBACK_URI: string;
+        GITHUB_CLIENT_ID: string;
+        GITHUB_CLIENT_SECRET: string;
+        LINKEDIN_CLIENT_ID: string;
+        LINKEDIN_CLIENT_SECRET: string;
+        GOOGLE_CLIENT_ID: string;
+        GOOGLE_CLIENT_SECRET: string;
     }
 }

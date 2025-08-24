@@ -1,84 +1,220 @@
-import { OAuth2Client } from "google-auth-library";
-import { asyncHandler } from "../utils/asynchandler";
 import { NextRequest, NextResponse } from "next/server";
-import { ApiError } from "../utils/error-handler";
+import { asyncHandler } from "../utils/asynchandler";
 import { User } from "../models/user.model";
-import { cookieOptions, generateAccessAndRefrehToken } from "./user.controller";
-import { cookies } from "next/headers";
-import { ApiResponse } from "../utils/response-handler";
+import { createUser, loginUser } from "./user.controller";
 
-const client_secret = process.env.OAUTH_CLIENT_SECRET
-const client_id = process.env.OAUTH_CLIENT_ID
-const redirectUri = `${process.env.OAUTH_CLIENT_ORIGIN}/api/oauth/callback`;
+// common function to authenticate using oauth
+const authenticateUsingOauth = async (
+    {
+        oauthUserId,
+        email,
+        firstName,
+        lastName,
+        authBy,
+        deviceId,
+        deviceDetails,
+        isSocialLogin = true,
+        profile_url = ""
+    }: {
+        oauthUserId?: string,
+        email: string,
+        firstName: string,
+        lastName: string,
+        authBy: string,
+        deviceId: string,
+        deviceDetails: Record<string, any>,
+        isSocialLogin?: boolean,
+        profile_url?: string
+    }) => {
+    // find user for login or create
+    const existedUser = await User.findOne({ email });
+    if (existedUser) {
+        await loginUser({ userId: existedUser._id, deviceId, deviceDetails });
+    } else {
+        await createUser({ firstName, lastName, email, authBy });
+        const user = await User.findOne({ email });
+        // set the social link
+        if (isSocialLogin && profile_url) {
+            user.socialLinks.push({
+                id: oauthUserId,
+                socialMedia: authBy.charAt(0).toUpperCase() + authBy.slice(1),
+                key: authBy,
+                profile_url,
+            });
+        }
+        await user.save({ validateBeforeSave: false });
 
-const oAuth2Client = new OAuth2Client(client_id, client_secret, redirectUri);
+        // login after user registration
+        await loginUser({ userId: user._id, deviceId, deviceDetails });
+    };
+    return;
+};
 
-const scopes = [
-    'https://www.googleapis.com/auth/userinfo.profile',
-    'https://www.googleapis.com/auth/userinfo.email'
-];
-
-export interface GoogleUserInfo {
-    id: string;
-    email: string;
-    verified_email: boolean;
-    name: string;
-    given_name: string;
-    family_name: string;
-    picture: string;
-    locale: string;
-}
-
-export const authenticateUser = asyncHandler(async (req: NextRequest) => {
-    const authorisedUrl = oAuth2Client.generateAuthUrl({
-        access_type: "offline",
-        scope: scopes
-    })
-
-    return NextResponse.redirect(authorisedUrl);
-});
-
-export const registerOrLoginUser = asyncHandler(async (req: NextRequest) => {
-    const searchParams = new URL(req.url).searchParams;
+// GitHub OAuth handlers
+export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
+    const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
+    const browserData = searchParams.get('state');
 
-    if (!code) throw new ApiError(400, 'Missing code');
+    // Exchange code for access token
+    const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: JSON.stringify({
+            client_id: process.env.GITHUB_CLIENT_ID,
+            client_secret: process.env.GITHUB_CLIENT_SECRET,
+            code,
+        }),
+    });
+    const { access_token } = await tokenRes.json();
 
-    const { tokens } = await oAuth2Client.getToken(code);
-    oAuth2Client.setCredentials(tokens);
+    // Fetch user profile
+    const userRes = await fetch('https://api.github.com/user', {
+        headers: { Authorization: `Bearer ${access_token}` },
+    });
+    const githubUser = await userRes.json();
 
-    const userinfoResponse = await oAuth2Client.request({
-        url: 'https://www.googleapis.com/oauth2/v2/userinfo'
+    // Fetch user email
+    const emailRes = await fetch('https://api.github.com/user/emails', {
+        headers: { Authorization: `Bearer ${access_token}` },
+    });
+    const emails = await emailRes.json();
+
+    // Parse names
+    const fullName = githubUser.name;
+    // Attempt to split, but may not work for all names
+    const [firstName, ...restOfName] = fullName?.split(' ') || [];
+
+    const lastName = restOfName.join(' ');
+
+    // get the primary email
+    const primaryEmailObj = emails.find((e: Record<string, any>) => e.primary);
+    const primaryEmail = primaryEmailObj?.email;
+
+    // create or login user
+    const { deviceId, deviceDetails } = JSON.parse(decodeURI(browserData || ""));
+
+    // authenticate using oauth
+    await authenticateUsingOauth({
+        oauthUserId: githubUser.id,
+        email: primaryEmail,
+        firstName,
+        lastName,
+        authBy: 'github',
+        deviceId,
+        deviceDetails,
+        isSocialLogin: true,
+        profile_url: `https://github.com/${githubUser.id}`
     });
 
-    const userinfo = userinfoResponse.data as GoogleUserInfo;
+    return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}?source=github`);
+});
 
-    if (!userinfo) throw new ApiError(500, "Unable to get user");
+// Linkedin OAuth handlers
+export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
+    const url = new URL(req.url);
+    const code = url.searchParams.get('code');
+    const browserData = url.searchParams.get('state');
 
-    // generates random password
-    const genPass = (l = 12) => [...'aA0!'].map((c, i) => c[Math.random() * c.length | 0])
-        .concat([...Array(l - 4)].map(() => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*'[Math.random() * 68 | 0]))
-        .sort(() => Math.random() - .5).join('');
-    const password = genPass();
+    // Exchange code for access token
+    const tokenRes = await fetch('https://www.linkedin.com/oauth/v2/accessToken', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            grant_type: 'authorization_code',
+            code: code!,
+            redirect_uri: `${process.env.OAUTH_CALLBACK_URI}/linkedin`,
+            client_id: process.env.LINKEDIN_CLIENT_ID!,
+            client_secret: process.env.LINKEDIN_CLIENT_SECRET!,
+        }),
+    });
+    const tokenData = await tokenRes.json();
+    const accessToken = tokenData.access_token;
 
-    // create user or find existed user;
-    let user = await User.findOne({ email: userinfo.email });
+    // Fetch user profile (first name, last name)
+    const profileRes = await fetch(
+        'https://api.linkedin.com/v2/me',
+        {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        }
+    );
+    const profile = await profileRes.json();
 
-    if (!user) {
-        user = await User.create({
-            fullName: userinfo.name,
-            email: userinfo.email,
-            authBy: 'google',
-            password
-        })
-    };
+    // Fetch user email
+    const emailRes = await fetch(
+        `https://api.linkedin.com/v2/emailAddress?q=members&projection=(elements*(handle~))`,
+        {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        }
+    );
+    const emailData = await emailRes.json();
 
-    if (!user) throw new ApiError(402, "Google log in failed");
+    // Parse names and emails from LinkedIn's nested format
+    const firstName = profile.firstName?.localized?.en_US || '';
+    const lastName = profile.lastName?.localized?.en_US || '';
+    const email = emailData.elements?.[0]?.['handle~']?.emailAddress || '';
 
-    // login user
-    const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user._id);
-    (await cookies()).set('accessToken', accessToken, cookieOptions);
-    (await cookies()).set('refreshToken', refreshToken, cookieOptions);
+    // extract browser data
+    const { deviceId, deviceDetails } = JSON.parse(decodeURI(browserData || ""));
+    // authenticate using oauth
+    await authenticateUsingOauth({
+        oauthUserId: profile.id,
+        email,
+        firstName,
+        lastName,
+        authBy: 'linkedin',
+        deviceId,
+        deviceDetails,
+        isSocialLogin: true,
+        profile_url: `https://www.linkedin.com/in/${profile.id}`
+    });
+    return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}?source=linkedin`);
+});
 
-    return NextResponse.redirect(`${process.env.OAUTH_CLIENT_ORIGIN}`)
-})
+// Google OAuth handlers
+export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
+    const { searchParams } = new URL(req.url);
+    const code = searchParams.get('code');
+    const browserData = searchParams.get('state');
+
+    // Exchange code for access token
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            code: code!,
+            client_id: process.env.GOOGLE_CLIENT_ID!,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+            redirect_uri: `${process.env.OAUTH_CALLBACK_URI}/google`,
+            grant_type: 'authorization_code',
+        }),
+    });
+    const tokenData = await tokenRes.json();
+    const accessToken = tokenData.access_token;
+
+    // Get user info
+    const userRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    const profile = await userRes.json();
+
+    const email = profile.email;
+    const firstName = profile.given_name;
+    const lastName = profile.family_name;
+
+    // extract browser data
+    const { deviceId, deviceDetails } = JSON.parse(decodeURI(browserData || ""));
+
+    // authenticate using oauth
+    await authenticateUsingOauth({
+        oauthUserId: profile?.sub || "",
+        email,
+        firstName,
+        lastName,
+        authBy: 'google',
+        deviceId,
+        deviceDetails,
+        isSocialLogin: false
+    });
+    return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}?source=google`);
+});

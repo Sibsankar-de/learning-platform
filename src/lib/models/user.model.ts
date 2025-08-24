@@ -3,7 +3,7 @@ import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken";
 import { browser } from "process";
 
-const tokenSchema = {
+const sessionSchema = new Schema({
     token: {
         type: String
     },
@@ -35,6 +35,10 @@ const tokenSchema = {
         ipAddress: {
             type: String,
             default: ""
+        },
+        userAgent: {
+            type: String,
+            default: ""
         }
     },
     lastActive: {
@@ -45,7 +49,27 @@ const tokenSchema = {
         type: Date,
         default: Date.now()
     }
-}
+}, { _id: false });
+
+// social link schema
+const socialLinkSchema = new Schema({
+    id: {
+        type: String
+    },
+    socialMedia: {
+        type: String
+    },
+    key: {
+        type: String
+    },
+    link: {
+        type: String
+    },
+    linkedAt: {
+        type: Date,
+        default: Date.now()
+    }
+}, { _id: false });
 
 const userSchema = new Schema(
     {
@@ -149,8 +173,8 @@ const userSchema = new Schema(
             }
         },
         socialLinks: {
-            type: Object,
-            default: {}
+            type: [socialLinkSchema],
+            default: []
         },
         certificatePreferences: {
             certificateName: {
@@ -162,8 +186,8 @@ const userSchema = new Schema(
                 default: ""
             }
         },
-        refreshTokens: {
-            type: [tokenSchema],
+        sessions: {
+            type: [sessionSchema],
             default: []
         }
     },

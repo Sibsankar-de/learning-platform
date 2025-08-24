@@ -12,32 +12,53 @@ import { sendMail } from "../utils/send-mail";
 
 
 // create user
-export const createUser = asyncHandler(async (req: NextRequest) => {
-    const body = await req.json();
-    const { firstName, lastName, email, password } = body;
+export const createUser = async ({ firstName, lastName, email, authBy = "email", ...others }: { firstName: string, lastName: string, email: string, authBy?: string, [key: string]: any }) => {
+    try {
+        if ([firstName, lastName, email].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
+        const existedUser = await User.findOne({ email });
+        if (existedUser) throw new ApiError(402, "User already exist");
+
+        // create new user
+        const newUser = await User.create({
+            firstName,
+            lastName,
+            fullName: firstName + ' ' + lastName,
+            email,
+            authBy,
+            certificatePreferences: {
+                certificateName: firstName + ' ' + lastName,
+                certificateEmail: email
+            },
+            ...(others || {})
+        });
+
+        if (!newUser) throw new ApiError(401, "Failed to create user");
+    } catch (error) {
+
+    }
+};
+
+// register user by email
+export const registerUserByEmail = asyncHandler(async (req: NextRequest) => {
+    const { firstName, lastName, email, password } = await req.json();
     if ([firstName, lastName, email, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
+    // find user if existed
     const existedUser = await User.findOne({ email });
     if (existedUser) throw new ApiError(402, "User already exist");
 
     // create new user
-    const newUser = await User.create({
-        firstName,
-        lastName,
-        fullName: firstName + ' ' + lastName,
-        email,
-        password,
-        authBy: 'email',
-        certificatePreferences: {
-            certificateName: firstName + ' ' + lastName,
-            certificateEmail: email
-        },
-    });
+    await createUser({ firstName, lastName, email, authBy: 'email' });
 
+    // setup password
+    const newUser = await User.findOne({ email });
     if (!newUser) throw new ApiError(401, "Failed to create user");
 
-    return NextResponse.json(new ApiResponse(200, {}, "User created"));
+    newUser.password = password;
+    await newUser.save({ validateBeforeSave: false });
+
+    return NextResponse.json(new ApiResponse(200, {}, "User registered"));
 });
 
 // add phone number and username
@@ -81,10 +102,10 @@ export const generateAccessAndRefrehToken = async (userId: mongoose.Types.Object
         }
 
         // update or add refresh token
-        user.refreshTokens.findIndex((item: Record<string, any>) => item.deviceId === deviceId) !== -1
-            ? user.refreshTokens = user.refreshTokens.map((item: Record<string, any>) => item.deviceId === deviceId ? tokenData : item)
+        user.sessions.findIndex((item: Record<string, any>) => item.deviceId === deviceId) !== -1
+            ? user.sessions = user.sessions.map((item: Record<string, any>) => item.deviceId === deviceId ? tokenData : item)
             :
-            user.refreshTokens?.push(tokenData);
+            user.sessions?.push(tokenData);
 
         // save user with updated refresh tokens
         await user.save({ validateBeforeSave: false });
@@ -104,8 +125,26 @@ export const cookieOptions = {
     expires: expiresDate
 };
 
-// log in
-export const loginUser = asyncHandler(async (req: NextRequest) => {
+// setup the authentication logic
+export const loginUser = async ({ userId, deviceId, deviceDetails, others }: { userId: mongoose.Types.ObjectId, deviceId: string, deviceDetails: Record<string, any>, others?: Record<string, any> }) => {
+    try {
+        const user = await User.findById(userId);
+        // check for login validation
+        if (user.sessions?.length === 2) throw new ApiError(403, "Login limit exceed");
+
+        const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id, deviceId, deviceDetails);
+
+        // set token cookies
+        (await cookies()).set('accessToken', accessToken, cookieOptions);
+        (await cookies()).set('refreshToken', refreshToken, cookieOptions);
+
+    } catch (error) {
+        throw new ApiError(500, "Authentication failed");
+    }
+};
+
+// log in using email
+export const loginByEmail = asyncHandler(async (req: NextRequest) => {
     const { userKey, password, deviceId, deviceDetails } = await req.json();
 
     if (!userKey || !password || !deviceId) throw new ApiError(400, "All fields are required");
@@ -125,14 +164,8 @@ export const loginUser = asyncHandler(async (req: NextRequest) => {
     const isPasswordOk = await user.checkPassword(password);
     if (!isPasswordOk) throw new ApiError(401, "Invalid password");
 
-    // check for login validation
-    if (user.refreshTokens?.length === 2) throw new ApiError(403, "Login limit exceed");
-
-    const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id, deviceId, deviceDetails);
-
-    // set token cookies
-    (await cookies()).set('accessToken', accessToken, cookieOptions);
-    (await cookies()).set('refreshToken', refreshToken, cookieOptions);
+    // authenticate user and generate tokens
+    await loginUser({ userId: user._id, deviceId, deviceDetails });
 
     // check if user has phone number and username
     let isAllDetailsFilled = false;
@@ -141,7 +174,6 @@ export const loginUser = asyncHandler(async (req: NextRequest) => {
     }
 
     return NextResponse.json(new ApiResponse(200, { redirectToHome: isAllDetailsFilled }, "User logged in"));
-
 });
 
 // logout user
@@ -160,8 +192,8 @@ export const logoutUser = asyncHandler(async (req: NextRequest) => {
     const userId = (verifiedToken as jwt.JwtPayload)._id;
     const user = await User.findById(userId);
 
-    // remove the current session from refreshTokens
-    user.refreshTokens = user.refreshTokens?.filter((item: Record<string, any>) => item.token !== refreshToken);
+    // remove the current session from sessions
+    user.sessions = user.sessions?.filter((item: Record<string, any>) => item.token !== refreshToken);
 
     await user.save({ validateBeforeSave: false });
 
@@ -186,7 +218,7 @@ export const refreshAccessToken = asyncHandler(async (req: NextRequest) => {
     const user = await User.findById(decodedToken?._id);
     if (!user) throw new ApiError(402, "User not found");
     // check if refresh token exists
-    if (!user.refreshTokens.some((item: Record<string, any>) => item.token === refreshToken)) {
+    if (!user.sessions.some((item: Record<string, any>) => item.token === refreshToken)) {
         throw new ApiError(404, "Session not found");
     }
     // generate new access token
@@ -200,7 +232,7 @@ export const refreshAccessToken = asyncHandler(async (req: NextRequest) => {
 export const checkAuth = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
     let isAuthenticated = false;
-    const user = await User.findById(userId).select("-password -refreshTokens");
+    const user = await User.findById(userId).select("-password -sessions");
 
     if (!user.phoneNo || !user.userName) throw new ApiError(403, "User details are not complete. Please update your profile");
 
