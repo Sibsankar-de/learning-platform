@@ -20,13 +20,13 @@ export const Button = ({ children, className, variant = 'primary', onClick, disa
     "ghost": "bg-transparent border-4 border-[var(--secondary)] text-[var(--foreground)] ",
     "nav": "bg-transparent text-[var(--foreground)] hover:bg-[#77777740] !rounded-full active:bg-[#77777750] !p-1",
     "destructive": "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-    "outline": "border-1 border-[var(--accent)] text-[var(--foreground)] bg-[var(--primary-transparent)]",
-    "link":"text-primary underline-offset-4 hover:underline"
+    "outline": "border-1 border-gray-700 text-[var(--foreground)] bg-[var(--primary-transparent)] hover:bg-[#5820c054]",
+    "link": "text-primary underline-offset-4 hover:underline"
   }
-  
+
 
   return (
-    <button disabled={disabled} className={cn(variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2',className)} onClick={onClick}>
+    <button disabled={disabled} className={cn(variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2', className)} onClick={onClick}>
       {children}
     </button>
   )

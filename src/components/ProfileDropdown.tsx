@@ -62,12 +62,12 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                         </Button>
                     </li>
                     {/* favourites */}
-                    <li className='mb-1'>
+                    <li className='mb-1' onClick={() => handleLinkClick("/saved")}>
                         <Button variant='secondary'>
                             <span className='text-[var(--primary)]'>
                                 <Heart size={15} />
                             </span>
-                            <span >Favourites</span>
+                            <span >Saved</span>
                         </Button>
                     </li>
                     {/* settings */}

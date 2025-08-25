@@ -15,8 +15,10 @@ import {
   MessageCircle,
   Clock,
   CircleX,
+  Key,
 } from "lucide-react";
 import { ToggleNav } from "./ui/toggleNav";
+import Toggle from "./ui/toggle";
 
 interface Notification {
   id: number;
@@ -172,16 +174,17 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
 
   const notificationTabs = [
     {
-      label: "All",
-      value: "all",
+      key: "all",
+      value: "All",
       count: notifications.length,
     },
     {
-      label: "Unread",
-      value: "unread",
+      key: "unread",
+      value: "Unread",
       count: unreadCount,
     }
   ];
+  const [notificationTab,setNotificationTab] = useState<string>("all")
 
   return (
     <>
@@ -233,7 +236,7 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
           <CardContent className="p-0 h-[calc(100vh-120px)]">
             {/* notification toggle */}
             <div className="px-2 mb-4">
-              <ToggleNav options={notificationTabs} activeTab="all" />
+              <Toggle tabList={notificationTabs} activeTab={notificationTab} onToggle={(e)=>(setNotificationTab(e))}/>
             </div>
             {/* All Notifications */}
 
