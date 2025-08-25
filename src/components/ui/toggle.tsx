@@ -30,7 +30,6 @@ const Toggle = ({ activeTab, tabList, className, onToggle }: { activeTab: string
     }, [tabList, resizeState]);
 
 
-
     const handleToogle = (index: number = 0, key: string) => {
         const left = Math.abs(index) * silderWidth;
         setSliderLeft(left);
@@ -41,7 +40,7 @@ const Toggle = ({ activeTab, tabList, className, onToggle }: { activeTab: string
 
     return (
         // {/* toggle */}
-        <div className={cn(`relative grid grid-cols-${tabList.length} mt-1`, className)} ref={boxRef}>
+        <div className={cn(`relative grid grid-cols-${tabList.length} mt-1 z-1`, className)} ref={boxRef}>
             {tabList.map((option, index) => (
                 <button
                     key={index}

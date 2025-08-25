@@ -6,7 +6,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FaPlus } from "react-icons/fa";
 import { CourseCard } from "@/components/ui/CourseCard";
-import { ToggleNav } from "@/components/ui/toggleNav";
 import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
 
