@@ -1,6 +1,9 @@
 "use client"
 
 import { Button } from '@/components/ui/Button'
+import { SavedLectureItem } from '@/components/ui/savedLecture'
+import { SavedQuizItem } from '@/components/ui/savedQuiz'
+import { SavedResourceItem } from '@/components/ui/savedResource'
 import Toggle from '@/components/ui/toggle'
 import { cn } from '@/components/ui/utils'
 import { Bookmark, BookOpen, CirclePlay, Eye, LibraryBig, NotebookPen, PencilLine } from 'lucide-react'
@@ -13,11 +16,33 @@ export default function SavedPage() {
             type: 'lecture',
             title: 'Introduction to React',
             course: 'Full-Stack web development with React',
+            duration: '120 minutes',
+            saveDate: '2024-01-15',
+            progress: 50,
         },
         {
             type: 'lecture',
             title: 'Introduction to React',
             course: 'Full-Stack web development with React',
+            duration: '70 minutes',
+            saveDate: '2024-11-15',
+            progress: 70,
+        },
+        {
+            type: 'lecture',
+            title: 'Introduction to React',
+            course: 'Full-Stack web development with React',
+            duration: '120 minutes',
+            saveDate: '2024-01-15',
+            progress: 50,
+        },
+        {
+            type: 'lecture',
+            title: 'Introduction to React',
+            course: 'Full-Stack web development with React',
+            duration: '120 minutes',
+            saveDate: '2024-01-15',
+            progress: 50,
         }
     ]
     const savedQuizes = [
@@ -25,23 +50,39 @@ export default function SavedPage() {
             type: 'quiz',
             title: 'Quiz-1',
             course: 'Full-Stack web development with React',
+            duration: '15 minutes',
+            question: 10,
+            saveDate: "2025-8-10",
+            level: "Intermidiate",
+            attempts: 0,
+            bestScore: 70,
         },
         {
             type: 'quiz',
             title: 'Quiz-2',
             course: 'Full-Stack web development with React',
+            duration: '15 minutes',
+            question: 10,
+            saveDate: "2025-8-10",
+            level: "Beginner",
+            attempts: 1,
+            bestScore: 90,
         }
     ]
     const savedResources = [
         {
-            type: 'resource',
+            type: "resource",
             title: 'React Cheat Sheet',
             course: 'Full-Stack web development with React',
+            category: "PDF Guide",
+            saveDate: "2024-11-25"
         },
         {
-            type: 'resource',
+            type: "resource",
             title: 'JavaScript Basics',
             course: 'Full-Stack web development with React',
+            category: 'GitHub Page',
+            saveDate: "2025-12-8"
         }
     ];
 
@@ -76,15 +117,25 @@ export default function SavedPage() {
 
     return (
         <div className='page-container container'>
-            <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='w-[50%] my-4'/>
-            {renderList.map((item,index)=>(
-                <SaveTab key={index} type={item.type} content={item} className='m-2' />
+            <div className="mb-8">
+                <h1 className="text-4xl mb-2">Saved Content</h1>
+                <p className="text-md mb-6 !text-[var(--primary)]">Access your saved lectures, quizzes, and resources</p>
+            </div>
+            <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='w-[50%] my-4' />
+            <div className='flex flex-wrap justify-around gap-4'>
+                {renderList.map((item, index) => (
+                <React.Fragment key={index}>
+                    {item.type === "lecture" && <SavedLectureItem data={item} />}
+                    {item.type === "quiz" && <SavedQuizItem data={item} />}
+                    {item.type === "resource" && <SavedResourceItem data={item} />}
+                </React.Fragment>
             ))}
+            </div>
         </div>
     )
 }
 
-const SaveTab = ({ type, content, className="" }: { type: string, content: Record<string, any>, className?:string }) => {
+const SaveTab = ({ type, content, className = "" }: { type: string, content: Record<string, any>, className?: string }) => {
 
     // icons
     const icons: Record<string, any> = {
@@ -108,10 +159,10 @@ const SaveTab = ({ type, content, className="" }: { type: string, content: Recor
             {/* buttons and option */}
             <div className='flex items-center gap-2'>
                 <Button variant='outline' className='w-10 h-10 !p-1 flex justify-center items-center'>
-                        {icons[type][1]}
+                    {icons[type][1]}
                 </Button>
                 <div className='text-[var(--primary)] '>
-                    <Bookmark fill='var(--primary)' size={30}/>
+                    <Bookmark fill='var(--primary)' size={30} />
                 </div>
             </div>
         </div>
