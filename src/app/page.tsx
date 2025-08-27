@@ -6,8 +6,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FaPlus } from "react-icons/fa";
 import { CourseCard } from "@/components/ui/CourseCard";
-import { ToggleNav } from "@/components/ui/toggleNav";
 import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
+import Toggle from "@/components/ui/toggle";
 
 // Mock course data
 const mockCourses = [
@@ -63,20 +63,20 @@ const mockCourses = [
 
 const courseNavOpts = [
   {
-    label: "Ongoing",
-    value: "ongoing",
+    key: "ongoing",
+    value: "Ongoing",
     count: mockCourses.filter(course => !course.isCompleted).length,
   },
   {
-    label: "Completed",
-    value: "completed",
+    key: "completed",
+    value: "Completed",
     count: mockCourses.filter(course => course.isCompleted).length,
   }
 ]
 
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"ongoing" | "completed">("ongoing");
+  const [activeTab, setActiveTab] = useState<string>("ongoing");
 
   const filteredCourses = mockCourses.filter((course) =>
     activeTab === "ongoing" ? !course.isCompleted : course.isCompleted
@@ -134,7 +134,7 @@ export default function Home() {
       <div>
         {/* Toggle Pills */}
         <div className="flex  mb-6">
-          <ToggleNav options={courseNavOpts} activeTab="ongoing" />
+          <Toggle tabList={courseNavOpts} activeTab="ongoing" onToggle={(done)=>(setActiveTab(done))} />
         </div>
 
         {/* Course Cards */}

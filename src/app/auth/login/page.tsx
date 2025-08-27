@@ -47,7 +47,7 @@ function page() {
         <div className="grid grid-cols-3 gap-3">
           <Button
             variant="outline"
-            className="bg-transparent justify-center hover:border-fuchsia-500 transition-all  border border-gray-700"
+            className="bg-transparent justify-center hover:border-fuchsia-500 transition-all"
             // onClick={() => handleSocialAuth("google")}
             disabled={isLoading}
           >
@@ -57,7 +57,7 @@ function page() {
 
           <Button
             variant="outline"
-            className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all  border-gray-700"
+            className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all "
             // onClick={() => handleSocialAuth("github")}
             disabled={isLoading}
           >
@@ -67,7 +67,7 @@ function page() {
 
           <Button
             variant="outline"
-            className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all  border-gray-700"
+            className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all "
             // onClick={() => handleSocialAuth("linkedin")}
             disabled={isLoading}
           >

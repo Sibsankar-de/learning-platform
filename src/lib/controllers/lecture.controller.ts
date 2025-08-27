@@ -6,7 +6,7 @@ import { ApiResponse } from "../utils/response-handler";
 import { ApiError } from "../utils/error-handler";
 import { Course } from "../models/course.model";
 import { ChatOpenAI } from "@langchain/openai";
-import { RunnableSequence } from "@langchain/core/runnables"
+import { RunnableSequence } from "@langchain/core/runnables";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { OutputFixingParser, StructuredOutputParser } from "langchain/output_parsers";
 import { string, z } from "zod";
@@ -433,34 +433,181 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
 // update the lecture deatils
 export const updateLectureDetails = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
   const { userId } = context!;
-  const { lectureId, lectureTime, completedTime, isCompleted, endDate } = await req.json();
+  const { lectureId, lectureTime, completedTime, completionDate, isCompleted, endDate, attentionParams } = await req.json();
+
+  // Attention params contains focusChangeTimes and pauseDurations
+  const { focusChangeTimes, pauseDurations } = attentionParams || {};
 
   if (!lectureId) throw new ApiError(400, "Lecture id is required");
   const lecture = await Lecture.findOne({ _id: lectureId, studentId: userId });
-
   if (!lecture) throw new ApiError(402, "Lecture not found");
+  // get the course
+  const course = await Course.findById(lecture?.courseId);
+  if (!course) throw new ApiError(404, "Course not found");
 
+  // update the completion time
+  lecture.completionDate.actual = completionDate;
   // update with available values
-  lecture.completionTime.actual = lectureTime || lecture.completionTime.actual;
-  lecture.completedTime = completedTime || lecture.completedTime;
-  lecture.isCompleted = isCompleted || lecture.isCompleted;
-  if (endDate) lecture.endDate = endDate;
+  if (isCompleted && !lecture.isCompleted) {
+    lecture.completionTime.actual = lectureTime || lecture.completionTime.actual;
+    lecture.completedTime = completedTime || lecture.completedTime;
+    lecture.endDate = endDate || new Date();
+    lecture.isCompleted = true;
+
+    // add the attention score and points after lecture complete
+    lecture.attentionScore = getLectureAttentionScore(focusChangeTimes || 0, pauseDurations || []);
+    const points = calculateCoursePoints(focusChangeTimes || 0, pauseDurations || []);
+    // update the course points
+    course.totalPionts += points;
+    course.pointsBreakdown.push({
+      label: 'lecture',
+      points
+    });
+
+    // update the lecture status in the course map
+    const courseMap = course.courseMap;
+    for (const week of courseMap) {
+      for (const topic of week.topics) {
+        // find the lecture
+        const lecIndex = topic.lectures.findIndex((lec: Record<string, any>) => lec.key === lecture.lectureKey);
+        if (lecIndex !== -1) {
+          topic.lectures[lecIndex].isCompleted = true;
+          topic.lectures[lecIndex].completedOn = endDate || new Date();
+        };
+      }
+    };
+
+    // get the next content key (lecture, quiz, or final assessment)
+    let nextContent = { key: "", label: "" };
+    let foundCurrent = false;
+
+    for (let w = 0; w < course.courseMap.length; w++) {
+      const week = course.courseMap[w];
+      for (let t = 0; t < week.topics.length; t++) {
+        const topic = week.topics[t];
+        // Check lectures
+        for (let l = 0; l < topic.lectures.length; l++) {
+          const lec = topic.lectures[l];
+          if (foundCurrent) {
+            nextContent.key = lec.key;
+            nextContent.label = lec.label;
+            break;
+          }
+          if (lec.key === lecture.lectureKey) {
+            foundCurrent = true;
+          }
+        }
+        // If not found, check quizzes
+        if (foundCurrent && nextContent.key.length === 0 && Array.isArray(topic.quiz)) {
+          for (let q = 0; q < topic.quiz.length; q++) {
+            const quiz = topic.quiz[q];
+            if (!quiz.isCompleted) {
+              nextContent.key = quiz.key;
+              nextContent.label = quiz.label;
+              break;
+            }
+          }
+        }
+        if (nextContent.key.length > 0) break;
+      }
+      if (nextContent.key.length > 0) break;
+    }
+
+    // If no next lecture or quiz, check for final assessment
+    if (nextContent.key.length === 0 && course.finalAssesment && !course.finalAssesment.isCompleted) {
+      nextContent.key = course.finalAssesment.key;
+      nextContent.label = course.finalAssesment.label;
+    }
+
+    // If everything is completed, set to ""
+    if (nextContent.key.length === 0) {
+      nextContent.key = "";
+      nextContent.label = "";
+    }
+
+    // add next content to the course
+    course.nextContent = {
+      key: nextContent.key,
+      label: nextContent.label,
+    }
+    // add the last completed content
+    course.lastCompletedContent = {
+      id: lectureId,
+      key: lecture.lectureKey,
+      label: lecture.title,
+      date: endDate || new Date()
+    }
+
+  };
 
   await lecture.save({ validateBeforeSave: false });
+  await course.save({ validateBeforeSave: false });
 
   return NextResponse.json(new ApiResponse(200, {}, "Lecture updated"));
 });
 
-// Add attention score to the lecture
-export const addLecturePoints = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
-  const { userId } = context!;
-  const { lectureId, attentionScore } = await req.json();
+// get the attention scores and the points
+/**
+ * Lecture Attention Score (1–10 scale)
+ *
+ * Factors:
+ * 1. Focus changes → small effect
+ *    Equation: focusScoreRaw = e^(-0.1 * focusChangeTimes)
+ *
+ * 2. Pauses → bigger effect
+ *    Equation: pauseScoreRaw = e^(-(totalPauseTime / threshold) * pausePenalty * 0.1)
+ */
+function getLectureAttentionScore(
+  focusChangeTimes: number,
+  pauseDurations: number[], // list of pauses in seconds
+  threshold: number = 30 // threshold for pause length
+): number {
+  // --- 1. Focus change effect ---
+  const focusScoreRaw = Math.exp(-0.1 * focusChangeTimes);
 
-  if (!lectureId) throw new ApiError(400, "Lecture id is required");
-  // add attention score
-  await Lecture.findOneAndUpdate({ _id: lectureId, studentId: userId }, {
-    attentionScore
-  }, { new: true });
+  // --- 2. Pause effect ---
+  const totalPauseTime = pauseDurations.reduce((sum, p) => sum + p, 0);
+  const avgPauseTime =
+    pauseDurations.length > 0 ? totalPauseTime / pauseDurations.length : 0;
 
-  return NextResponse.json(new ApiResponse(200, {}, "Attention score added"));
-});
+  // If pauses are long, apply stronger penalty
+  const pausePenalty = avgPauseTime > threshold ? avgPauseTime / threshold : 1;
+  const pauseScoreRaw = Math.exp(
+    -(totalPauseTime / threshold) * pausePenalty * 0.1
+  );
+
+  // --- Weights (less for focus, more for pauses) ---
+  const focusWeight = 0.3;
+  const pauseWeight = 0.7;
+
+  // --- Combined score (0–1 scale) ---
+  const combinedScore =
+    focusScoreRaw * focusWeight + pauseScoreRaw * pauseWeight;
+
+  // --- Scale to 1–10 ---
+  return Math.max(1, Math.round(1 + 9 * combinedScore));
+};
+
+/**
+ * Calculate Lecture Score (0–30 scale)
+ *
+ * Equation:
+ * lectureScore = MAX_LECTURE_SCORE * (lectureAttentionScore / 10)
+ */
+const MAX_LECTURE_SCORE = 30;
+function calculateCoursePoints(
+  focusChangeTimes: number,
+  pauseDurations: number[],
+  threshold: number = 30
+): number {
+  const attentionScore = getLectureAttentionScore(
+    focusChangeTimes,
+    pauseDurations,
+    threshold
+  );
+
+  // Scale to 0–30
+  const lectureScore = MAX_LECTURE_SCORE * (attentionScore / 10);
+
+  return Math.max(0, Math.round(lectureScore));
+};

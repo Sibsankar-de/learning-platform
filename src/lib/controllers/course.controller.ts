@@ -72,6 +72,9 @@ You are a professional course designer. Generate comprehensive course maps in JS
 - Ensure the updated course map follows all guidelines above and maintains the required JSON schema.
 - Only modify relevant sections based on the new prompt, preserving existing structure where appropriate.
 
+7. Thumbnail handleing
+- Web scrape a best relavent valid image for the course. Use that image url as the course thumbnail
+
 7. Output Format:
 Strictly use this JSON schema:
 
@@ -81,6 +84,7 @@ Strictly use this JSON schema:
   "course_description": "string (generated based on input)",
   "duration_weeks": "number (user-specified or calculated)",
   "level": "string (user-specified or 'Basic to Advanced')",
+  "thumbnail": "string of the image url",
   "weeks": [
     {{
       "week_number": "number",
@@ -108,6 +112,7 @@ OUTPUT:
 {{
   "course_title": "Data Science Fundamentals",
   "course_description": "A comprehensive introduction to Data Science covering Python, Statistics, and Machine Learning.",
+  "thumbnail": "https://image-url",
   "duration_weeks": 2,
   "level": "Beginners",
   "weeks": [
@@ -139,27 +144,10 @@ OUTPUT:
             "description": "Test your understanding of Python data handling, cleaning, and visualization concepts covered in this topic." 
           }}
         }},
-        {{
-          "topic_title": "Statistics Essentials",
-          "lectures": [
-            {{ 
-              "title": "Descriptive Statistics", 
-              "description": "Learn key statistical measures such as mean, median, mode, variance, and standard deviation to summarize data.", 
-              "time_estimate": 10 
-            }},
-            {{ 
-              "title": "Probability Distributions", 
-              "description": "Understand different probability distributions, including normal, binomial, and Poisson, and their applications.", 
-              "time_estimate": 15 
-            }}
-          ],
-          "quiz": {{ 
-            "title": "Statistics Quiz", 
-            "description": "Evaluate your grasp of descriptive statistics and probability distributions through practical questions." 
-          }}
-        }}
+        More topics for this week...
       ]
-    }}
+    }},
+    More weeks according to course...
   ],
   "final_assessment": {{ 
     "title": "Data Science Capstone Project", 
@@ -180,6 +168,7 @@ const courseMapPromptTemplate = ChatPromptTemplate.fromMessages([
 const CourseMapSchema = z.object({
   course_title: z.string(),
   course_description: z.string(),
+  thumbnail: z.string().optional().nullable(),
   duration_weeks: z.number(),
   level: z.string(),
   weeks: z.array(
@@ -233,37 +222,7 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
     prompt: userPrompt,
   });
 
-  let courseMap = output as Record<string, any>;
-  // content counts
-  let totalLectures = 0;
-  let totalQuizzes = 0;
-  let totalLectureTime = 0;
-
-  // Add keys and labels to lectures and quizzes
-  courseMap.weeks.forEach((week: any, index: number) => {
-    week.week_number = index + 1; // Ensure week numbers start from 1
-    week.week_key = generateCourseKey(week.week_title.trim());
-    week.topics.forEach((topic: any) => {
-      topic.lectures = topic.lectures.map((lecture: Record<string, any>) => ({
-        ...lecture,
-        label: lecture.title.trim(),
-        key: generateCourseKey(lecture.title.trim())
-      }));
-      topic.quiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()) };
-      totalLectures += topic.lectures.length;
-      totalQuizzes += 1;
-      totalLectureTime += topic.lectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
-    });
-  })
-  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()) };
-
-  // add additional properties to courseMap
-  courseMap.course_title = courseMap.course_title.trim();
-  courseMap.course_description = courseMap.course_description.trim();
-  courseMap.totalLectures = totalLectures;
-  courseMap.totalQuizzes = totalQuizzes;
-  courseMap.totalLectureTime = totalLectureTime;
-
+  const courseMap = output as Record<string, any>;
 
   if (!courseMap) {
     throw new ApiError(500, "Failed to create course");
@@ -323,6 +282,7 @@ function addDaysWithRule(baseDate: Date): Date {
   return result;
 }
 
+// create the course with all relavent fields
 export const createCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
   const userId = context?.userId!;
   const { map, roomId, messageId } = await req.json();
@@ -335,23 +295,55 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     throw new ApiError(400, "Invalid course map provided");
   };
 
-  // add the time line to the weeks
+  // content counts
+  let totalLectures = 0;
+  let totalQuizzes = 0;
+  let totalLectureTime = 0;
+  // setting the deadline
   let weekDeadLine = new Date();
+
+  // Add keys and labels to lectures and quizzes
   courseMap.weeks.forEach((week: any, index: number) => {
+    week.week_number = index + 1; // Ensure week numbers start from 1
+    week.week_key = generateCourseKey(week.week_title.trim());
+    // add the time line to the weeks
     week.completion_deadline = addDaysWithRule(weekDeadLine);
     weekDeadLine = new Date(week.completion_deadline);
+    // add keys amd labels in the lectures
+    week.topics.forEach((topic: any) => {
+      topic.lectures = topic.lectures.map((lecture: Record<string, any>) => ({
+        ...lecture,
+        label: lecture.title.trim(),
+        key: generateCourseKey(lecture.title.trim()),
+        isCompleted: false
+      }));
+      topic.quiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()) };
+      totalLectures += topic.lectures.length;
+      totalQuizzes += 1;
+      totalLectureTime += topic.lectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
+    });
   });
+  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()) };
+
+  // add additional properties to courseMap
+  courseMap.course_title = courseMap.course_title.trim();
+  courseMap.course_description = courseMap.course_description.trim();
+  courseMap.totalLectures = totalLectures;
+  courseMap.totalQuizzes = totalQuizzes;
+  courseMap.totalLectureTime = totalLectureTime;
 
   // create course
   const course = await Course.create({
     courseKey: generateCourseKey(courseMap.course_title),
     studentId: userId,
+    generatedFrom: messageId,
     title: courseMap.course_title,
     description: courseMap.course_description,
+    thumbnail: courseMap?.thumbnail || "",
     level: courseMap.level || "Basic to Advanced",
-    total_weeks: courseMap.duration_weeks,
+    totalWeeks: courseMap.duration_weeks,
     courseMap: courseMap.weeks,
-    final_assessment: courseMap.final_assessment,
+    finalAssessment: courseMap.final_assessment,
     contentCounts: {
       lectures: courseMap.totalLectures,
       quizzes: courseMap.totalQuizzes,
@@ -359,11 +351,12 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
       exercises: 0
     },
     totalLectureTime: courseMap.totalLectureTime
-  })
+  });
 
+  // checkpoint
   if (!course) {
     throw new ApiError(500, "Failed to create course");
-  }
+  };
 
   // update course generation room
   await CourseGenRoom.findByIdAndUpdate(roomId, {
