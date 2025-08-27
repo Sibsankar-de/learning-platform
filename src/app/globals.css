@@ -15,7 +15,7 @@
   --primary: #9054ff;
   /* previous primary : #b854ff */
   --primary-foreground: #ffffff;
-  --primary-transparent: #f8f0ff3a;
+  --primary-transparent: #d0c8d632;
   --secondary: #b8a6ffb5;
   --secondary-foreground: #1a0b2e;
   --muted: #f0ebff;
@@ -393,4 +393,16 @@ input[type="number"] {
       var(--color) calc(var(--size) - var(--line)),
       var(--color) var(--size)),
     var(--background);
+}
+
+.hover-active-effect {
+  transition: 0.2s;
+}
+
+.hover-active-effect:hover {
+  filter: brightness(1.2);
+}
+
+.hover-active-effect:active {
+  filter: brightness(0.8);
 }
