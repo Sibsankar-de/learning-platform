@@ -2,12 +2,12 @@
 "use client";
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Sparkles, BookOpen, Users, Target, Lightbulb, MessageSquare, Plus, Menu, X, Clock, Trash2 } from 'lucide-react';
-import { Button } from './../../components/ui/Button';
-import { Card } from './../../components/ui/card';
-import { Textarea } from './../../components/ui/textarea';
-import { ScrollArea } from './../../components/ui/scroll-area';
-import { Badge } from './../../components/ui/badge';
-import { Separator } from './../../components/ui/separator';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/card';
+import { Textarea } from '../../components/ui/textarea';
+import { ScrollArea } from '../../components/ui/scroll-area';
+import { Badge } from '../../components/ui/badge';
+import { Separator } from '../../components/ui/separator';
 
 interface Message {
   id: string;
@@ -113,7 +113,7 @@ export default function AssistantPage() {
 
   const simulateTypingResponse = (userMessage: string, conversationId: string) => {
     setIsTyping(true);
-    
+
     // Simulate typing delay
     setTimeout(() => {
       const responses = [
@@ -123,19 +123,19 @@ export default function AssistantPage() {
         "Excellent topic to explore! Let me provide you with a comprehensive explanation...",
         "I understand you're looking for clarity on this. Here's my detailed response..."
       ];
-      
+
       const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-      
+
       const newMessage: Message = {
         id: Date.now().toString(),
         content: randomResponse + " This is a simulated response for demonstration purposes. In a real implementation, this would connect to an AI service.",
         sender: 'assistant',
         timestamp: new Date()
       };
-      
+
       // Update the conversation with new message
-      setConversations(prev => prev.map(conv => 
-        conv.id === conversationId 
+      setConversations(prev => prev.map(conv =>
+        conv.id === conversationId
           ? { ...conv, messages: [...conv.messages, newMessage], updatedAt: new Date() }
           : conv
       ));
@@ -170,12 +170,12 @@ export default function AssistantPage() {
     };
 
     // Update the conversation with new message
-    setConversations(prev => prev.map(conv => 
-      conv.id === conversationId 
+    setConversations(prev => prev.map(conv =>
+      conv.id === conversationId
         ? { ...conv, messages: [...conv.messages, newMessage], updatedAt: new Date() }
         : conv
     ));
-    
+
     simulateTypingResponse(inputValue, conversationId);
     setInputValue('');
   };
@@ -233,7 +233,6 @@ export default function AssistantPage() {
           </div>
           <Button
             variant="ghost"
-            size="icon"
             // className="lg:hidden"
             onClick={() => setIsSidebarOpen(false)}
           >
@@ -243,7 +242,7 @@ export default function AssistantPage() {
 
         {/* New Chat Button */}
         <div className="p-4">
-          <Button 
+          <Button
             onClick={startNewConversation}
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
           >
@@ -260,9 +259,8 @@ export default function AssistantPage() {
             {conversations.map((conversation) => (
               <Card
                 key={conversation.id}
-                className={`p-3 cursor-pointer hover:bg-purple-600 transition-colors group ${
-                  currentConversationId === conversation.id ? 'bg-primary/10 border-primary/30' : ''
-                }`}
+                className={`p-3 cursor-pointer hover:bg-purple-600 transition-colors group ${currentConversationId === conversation.id ? 'bg-primary/10 border-primary/30' : ''
+                  }`}
                 onClick={() => selectConversation(conversation.id)}
               >
                 <div className="flex items-start justify-between">
@@ -278,7 +276,7 @@ export default function AssistantPage() {
                       {conversation.messages.length} messages
                     </p>
                   </div>
-                  
+
                 </div>
               </Card>
             ))}
@@ -288,8 +286,8 @@ export default function AssistantPage() {
 
       {/* Overlay for mobile */}
       {isSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden" 
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
@@ -298,14 +296,13 @@ export default function AssistantPage() {
       <div className="flex-1 flex flex-col">
         {/* Header */}
 
-         <Button
-                variant="ghost"
-                size="icon"
-                className="w-18 h-12 m-3 flex justify-center items-center "
-                onClick={() => setIsSidebarOpen(true)}
-              >
-                  <Menu className="w-6 h-6" />
-              </Button>
+        <Button
+          variant="ghost"
+          className="w-18 h-12 m-3 flex justify-center items-center "
+          onClick={() => setIsSidebarOpen(true)}
+        >
+          <Menu className="w-6 h-6" />
+        </Button>
         {/* <div className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
           <div className="px-4 py-4">
             <div className="flex items-center gap-3">
@@ -341,37 +338,34 @@ export default function AssistantPage() {
           {/* Chat Messages */}
           <ScrollArea ref={scrollAreaRef} className="flex-1 px-4 py-6">
             <div className="max-w-4xl mx-auto space-y-6  sm:mt-12 ">
-              {messages &&messages.map((message) => (
+              {messages && messages.map((message) => (
                 <div
                   key={message.id}
                   className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className={`flex gap-3 max-w-[80%] ${message.sender === 'user' ? 'flex-row-reverse' : ''}`}>
                     {/* Avatar */}
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                      message.sender === 'user' 
-                        ? 'bg-primary text-primary-foreground' 
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${message.sender === 'user'
+                        ? 'bg-primary text-primary-foreground'
                         : 'bg-gradient-to-br from-primary to-purple-600 text-white'
-                    }`}>
+                      }`}>
                       {message.sender === 'user' ? (
                         <div className="w-4 h-4 bg-white rounded-full"></div>
                       ) : (
                         <Sparkles className="w-4 h-4" />
                       )}
                     </div>
-                    
+
                     {/* Message Bubble */}
-                    <div className={`rounded-2xl px-4 py-3 ${
-                      message.sender === 'user'
+                    <div className={`rounded-2xl px-4 py-3 ${message.sender === 'user'
                         ? 'bg-primary text-primary-foreground ml-4'
                         : 'bg-card border border-border mr-4'
-                    }`}>
-                      <p className="whitespace-pre-wrap">{message.content}</p>
-                      <p className={`text-xs mt-2 ${
-                        message.sender === 'user' 
-                          ? 'text-primary-foreground/70' 
-                          : 'text-muted-foreground'
                       }`}>
+                      <p className="whitespace-pre-wrap">{message.content}</p>
+                      <p className={`text-xs mt-2 ${message.sender === 'user'
+                          ? 'text-primary-foreground/70'
+                          : 'text-muted-foreground'
+                        }`}>
                         {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
@@ -398,30 +392,30 @@ export default function AssistantPage() {
               )}
 
               {/* Preset Prompts - Show only when there's just the welcome message */}
-            {messages.length === 0 && (
-  <div className="space-y-4">
-    <p className="text-center text-muted-foreground">Try asking me about:</p>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-      {presetPrompts.map((prompt, index) => (
-        <Card 
-          key={index}
-          className="p-10 cursor-pointer hover:bg-accent/50 transition-colors border-dashed border-2 hover:border-primary/50 "
-          onClick={() => handlePresetPrompt(`${prompt.title}: ${prompt.description}`)}
-        >
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-              <prompt.icon className="w-4 h-4 text-primary" />
-            </div>
-            <div>
-              <h3 className="font-medium text-sm">{prompt.title}</h3>
-              <p className="text-xs text-muted-foreground mt-1">{prompt.description}</p>
-            </div>
-          </div>
-        </Card>
-      ))}
-    </div>
-  </div>
-)}
+              {messages.length === 0 && (
+                <div className="space-y-4">
+                  <p className="text-center text-muted-foreground">Try asking me about:</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {presetPrompts.map((prompt, index) => (
+                      <Card
+                        key={index}
+                        className="p-10 cursor-pointer hover:bg-accent/50 transition-colors border-dashed border-2 hover:border-primary/50 "
+                        onClick={() => handlePresetPrompt(`${prompt.title}: ${prompt.description}`)}
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <prompt.icon className="w-4 h-4 text-primary" />
+                          </div>
+                          <div>
+                            <h3 className="font-medium text-sm">{prompt.title}</h3>
+                            <p className="text-xs text-muted-foreground mt-1">{prompt.description}</p>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             </div>
           </ScrollArea>
@@ -445,13 +439,12 @@ export default function AssistantPage() {
                 <Button
                   onClick={handleSendMessage}
                   disabled={!inputValue.trim() || isTyping}
-                  size="icon"
                   className="h-[52px] w-[52px]  rounded-xl flex justify-center items-center"
                 >
                   <Send className="w-5 h-5" />
                 </Button>
               </div>
-             
+
             </div>
           </div>
         </div>
