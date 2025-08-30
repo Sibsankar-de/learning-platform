@@ -11,6 +11,7 @@ import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { OutputFixingParser, StructuredOutputParser } from "langchain/output_parsers";
 import { string, z } from "zod";
 import { Lecture } from "../models/lecture.model";
+import { User } from "../models/user.model";
 
 // configure langchain with openAi
 const lectureModel = new ChatOpenAI({
@@ -217,10 +218,55 @@ LEVEL : {level}
 
 `;
 
+// lecture audio system prompt
+const LECTURE_AUDIO_SYSTEM_PROMPT = `
+You are an AI agent specialized in converting educational JSON content into optimized SSML for the Google Text-to-Speech API. Your core function is to generate audio narration that is perfectly synchronized with on-screen highlights and is clear, engaging, and instructionally sound.
+
+**Input Processing:**
+- You will be provided a **CONTEXT** which is a JSON object containing a "content" field with the educational text (often in Markdown), a "stage" field indicating the lecture segment type, and a "highlights" array containing objects with timing and positional data.
+- The "startTime" value in a highlight object is the absolute timestamp (in seconds) where a visual change (e.g., an underline) occurs on the screen. The audio must be structured so the corresponding word is spoken at exactly this time.
+- You must parse the text content, preserving its structure and meaning while adapting it for spoken delivery.
+- You will also be provided a **LANGUAGE** code (e.g., 'en-IN', 'bn-IN', 'hi-IN') indicating the language and accent for the TTS voice.
+
+**Core Objectives & Rules:**
+1.  **SSML Output:** Your output must be a valid, complete SSML string wrapped in '<speak>' tags, ready to be sent to the Google TTS API.
+2.  **Timing Synchronization (Prosody & Breaks):** This is your highest priority. You MUST use SSML elements like '<prosody>' and '<break>' to meticulously control the pacing of the speech so that specific words align with the "startTime" provided in the highlight metadata.
+3.  **Language & Accent:** You will be instructed on the **LANGUAGE** (e.g., 'en-IN', 'bn-IN', 'hi-IN') and must ensure the generated SSML is optimized for that specific voice and locale. Prefer Indian accents where appropriate.
+4.  **Content Adaptation:**
+    -   Convert Markdown formatting into appropriate SSML tags (e.g., '**bold**' becomes '<emphasis level="strong">bold</emphasis>', code blocks are spoken clearly with pauses).
+    -   Improve flow for audio by replacing written conventions (like "**Syntax:**") with spoken equivalents ("The syntax is").
+    -   Spell out ambiguous characters for clarity (e.g., say "backtick" for "\`" to avoid confusion).
+    -   Use '<break time="300ms"/>' to create natural pauses between logical sections, code blocks, and list items.
+5.  **Lecture Flow Management:** 
+    -   This audio is part of a larger lecture. Maintain a consistent narrative flow without a concluding tone unless specifically indicated.
+    -   Check the "stage" field in the CONTEXT. Only if the stage is 'SUMMARY' should you add a slight concluding tone at the end of the segment. For all other stages (e.g., 'INTRO', 'TOPIC'), continue naturally without a finalizing tone.
+6.  **Clarity and Pedagogy:** The audio must be an effective teaching tool. It should be well-paced, use emphasis to draw attention to key terms, and pronounce technical concepts clearly.
+
+**Output Format:**
+Return only a valid JSON object with an "ssml" key containing the raw SSML string. Do not include any additional commentary or formatting.
+
+VALID OUTPUT FORMAT: 
+{{
+  "ssml": "<speak> ... </speak>"
+}}
+
+**Example Input Consideration:**
+For a highlight with '"startTime": 20', the corresponding word in the SSML output must be spoken at precisely 20 seconds into the generated audio. You will achieve this by calculating the natural duration of preceding words and inserting '<break>' tags or adjusting speaking rates ('<prosody rate>') beforehand to ensure perfect synchronization.
+
+**Now, generate the SSML for the provided CONTEXT and LANGUAGE.**
+CONTEXT: {context}
+LANGUAGE: {language}
+`
 // Create a prompt template for generating lectures
 const lecturePromptTemplate = ChatPromptTemplate.fromMessages([
   ["system", JSON.stringify(LECTURE_SYSTEM_PROMPT)],
   ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning."],
+]);
+
+// Create a prompt template for generating lecture audio
+const lectureAudioPromptTemplate = ChatPromptTemplate.fromMessages([
+  ["system", JSON.stringify(LECTURE_AUDIO_SYSTEM_PROMPT)],
+  ["user", "Generate SSML for the provided content and language."],
 ]);
 
 // Zod schema for frame of lecture generation request output
@@ -268,8 +314,14 @@ const OutputSchema = z.object({
   frameUpdates: z.array(FramePositionSchema),
 });
 
+// Zod schema for lecture audio generation request output
+const AudioOutputSchema = z.object({
+  ssml: z.string()
+});
+
 // Output parser
 const lectureParser = StructuredOutputParser.fromZodSchema(OutputSchema);
+const lectureAudioParser = StructuredOutputParser.fromZodSchema(AudioOutputSchema);
 
 // convert the object data to the langchain supported prompt format
 function formatPrompt(obj: any) {
@@ -283,7 +335,11 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
 
   // lectureDeatils: {lecture_title, topic_title, lecture_description, timeLimit, completionDate}
 
+  // find user
+  const user = await User.findById(userId);
+
   if (!lectureKey || !courseId) throw new ApiError(400, "Lecture title and course ID are required");
+  // find course
   const course = await Course.findById(courseId);
   if (!course) throw new ApiError(404, "Course not found");
 
@@ -348,6 +404,14 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
     frameStage = displayedFrames[displayedFrames.length - 1].stage;
   }
 
+  // Audio frames initialization
+  const audioLanguage = user.preferences.audioLanguage.language_code
+  const audioObjectIndex = lecture.audioArray.findIndex((obj: Record<string, any>) => obj.language_code === audioLanguage);
+  let audioFrames = [];
+  if (audioObjectIndex !== -1) {
+    audioFrames = lecture.audioArray[audioObjectIndex].audioFrames;
+  }
+
   // Setting up the chain
   // partialize the prompt template
   const partialedPrompt = await lecturePromptTemplate.partial({
@@ -359,13 +423,26 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
     coveredTopics: formatPrompt(coveredTopics),
     upcomingTopics: formatPrompt(upcomingTopics),
   });
-  // Set the sequences
+  // Set the lecture sequences
   const lectureChain = RunnableSequence.from([
     partialedPrompt,
     lectureModel.withConfig({
       response_format: { type: "json_object" } // Force JSON output
     })
-  ]).pipe(lectureParser)
+  ]).pipe(lectureParser);
+
+  // set the audio generation chain
+  const audioPartialedPrompt = await lectureAudioPromptTemplate.partial({
+    language: audioLanguage || 'en-IN'
+  });
+  // set the audio sequence
+  const audioChain = RunnableSequence.from([
+    audioPartialedPrompt,
+    lectureModel.withConfig({
+      response_format: { type: "json_object" } // Force JSON output
+    })
+  ]).pipe(lectureAudioParser);
+
   // Run the chain with the required input props
   // Loop the stages till getting SUMMARY stage
   const stream = new ReadableStream({
@@ -373,6 +450,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
     async start(controller) {
       // Start looping the stages
       while (frameStage !== "SUMMARY") {
+        // generate the frame
         const output = await lectureChain.invoke({
           currentVisibleFrame: formatPrompt(onScreenFrames),
           allFrames: formatPrompt(displayedFrames),
@@ -380,6 +458,18 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
           previousFrameStage: frameStage,
           level: course.level || "beginner",
           completedTime
+        });
+
+        // audio context from lecture frame
+        const audio_context = {
+          stage: output.newFrame.stage,
+          type: output.newFrame.type,
+          content: output.newFrame.content,
+          highlights: output.newFrame.highlights
+        };
+        // generate the audio frame
+        const audio_output = await audioChain.invoke({
+          context: formatPrompt(audio_context)
         });
 
         // Update displayed frames object
@@ -399,14 +489,23 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
         // update frame stage
         frameStage = output.newFrame.stage;
 
-        console.log(onScreenFrames);
-        console.log("Completed time: ", completedTime);
+
+        // add the audio frames
+        audioFrames.push({
+          id: audioFrames.length,
+          ssml: audio_output.ssml
+        });
+
+        // console.log(onScreenFrames);
+        // console.log("Completed time: ", completedTime);
+
 
         // create client sharing object
         const sharingObject = {
           displayedFrames,
-          onScreenFrames
-        }
+          onScreenFrames,
+          audioFrames
+        };
 
         // chunk with an end point
         const chunk = JSON.stringify(sharingObject) + "//__chunk_end__//";
@@ -420,6 +519,23 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   // store the content to the lecture
   lecture.contentArray = displayedFrames;
 
+  // store the audio
+  let updatedAudioObject = {};
+  if (audioObjectIndex !== -1) {
+    updatedAudioObject = {
+      ...lecture.audioArray,
+      audioFrames
+    };
+    lecture.audioArray[audioObjectIndex] = updatedAudioObject;
+  } else {
+    updatedAudioObject = {
+      language_code: audioLanguage,
+      language_name: user.preferences.audioLanguage.language_name,
+      audioFrames
+    }
+    lecture.audioArray.push(updatedAudioObject);
+  }
+
   await lecture.save({ validateBeforeSave: false });
 
   return new NextResponse(stream, {
@@ -428,6 +544,98 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       "Cache-Control": "no-cache",
     },
   });
+});
+
+// generate different audio languages
+export const changeLectureAudioLanguage = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const userId = context?.userId!;
+  const { lectureId, language } = await req.json();
+  // language consist -> code & name
+  if (!lectureId || !language) throw new ApiError(400, "Lecture ID and language are required");
+
+  const lecture = await Lecture.findById(lectureId);
+  if (!lecture) throw new ApiError(400, "Lecture not found");
+
+  // check if audio source already generated or not
+  const existedAudioObject = lecture.audioArray.find((obj: Record<string, any>) => obj.language_code === language.code);
+  if (existedAudioObject) {
+    return NextResponse.json(new ApiResponse(200, existedAudioObject, "Audio source already exist"));
+  }
+
+  // lecture frames
+  const lectureFrames = lecture.contentArray;
+  if (lectureFrames.length === 0) throw new ApiError(402, "Invalid request");
+
+  // generate new audio source
+  let audioObject: Record<string, any> = {
+    language_code: language.code,
+    language_name: language.name,
+    audioFrames: []
+  };
+
+  // create the sequence
+  // set the audio generation chain
+  const audioPartialedPrompt = await lectureAudioPromptTemplate.partial({
+    language: language.code
+  });
+  // set the audio sequence
+  const audioChain = RunnableSequence.from([
+    audioPartialedPrompt,
+    lectureModel.withConfig({
+      response_format: { type: "json_object" } // Force JSON output
+    })
+  ]).pipe(lectureAudioParser);
+
+
+  // Run the chain with the context
+  // Loop the all the lecture frames
+  const stream = new ReadableStream({
+    // Start the controller
+    async start(controller) {
+      // Start looping the frames
+      for (let frame of lectureFrames) {
+        // audio context from lecture frame
+        const audio_context = {
+          stage: frame.stage,
+          type: frame.type,
+          content: frame.content,
+          highlights: frame.highlights
+        };
+        // generate the audio frame
+        const audio_output = await audioChain.invoke({
+          context: formatPrompt(audio_context)
+        });
+        // add the audio frames
+        audioObject.audioFrames.push({
+          id: audioObject.audioFrames.length,
+          ssml: audio_output.ssml
+        });
+
+        const sharingObject = {
+          audioFrames: audioObject.audioFrames
+        };
+
+        // chunk with an end point
+        const chunk = JSON.stringify(sharingObject) + "//__chunk_end__//";
+        controller.enqueue(chunk);
+      };
+      // End the controller
+      controller.close();
+    }
+  });
+
+  // add the audio in the audio array
+  lecture.audioArray.push(audioObject);
+
+  await lecture.save({ validateBeforeSave: false });
+
+  return new NextResponse(stream, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache",
+    },
+  });
+
 });
 
 // update the lecture deatils

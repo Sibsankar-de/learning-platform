@@ -98,13 +98,16 @@ const userSchema = new Schema(
         avatar: {
             type: String
         },
+        countryName: {
+            type: String
+        },
+        countryCode: {
+            type: String
+        },
         phoneNo: {
             type: String,
             unique: true,
             sparse: true
-        },
-        countryCode: {
-            type: String
         },
         gender: {
             type: String,
@@ -150,7 +153,18 @@ const userSchema = new Schema(
         },
         preferences: {
             audioLanguage: {
-                type: String
+                language_code: {
+                    type: String,
+                    default: "en-IN"
+                },
+                language_name: {
+                    type: String,
+                    default: "English"
+                }
+            },
+            playbackSpeed: {
+                type: Number,
+                default: 1.0
             },
             caption: {
                 type: Boolean,
