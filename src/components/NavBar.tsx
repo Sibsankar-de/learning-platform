@@ -82,7 +82,7 @@ export const NavBar = () => {
               </Button> */}
 
           {/* AI Assistant */}
-          <NavOpt opt="assistant">
+          <NavOpt opt="assistant" onClick={()=>router.push('/assistant')}>
             <Bot />
           </NavOpt>
 

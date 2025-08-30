@@ -1,26 +1,17 @@
 "use client"
 
 import { Button } from "../components/ui/Button";
-import { Card, CardContent } from "../components/ui/card";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  Home,
-  BookOpen,
-  Bot,
+  User,
   Sparkles,
   Zap,
   Star
 } from "lucide-react";
 
-export default function NotFound() {
+export default function NotFoundPage() {
   const router = useRouter();
-
-  const quickActions = [
-    { id: "home", name: "Home", icon: Home, route: "/" },
-    { id: "ai-course", name: "AI Course Creator", icon: Bot, route: "ai-course" },
-    { id: "courses", name: "Browse Courses", icon: BookOpen, route: "/" }
-  ];
 
   return (
     <div className="min-h-screen bg-background bg-404-pattern flex flex-col items-center justify-center p-4 relative overflow-hidden">
@@ -78,42 +69,24 @@ export default function NotFound() {
           </div>
         </div>
 
-        {/* Enhanced Quick Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {quickActions.map((action, index) => {
-            const Icon = action.icon;
-            return (
-              <Card 
-                key={action.id}
-                className="group hover:shadow-xl transition-all duration-500 hover:scale-105 cursor-pointer bg-card/70 backdrop-blur-md border border-primary/15 hover:border-primary/40 shadow-lg hover:shadow-primary/10"
-                onClick={() => router.push(action.route as any)}
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <CardContent className="p-6 text-center space-y-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-primary/15 via-primary/10 to-purple-500/5 rounded-full flex items-center justify-center mx-auto group-hover:from-primary/25 group-hover:via-primary/15 group-hover:to-purple-500/10 transition-all duration-300 shadow-lg group-hover:shadow-xl group-hover:shadow-primary/20">
-                    <Icon className="w-6 h-6 text-primary drop-shadow-sm" />
-                  </div>
-                  <h4 className="text-sm font-medium bg-gradient-to-r from-foreground to-primary/70 bg-clip-text">{action.name}</h4>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+
 
         {/* Enhanced Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
           <Button 
             onClick={() => router.push("/")}
-            className="bg-gradient-to-r from-primary via-primary to-purple-600 hover:from-primary/90 hover:via-primary/90 hover:to-purple-600/90 text-primary-foreground min-w-[140px] shadow-lg hover:shadow-xl hover:shadow-primary/25 transition-all duration-300 flex justify-center"
+            className="bg-gradient-to-r from-primary via-primary to-purple-600 hover:from-primary/90 hover:via-primary/90 hover:to-purple-600/90 text-primary-foreground min-w-[140px] shadow-lg hover:shadow-xl hover:shadow-primary/25 transition-all duration-300"
+            size="lg"
           >
-            <Home className="w-4 h-4 mr-2" />
+            <User className="w-4 h-4 mr-2" />
             Go Home
           </Button>
           
           <Button 
             variant="outline" 
             onClick={() => window.history.back()}
-            className="min-w-[140px] flex justify-center border-primary/30 hover:bg-primary/10 bg-card/50 backdrop-blur-sm shadow-md hover:shadow-lg hover:shadow-primary/10 transition-all duration-300"
+            size="lg"
+            className="min-w-[140px] border-primary/30 hover:bg-primary/10 bg-card/50 backdrop-blur-sm shadow-md hover:shadow-lg hover:shadow-primary/10 transition-all duration-300"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Go Back

@@ -21,150 +21,142 @@ export default function TermsAndConditionsPage() {
     window.location.href = mailtoUrl;
   };
 
-  const handleDownloadTerms = () => {
-    const termsContent = `
-EDUPLATFORM TERMS & CONDITIONS
-==============================
+//   const handleDownloadTerms = () => {
+// //     const termsContent = `
+// // EDUPLATFORM TERMS & CONDITIONS
+// // ==============================
 
-Last Updated: January 15, 2024
-Effective Date: January 1, 2024
+// // Last Updated: January 15, 2024
+// // Effective Date: January 1, 2024
 
-TABLE OF CONTENTS
------------------
-1. Acceptance of Terms
-2. Platform Usage & Rules
-3. User Accounts & Responsibilities
-4. Payments & Billing
-5. Prohibited Activities
-6. Account Termination
-7. Intellectual Property
-8. Limitation of Liability
+// // TABLE OF CONTENTS
+// // -----------------
+// // 1. Acceptance of Terms
+// // 2. Platform Usage & Rules
+// // 3. User Accounts & Responsibilities
+// // 4. Payments & Billing
+// // 5. Prohibited Activities
+// // 6. Account Termination
+// // 7. Intellectual Property
+// // 8. Limitation of Liability
 
----
+// // ---
 
-1. ACCEPTANCE OF TERMS
-=====================
+// // 1. ACCEPTANCE OF TERMS
+// // =====================
 
-By accessing our educational platform, you agree to:
-• Be bound by these terms and conditions
-• Be at least 13 years old to create an account and use our services
-• Accept that disagreement with any part means you may not use our platform
-• Understand that continued use constitutes acceptance of updated terms
+// // By accessing our educational platform, you agree to:
+// // • Be bound by these terms and conditions
+// // • Be at least 13 years old to create an account and use our services
+// // • Accept that disagreement with any part means you may not use our platform
+// // • Understand that continued use constitutes acceptance of updated terms
 
-2. PLATFORM USAGE & RULES
-=========================
+// // 2. PLATFORM USAGE & RULES
+// // =========================
 
-Platform Guidelines:
-• Use the platform solely for educational purposes and personal learning
-• Respect intellectual property rights of course content and materials
-• Maintain appropriate conduct in community forums and discussions
-• Do not attempt to circumvent security measures or access unauthorized content
+// // Platform Guidelines:
+// // • Use the platform solely for educational purposes and personal learning
+// // • Respect intellectual property rights of course content and materials
+// // • Maintain appropriate conduct in community forums and discussions
+// // • Do not attempt to circumvent security measures or access unauthorized content
 
-3. USER ACCOUNTS & RESPONSIBILITIES
-==================================
+// // 3. USER ACCOUNTS & RESPONSIBILITIES
+// // ==================================
 
-Account Requirements:
-• Provide accurate and complete information when creating your account
-• Keep your login credentials secure and do not share account access
-• You are responsible for all activities that occur under your account
-• Notify us immediately if you suspect unauthorized access
+// // Account Requirements:
+// // • Provide accurate and complete information when creating your account
+// // • Keep your login credentials secure and do not share account access
+// // • You are responsible for all activities that occur under your account
+// // • Notify us immediately if you suspect unauthorized access
 
-4. PAYMENTS & BILLING
-====================
+// // 4. PAYMENTS & BILLING
+// // ====================
 
-Payment Terms:
-• Course fees and subscription charges are clearly displayed before purchase
-• All payments are processed securely through certified payment providers
-• Refunds are available within 30 days of purchase if you're not satisfied
-• Subscription renewals are automatic unless cancelled in settings
+// // Payment Terms:
+// // • Course fees and subscription charges are clearly displayed before purchase
+// // • All payments are processed securely through certified payment providers
+// // • Refunds are available within 30 days of purchase if you're not satisfied
+// // • Subscription renewals are automatic unless cancelled in settings
 
-5. PROHIBITED ACTIVITIES
-=======================
+// // 5. PROHIBITED ACTIVITIES
+// // =======================
 
-Forbidden Actions:
-• Uploading malicious software, viruses, or harmful code to our platform
-• Harassment, bullying, or discriminatory behavior toward other users
-• Attempting to reverse engineer, copy, or redistribute copyrighted content
-• Creating multiple accounts to abuse free trials or promotional offers
+// // Forbidden Actions:
+// // • Uploading malicious software, viruses, or harmful code to our platform
+// // • Harassment, bullying, or discriminatory behavior toward other users
+// // • Attempting to reverse engineer, copy, or redistribute copyrighted content
+// // • Creating multiple accounts to abuse free trials or promotional offers
 
-6. ACCOUNT TERMINATION
-=====================
+// // 6. ACCOUNT TERMINATION
+// // =====================
 
-Termination Policies:
-• You may delete your account at any time through your account settings
-• We reserve the right to suspend accounts for violations of these terms
-• Upon termination, your access to paid courses will end immediately
-• We will retain some data as required by law, but personal data will be deleted
+// // Termination Policies:
+// // • You may delete your account at any time through your account settings
+// // • We reserve the right to suspend accounts for violations of these terms
+// // • Upon termination, your access to paid courses will end immediately
+// // • We will retain some data as required by law, but personal data will be deleted
 
-7. INTELLECTUAL PROPERTY
-=======================
+// // 7. INTELLECTUAL PROPERTY
+// // =======================
 
-Content Ownership:
-• All course content, platform features, and materials are our property
-• You receive a limited license to access content for personal educational use
-• You may not distribute, sell, or commercially exploit any course materials
-• User-generated content in forums remains your property but grants us usage rights
+// // Content Ownership:
+// // • All course content, platform features, and materials are our property
+// // • You receive a limited license to access content for personal educational use
+// // • You may not distribute, sell, or commercially exploit any course materials
+// // • User-generated content in forums remains your property but grants us usage rights
 
-8. LIMITATION OF LIABILITY
-=========================
+// // 8. LIMITATION OF LIABILITY
+// // =========================
 
-Legal Limitations:
-• Our platform is provided 'as is' without warranties of any kind
-• We are not liable for any indirect, incidental, or consequential damages
-• Our total liability is limited to the amount paid for services in past 12 months
-• Some jurisdictions may not allow these limitations
+// // Legal Limitations:
+// // • Our platform is provided 'as is' without warranties of any kind
+// // • We are not liable for any indirect, incidental, or consequential damages
+// // • Our total liability is limited to the amount paid for services in past 12 months
+// // • Some jurisdictions may not allow these limitations
 
----
+// // ---
 
-GOVERNING LAW
-============
+// // GOVERNING LAW
+// // ============
 
-These terms are governed by the laws of [Your Jurisdiction]. Disputes will be
-resolved through binding arbitration in [Your Location]. For EU residents,
-this does not affect your statutory consumer rights.
+// // These terms are governed by the laws of [Your Jurisdiction]. Disputes will be
+// // resolved through binding arbitration in [Your Location]. For EU residents,
+// // this does not affect your statutory consumer rights.
 
-CONTACT INFORMATION
-==================
+// // CONTACT INFORMATION
+// // ==================
 
-Legal Team: legal@eduplatform.com
-General Support: hello@eduplatform.com
-Phone: +1 (555) 123-4567
+// // Legal Team: legal@eduplatform.com
+// // General Support: hello@eduplatform.com
+// // Phone: +1 (555) 123-4567
 
-Changes to these terms will be communicated via email and platform notifications.
-Continued use after changes constitutes acceptance of new terms.
+// // Changes to these terms will be communicated via email and platform notifications.
+// // Continued use after changes constitutes acceptance of new terms.
 
-© 2024 EduPlatform. All rights reserved.
-Teaching Excellence | San Francisco, CA 94102
-    `;
+// // © 2024 EduPlatform. All rights reserved.
+// // Teaching Excellence | San Francisco, CA 94102
+// //     `;
 
-    const blob = new Blob([termsContent], { type: 'text/plain;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'EduPlatform-Terms-and-Conditions.txt';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
+//     const blob = new Blob([termsContent], { type: 'text/plain;charset=utf-8' });
+//     const url = window.URL.createObjectURL(blob);
+//     const link = document.createElement('a');
+//     link.href = url;
+//     link.download = 'EduPlatform-Terms-and-Conditions.txt';
+//     document.body.appendChild(link);
+//     link.click();
+//     document.body.removeChild(link);
+//     window.URL.revokeObjectURL(url);
 
-    setTimeout(() => {
-      alert('✅ Terms & Conditions document has been downloaded successfully!');
-    }, 100);
-  };
+//     setTimeout(() => {
+//       alert('✅ Terms & Conditions document has been downloaded successfully!');
+//     }, 100);
+//   };
 
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <Button 
-            variant="ghost" 
-            onClick={() => router.push("/")}
-            className="mb-6"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
-          </Button>
           
           <h1 className="mb-4 text-4xl font-bold">Terms & Conditions</h1>
           <p className="text-muted-foreground mb-4">
@@ -323,10 +315,10 @@ Teaching Excellence | San Francisco, CA 94102
               <Mail className="w-4 h-4 mr-2" />
               Contact Legal Team
             </Button>
-            <Button variant="outline" onClick={handleDownloadTerms}>
+            {/* <Button variant="outline" onClick={handleDownloadTerms}>
               <FileText className="w-4 h-4 mr-2" />
               Download Terms
-            </Button>
+            </Button> */}
             <Button variant="outline" onClick={handleReportViolation}>
               <ExternalLink className="w-4 h-4 mr-2" />
               Report Violation
