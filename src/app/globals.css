@@ -434,7 +434,6 @@ input[type="number"] {
   clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
   animation: rotate 8s linear infinite;
 }
-
 /* 404 Page Animations */
 @keyframes float {
   0%, 100% {

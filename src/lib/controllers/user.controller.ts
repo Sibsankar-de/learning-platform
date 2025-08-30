@@ -64,7 +64,7 @@ export const registerUserByEmail = asyncHandler(async (req: NextRequest) => {
 // add phone number and username
 export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { phoneNo, countryCode, userName, gender } = await req.json();
+    const { phoneNo, countryCode, userName, gender, countryName } = await req.json();
 
     if ([phoneNo, countryCode, gender].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
@@ -78,6 +78,7 @@ export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context
 
     user.phoneNo = phoneNo;
     user.countryCode = countryCode;
+    user.country = countryName;
     user.gender = gender;
     if (userName)
         user.userName = userName;
