@@ -99,8 +99,10 @@ export default function AssistantPage() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
   // Collapse/Expand sidebar
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Get current messages
   const currentConversation = conversations.find(
@@ -231,22 +233,15 @@ export default function AssistantPage() {
   };
 
   useEffect(() => {
-    if (scrollAreaRef.current) {
-      const scrollElement = scrollAreaRef.current.querySelector(
-        "[data-radix-scroll-area-viewport]"
-      );
-      if (scrollElement) {
-        scrollElement.scrollTop = scrollElement.scrollHeight;
-      }
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
   return (
     <div className="min-h-screen bg-background flex">
       {/* ---------------- Sidebar ---------------- */}
       <div
-        className={`fixed top-0 left-0  z-50 transition-all duration-300   flex flex-col  h-[83vh] mt-[7vh] bg-purple-950/15  ${
-          sidebarCollapsed ? "w-20" : "w-80"
+        className={`fixed top-0 left-0  z-50 transition-all duration-300   flex flex-col  h-[93vh] mt-[7vh] bg-purple-950/15  ${
+          sidebarCollapsed ? "w-0" : "w-80"
         }`}
       >
         {/* Sidebar Header: Collapse + Add */}
@@ -266,10 +261,10 @@ export default function AssistantPage() {
 
         {/* Collapsed State → Only Show Two Buttons */}
         {sidebarCollapsed ? (
-          <div className="flex flex-col items-center gap-4 mt-4">
+          <div className="flex flex-col items-center gap-4 mt-4 ">
             <Button
               variant="outline"
-              className="border-primary/50"
+              className="border-primary/50 top-[8.5vh] left-[7vh] fixed z-50"
               size="icon"
               onClick={startNewConversation}
               title="New Chat"
@@ -331,12 +326,15 @@ export default function AssistantPage() {
         />
       )}
       {/* Main Content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col  ">
         {/* Chat Content */}
         <div className="flex-1 flex flex-col">
           {/* Chat Messages */}
-          <ScrollArea ref={scrollAreaRef} className="flex-1 px-4 py-6">
-            <div className="max-w-4xl mx-auto space-y-6  sm:mt-12 ">
+          <ScrollArea className="flex-1 px-4 py-6">
+            <div
+              ref={scrollAreaRef}
+              className="max-w-4xl mx-auto space-y-6  sm:mt-12 "
+            >
               {messages &&
                 messages.map((message) => (
                   <div
@@ -348,13 +346,13 @@ export default function AssistantPage() {
                     }`}
                   >
                     <div
-                      className={`flex gap-3 max-w-[80%] ${
+                      className={`flex gap-3 max-w-[80%]  ${
                         message.sender === "user" ? "flex-row-reverse" : ""
                       }`}
                     >
                       {/* Avatar */}
                       <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0  ${
                           message.sender === "user"
                             ? "bg-primary text-primary-foreground"
                             : "bg-gradient-to-br from-primary to-purple-600 text-white"
@@ -371,15 +369,15 @@ export default function AssistantPage() {
                       <div
                         className={`rounded-2xl px-4 py-3 ${
                           message.sender === "user"
-                            ? "bg-primary text-primary-foreground ml-4"
-                            : "bg-card border border-border mr-4"
+                            ? "bg-secondary/40 border  ml-4"
+                            : "linear-background border border-border mr-4"
                         }`}
                       >
                         <p className="whitespace-pre-wrap">{message.content}</p>
                         <p
                           className={`text-xs mt-2 ${
                             message.sender === "user"
-                              ? "text-primary-foreground/70"
+                              ? "text-muted-foreground/70"
                               : "text-muted-foreground"
                           }`}
                         >
@@ -427,18 +425,21 @@ export default function AssistantPage() {
       ml-2"
                     >
                       <p
-                        className="whitespace-pre-wrap text-7xl font-bold font-serif 
-        bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text"
+                        className="whitespace-pre-wrap text-[6rem] font-bold font-serif 
+        bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text  "
                       >
                         Hello Harsh !
                       </p>
-                      <p className="whitespace-pre-wrap text-2xl">
+                      <p className="whitespace-pre-wrap text-[2rem] ">
                         I'm your AI Assistant!
                       </p>
                     </div>
                   </div>
                 </div>
               )}
+
+              {/* Dummy div to anchor scroll position */}
+              <div ref={messagesEndRef} />
             </div>
           </ScrollArea>
 
@@ -447,16 +448,16 @@ export default function AssistantPage() {
             className={`transition-all duration-1200 ${
               messages.length === 0
                 ? "flex-2 flex items-start  justify-start" // Centered when no messages
-                : " bg-background/80 backdrop-blur-sm sticky bottom-10" // Stick to bottom when messages
+                : " bg-background/80 backdrop-blur-sm sticky bottom-0" // Stick to bottom when messages
             }`}
           >
             <div
-              className={`max-w-4xl w-full mx-auto px-4 ${
-                messages.length === 0 ? "py-0" : "py-4"
+              className={`max-w-4xl w-full mx-auto px-4  ${
+                messages.length === 0 ? "py-0" : "py-5"
               }`}
             >
-              <div className="flex gap-3 items-end">
-                <div className="flex-1 relative">
+              <div className="flex gap-3 items-end  ">
+                <div className="flex-1 relative ">
                   <Textarea
                     ref={textareaRef}
                     value={inputValue}
@@ -464,7 +465,7 @@ export default function AssistantPage() {
                     onKeyDown={handleKeyPress}
                     placeholder="Ask me anything about your courses..."
                     className="min-h-[55px] max-h-32 resize-none rounded-full  focus:border-primary transition-colors pt-5 pl-5 
-          border-none   "
+          border-none  linear-background  "
                     disabled={isTyping}
                   />
                 </div>
