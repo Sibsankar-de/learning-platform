@@ -69,10 +69,10 @@ export default function AssistantPage() {
           {/* Input Area */}
 
           <div
-            className={`transition-all duration-400 ${
+            className={`transition-all duration-500 ${
               messages?.length === 0
                 ? "flex-2 flex items-start  justify-start" // Centered when no messages
-                : "sticky bottom-0" // Stick to bottom when messages
+                : "sticky bottom-4" // Stick to bottom when messages
             }`}
           >
             <div className="bg-background/80 w-full h-full backdrop-blur-sm ">
