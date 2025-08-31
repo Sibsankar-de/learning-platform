@@ -24,6 +24,7 @@ import {
   BotMessageSquare
 } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
+import { Player } from "@/components/Player";
 
 
 const mockResources = [
@@ -116,87 +117,8 @@ function lecturePage({ params }: { params: { title: string } }) {
         {/* Content Area */}
         < div className="flex-1 p-6" >
           <div className="max-w-5xl mx-auto space-y-6">
-            {/* Video Player */}
-            <Card>
-              <CardContent className="p-0">
-                <div
-                  className="relative aspect-video bg-black rounded-lg overflow-hidden group"
-                  onMouseEnter={() => setShowVideoControls(true)}
-                  onMouseLeave={() => setShowVideoControls(false)}
-                >
-                  <ImageWithFallback
-                    src={mockCourseDetail.thumbnail}
-                    alt={"Course video"}
-                    className="w-full h-full object-cover"
-                  />
 
-                  {/* Video Controls Overlay */}
-                  <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent transition-opacity duration-300 ${showVideoControls ? 'opacity-100' : 'opacity-0'
-                    }`}>
-                    {/* Play/Pause Center Button */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="flex items-center gap-4">
-                        <Button
-                          variant="ghost"
-                          className=" bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white"
-                        >
-                          <RotateCcw className=" h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className="h-16 w-16 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white"
-                          onClick={() => setIsVideoPlaying(!isVideoPlaying)}
-                        >
-                          {isVideoPlaying ? (
-                            <Pause className="w-6 h-6" />
-                          ) : (
-                            <Play className="w-6 h-6" />
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className=" bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white"
-                        >
-                          <RotateCw className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Bottom Controls */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4">
-                      <div className="flex items-center justify-between">
-                        {/* Timer */}
-                        <div className="text-white text-sm">
-                          {currentTime} / {mockCourseDetail?.duration}
-                        </div>
-
-                        {/* Right Controls */}
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            className=" bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white"
-                          >
-                            <Subtitles className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white"
-                          >
-                            <Volume2 className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white"
-                          >
-                            <Settings className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <Player />
 
             {/* Course Info Tabs */}
             <div className="w-full">
