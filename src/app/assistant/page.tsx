@@ -1,14 +1,11 @@
 "use client";
 import React, { useState, useRef } from "react";
-import { Sparkles, ArrowUpFromDot } from "lucide-react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus } from "lucide-react";
 import { Button } from "../../components/ui/Button";
-import { Textarea } from "../../components/ui/textarea";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
 
-
 export default function AssistantPage() {
-
   const [messages, setMessages] = useState<Record<string, any>[] | null>([]);
 
   const [inputValue, setInputValue] = useState("");
@@ -38,7 +35,10 @@ export default function AssistantPage() {
         <div className="flex-1 flex flex-col ">
           {/* Chat Messages */}
           <ScrollArea className="flex-1 px-4 py-6">
-            <div ref={scrollAreaRef} className="max-w-4xl mx-auto space-y-6  sm:mt-12 " >
+            <div
+              ref={scrollAreaRef}
+              className="max-w-4xl mx-auto space-y-6  sm:mt-12 "
+            >
               {/* <UserChatBox message={{}} /> */}
 
               {/* Typing Indicator */}
@@ -49,9 +49,8 @@ export default function AssistantPage() {
                 <div className="flex justify-start mt-12">
                   <div className="flex gap-3 max-w-[80%]">
                     {/* Default Assistant Welcome Message */}
-                    <div className=" w-screen rounded-2xl px-4 py-3 mr-2 flex flex-col justify-center  mt-[14vh] ml-2">
-                      <p
-                        className="whitespace-pre-wrap text-[6rem] font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text">
+                    <div className=" w-screen rounded-2xl px-4 py-4 mr-2 flex flex-col justify-center  mt-[14vh] ">
+                      <p className="whitespace-pre-wrap text-[6rem] font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500  text-transparent bg-clip-text">
                         Hello Harsh !
                       </p>
                       <p className="whitespace-pre-wrap text-[2rem] ">
@@ -68,30 +67,48 @@ export default function AssistantPage() {
           </ScrollArea>
 
           {/* Input Area */}
+
           <div
-            className={`transition-all duration-400 ${messages?.length === 0
-              ? "flex-2 flex items-start  justify-start" // Centered when no messages
-              : "sticky bottom-0" // Stick to bottom when messages
-              }`}
+            className={`transition-all duration-400 ${
+              messages?.length === 0
+                ? "flex-2 flex items-start  justify-start" // Centered when no messages
+                : "sticky bottom-0" // Stick to bottom when messages
+            }`}
           >
             <div className="bg-background/80 w-full h-full backdrop-blur-sm ">
-              <div className={`max-w-4xl w-full mx-auto px-4  ${messages?.length === 0 ? "py-0" : "py-5"}`}>
-                <div className="flex gap-3 items-end  ">
-                  <div className="flex-1 relative ">
-                    <Textarea
+              <div
+                className={`max-w-4xl w-full mx-auto px-4  ${
+                  messages?.length === 0 ? "py-0" : "py-5"
+                }`}
+              >
+                <div className="flex  items-center justify-center linear-background p-3 rounded-[10px]">
+                  <div className="flex-1 relative rounded-[10px]   transition-colors pt-3 p-4  linear-background h-[13vh] ">
+                    <textarea
+                      name="textarea"
+                      id="textarea"
                       ref={textareaRef}
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyDown={handleKeyPress}
                       placeholder="Ask me anything about your courses..."
-                      className="min-h-[55px] max-h-32 resize-none rounded-[20px]  focus:border-primary !focus:border-1 transition-colors pt-3 pl-4 border-none  linear-background "
+                      className="min-h-[55px] max-h-32 w-[100%] resize-none  rounded-[10px] pt-5 pl-4  border-none outline-none  "
                       disabled={isTyping}
-                    />
+                    ></textarea>
+
+                    <div className="h-10 w-20 my-1 rounded-[10px] flex items-center justify-center gap-1 p-1  ">
+                      <button className="h-9 w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center">
+                        <Plus className="w-4 h-4" />
+                      </button>
+
+                      <button className="h-9 w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center">
+                        <Hash className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                   <Button
                     onClick={handleSendMessage}
                     disabled={!inputValue.trim() || isTyping}
-                    className="h-[52px] w-[52px] rounded-full flex justify-center items-center"
+                    className="h-[123px] w-[52px] rounded-[10px] flex justify-center items-center ml-2 bg-red-600"
                   >
                     <ArrowUpFromDot />
                   </Button>
@@ -103,7 +120,7 @@ export default function AssistantPage() {
       </div>
     </React.Fragment>
   );
-};
+}
 
 const TypingIndicator = () => (
   <div className="flex justify-start">
@@ -131,10 +148,11 @@ const TypingIndicator = () => (
 const UserChatBox = ({ message }: { message: Record<string, any> }) => {
   return (
     <div className={`flex justify-end`}>
-      <div className={`flex gap-3 max-w-[80%]  flex-row-reverse`}
-      >
+      <div className={`flex gap-3 max-w-[80%]  flex-row-reverse`}>
         {/* Avatar */}
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-primary text-primary-foreground`}>
+        <div
+          className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-primary text-primary-foreground`}
+        >
           <Avatar />
         </div>
 
@@ -144,5 +162,5 @@ const UserChatBox = ({ message }: { message: Record<string, any> }) => {
         </div>
       </div>
     </div>
-  )
+  );
 };
