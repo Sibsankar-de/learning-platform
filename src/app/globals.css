@@ -533,3 +533,13 @@ input[type="number"] {
 .modal-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: rgba(184, 84, 255, 0.5);
 }
+
+.linear-background{
+   background: linear-gradient(
+    to right,
+    rgba(168, 85, 247, 0.1),  /* purple-500 with 50% opacity */
+    rgba(236, 72, 153, 0.1),  /* pink-500 with 50% opacity */
+    rgba(230, 109, 109, 0.1)    /* red-500 with 50% opacity */
+  );
+}
+
