@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
-
+import { Tooltip } from 'react-tooltip';
 import { RouterProvider } from "@/components/Router";
 import { ThemeProvider } from "next-themes";
 import { NotificationProvider } from "@/components/NotificationPanel";

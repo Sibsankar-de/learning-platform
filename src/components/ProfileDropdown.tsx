@@ -53,7 +53,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
             <div >
                 <ul className='mt-2'>
                     {/* insights */}
-                    <li className='mb-1'>
+                    <li className='mb-1' onClick={() => handleLinkClick("/insights")}>
                         <Button variant='secondary'>
                             <span className='text-[var(--primary)]'>
                                 <ChartColumn size={15} />
