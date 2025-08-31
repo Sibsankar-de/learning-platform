@@ -42,7 +42,7 @@ export const NavBar = () => {
     <>
       <div
         className={clsx(
-          "flex justify-between items-center border-b-2 border-[var(--accent)] px-[20px] py-[12px] z-30 sticky top-0 backdrop-blur-[20px] bg-[var(--drop)]",
+          "flex justify-between items-center border-b-2 border-[var(--accent)] px-[20px] py-[12px] z-50 sticky top-0 backdrop-blur-[20px] bg-[var(--drop)]",
         )}
       >
         {/* Logo and App Name */}

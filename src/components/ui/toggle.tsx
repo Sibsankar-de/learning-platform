@@ -40,12 +40,12 @@ const Toggle = ({ activeTab, tabList, className, onToggle }: { activeTab: string
 
     return (
         // {/* toggle */}
-        <div className={cn(`relative grid grid-cols-${tabList.length} mt-1 z-1 bg-[#a2a0a027] rounded-xl`, className)} ref={boxRef}>
+        <div className={cn(`relative grid grid-cols-${tabList.length} mt-1 z-1 bg-[var(--secondary-transparent)] rounded-xl`, className)} ref={boxRef}>
             {tabList.map((option, index) => (
                 <button
                     key={index}
                     onClick={() => handleToogle(index, option.key)}
-                    className={cn(`px-4 py-2 text-md transition-all duration-300 w-full cursor-pointer rounded-xl`, `hover:brightness-110 hover:bg-[#5d5c5c28]`, tab === option.key && "!text-white"
+                    className={cn(`px-4 py-2 text-md transition-all duration-300 w-full cursor-pointer rounded-xl`, ` hover:bg-[var(--secondary)]`, tab === option.key && "!text-white !bg-transparent"
                     )}
                 >
                     {option.value}

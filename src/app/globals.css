@@ -16,8 +16,10 @@
   /* previous primary : #b854ff */
   --primary-foreground: #ffffff;
   --primary-transparent: #f8f0ff3a;
+  --text-light: #858585;
   --secondary: #b8a6ffb5;
   --secondary-foreground: #1a0b2e;
+  --secondary-transparent: #ebe8f0;
   --muted: #f0ebff;
   --tertiary: #4f4d4da9;
   --muted-foreground: #6b2c91;
@@ -63,6 +65,7 @@
   /* --secondary: #2a1a4a; */
   --secondary: #6a2c9185;
   --secondary-foreground: #f8f6ff;
+  --secondary-transparent: #211c3c;
   --tertiary: #c2c2c2d3;
   --muted: #6d679893;
   --muted-foreground: #c084fc;
@@ -394,9 +397,10 @@ input[type="number"] {
       var(--color) var(--size)),
     var(--background);
 }
+
 /* 404 Page Background Patterns */
 .bg-404-pattern {
-  background: 
+  background:
     radial-gradient(circle at 25% 25%, rgba(184, 84, 255, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.08) 0%, transparent 50%),
     radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.05) 0%, transparent 70%),
@@ -404,7 +408,7 @@ input[type="number"] {
 }
 
 .dark .bg-404-pattern {
-  background: 
+  background:
     radial-gradient(circle at 25% 25%, rgba(184, 84, 255, 0.15) 0%, transparent 50%),
     radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.12) 0%, transparent 50%),
     radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.08) 0%, transparent 70%),
@@ -434,11 +438,15 @@ input[type="number"] {
   clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
   animation: rotate 8s linear infinite;
 }
+
 /* 404 Page Animations */
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px) rotate(0deg);
   }
+
   50% {
     transform: translateY(-20px) rotate(10deg);
   }
@@ -448,15 +456,19 @@ input[type="number"] {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
 }
 
 @keyframes glow {
-  0%, 100% {
+
+  0%,
+  100% {
     text-shadow: 0 0 20px rgba(184, 84, 255, 0.3), 0 0 40px rgba(184, 84, 255, 0.2), 0 0 60px rgba(184, 84, 255, 0.1);
   }
+
   50% {
     text-shadow: 0 0 30px rgba(184, 84, 255, 0.4), 0 0 50px rgba(184, 84, 255, 0.3), 0 0 70px rgba(184, 84, 255, 0.2);
   }
@@ -473,9 +485,12 @@ input[type="number"] {
 }
 
 @keyframes gradient-shift {
-  0%, 100% {
+
+  0%,
+  100% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
@@ -486,6 +501,7 @@ input[type="number"] {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -496,6 +512,7 @@ input[type="number"] {
     transform: scale(0.95);
     opacity: 0;
   }
+
   to {
     transform: scale(1);
     opacity: 1;
@@ -534,12 +551,13 @@ input[type="number"] {
   background-color: rgba(184, 84, 255, 0.5);
 }
 
-.linear-background{
-   background: linear-gradient(
-    to right,
-    rgba(168, 85, 247, 0.1),  /* purple-500 with 50% opacity */
-    rgba(236, 72, 153, 0.1),  /* pink-500 with 50% opacity */
-    rgba(230, 109, 109, 0.1)    /* red-500 with 50% opacity */
-  );
+.linear-background {
+  background: linear-gradient(to right,
+      rgba(168, 85, 247, 0.1),
+      /* purple-500 with 50% opacity */
+      rgba(236, 72, 153, 0.1),
+      /* pink-500 with 50% opacity */
+      rgba(230, 109, 109, 0.1)
+      /* red-500 with 50% opacity */
+    );
 }
-
