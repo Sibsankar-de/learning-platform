@@ -40,54 +40,23 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [] 
 
   const daysWithPadding = useMemo(() => getDaysInMonthGrid(currentMonth, currentYear), [currentMonth, currentYear]);
 
-  // --- Month Navigation
-  const goToPreviousMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear((prev) => prev - 1);
-    } else {
-      setCurrentMonth((prev) => prev - 1);
-    }
-  };
-
-  const goToNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear((prev) => prev + 1);
-    } else {
-      setCurrentMonth((prev) => prev + 1);
-    }
-  };
-
   // --- Month label
   const monthNames = [
-    "January","February","March","April","May","June",
-    "July","August","September","October","November","December"
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
   ];
 
   return (
-    <div className="w-full max-w-md mx-auto p-4 border rounded-lg shadow">
+    <div className="w-full max-w-md mx-auto p-4 border rounded-lg shadow bg-[var(--card)] ">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <button
-          onClick={goToPreviousMonth}
-          className="px-2 py-1 rounded bg-gray-200 hover:bg-gray-300"
-        >
-          ←
-        </button>
-        <h2 className="text-lg font-semibold">
+      <div className="flex items-center justify-center mb-4">
+        <h2 className="text-lg font-bold ">
           {monthNames[currentMonth]} {currentYear}
         </h2>
-        <button
-          onClick={goToNextMonth}
-          className="px-2 py-1 rounded bg-gray-200 hover:bg-gray-300"
-        >
-          →
-        </button>
       </div>
 
       {/* Days of week */}
-      <div className="grid grid-cols-7 text-center font-medium mb-2 text-sm">
+      {/* <div className="grid grid-cols-7 font-medium mb-2 text-sm text-center text-[var(--primary)] ">
         <div>Sun</div>
         <div>Mon</div>
         <div>Tue</div>
@@ -95,27 +64,36 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [] 
         <div>Thu</div>
         <div>Fri</div>
         <div>Sat</div>
-      </div>
+      </div> */}
 
-      {/* Dates Grid */}
-      <div className="grid grid-cols-7 gap-1 text-center">
-        {daysWithPadding.map((day, idx) => {
-          const isStreak = day !== null && streakDays.includes(day);
-          return (
-            <div
-              key={idx}
-              className={`w-10 h-10 flex items-center justify-center rounded ${
-                day === null
+      <div className="pl-3">
+        <div className="grid grid-cols-7 gap-2 text-center">
+          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => (
+            <div key={d} className="w-8 flex items-center justify-center text-[var(--primary)] text-semibold">
+              {d}
+            </div>
+          ))}
+        </div>
+
+        {/* Dates Grid */}
+        <div className="grid grid-cols-7 gap-2 text-center items-center">
+          {daysWithPadding.map((day, idx) => {
+            const isStreak = day !== null && streakDays.includes(day);
+            return (
+              <div
+                key={idx}
+                className={`w-8 h-8 flex items-center justify-center rounded ${day === null
                   ? "bg-transparent"
                   : isStreak
-                  ? "bg-green-500 text-white font-bold"
-                  : "bg-gray-100"
-              }`}
-            >
-              {day ? (isStreak ? "🔥" : day) : ""}
-            </div>
-          );
-        })}
+                    ? "bg-green-500 text-white font-bold"
+                    : "bg-[var(--background)] "
+                  }`}
+              >
+                {day ? (isStreak ? "🔥" : day) : ""}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

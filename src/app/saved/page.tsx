@@ -121,7 +121,7 @@ export default function SavedPage() {
                 <h1 className="text-4xl mb-2">Saved Content</h1>
                 <p className="text-md mb-6 !text-[var(--primary)]">Access your saved lectures, quizzes, and resources</p>
             </div>
-            <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='w-[50%] my-4' />
+            <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='sticky top-[61px] w-[50%] my-4' />
             <div className='flex flex-wrap justify-around gap-4'>
                 {renderList.map((item, index) => (
                 <React.Fragment key={index}>
