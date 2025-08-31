@@ -237,20 +237,19 @@ export default function AssistantPage() {
   }, [messages, isTyping]);
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background">
       {/* ---------------- Sidebar ---------------- */}
       <div
-        className={`fixed top-0 left-0  z-50 transition-all duration-300   flex flex-col  h-[93vh] mt-[7vh] bg-purple-950/15  ${
+        className={`fixed left-0 top-2 z-50 transition-all duration-300 flex gap-2 flex-col h-[93vh] mt-[7vh] bg-purple-950/15  ${
           sidebarCollapsed ? "w-0" : "w-80"
         }`}
       >
         {/* Sidebar Header: Collapse + Add */}
-        <div className="flex items-center justify-between mt-4  px-3">
+        <div className="flex items-center justify-between mt-4 px-3">
           {/* Collapse / Expand button */}
           <Button
             variant="outline"
             className="border-primary/50"
-            size="icon"
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
           >
             <Menu className="w-5 h-5" />
@@ -261,13 +260,11 @@ export default function AssistantPage() {
 
         {/* Collapsed State → Only Show Two Buttons */}
         {sidebarCollapsed ? (
-          <div className="flex flex-col items-center gap-4 mt-4 ">
+          <div className="flex items-center justify-between mt-4 px-3" >
             <Button
               variant="outline"
-              className="border-primary/50 top-[8.5vh] left-[7vh] fixed z-50"
-              size="icon"
+              className="border-primary/50 fixed z-50"
               onClick={startNewConversation}
-              title="New Chat"
             >
               <Plus className="w-5 h-5" />
             </Button>
