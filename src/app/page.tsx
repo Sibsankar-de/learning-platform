@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FaPlus } from "react-icons/fa";
-import { CourseCard } from "@/components/ui/CourseCard";
+import { CourseCard } from "@/components/ui/courseCard";
 import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
 

@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import { format, parseISO } from "date-fns";
 import React from 'react'
-import { Activity, BookOpen, CalendarDays, CirclePlay, Dot, Search, ShieldCheck, SkipForward } from 'lucide-react';
+import { Activity, BookOpen, Calendar, CalendarDays, ChartColumn, CirclePlay, Dot, Search, ShieldCheck, SkipForward } from 'lucide-react';
 import { cn } from '@/components/ui/utils';
 import clsx from 'clsx';
 import { useRouter } from 'next/router';
@@ -71,31 +71,37 @@ export default function InsightPage() {
     {
       id: 1,
       title: "Introduction to React Development",
+      startDate: "April 10, 2024",
       progress: 65,
     },
     {
       id: 2,
       title: "Advanced JavaScript Concepts",
+      startDate: "April 10, 2024",
       progress: 75,
     },
     {
       id: 3,
       title: "Database Design Fundamentals",
+      startDate: "April 10, 2024",
       progress: 30,
     },
     {
       id: 4,
       title: "Web Accessibility Best Practices",
+      startDate: "April 10, 2024",
       progress: 55,
     },
     {
       id: 5,
       title: "Modern CSS Techniques",
+      startDate: "April 10, 2024",
       progress: 45,
     },
     {
       id: 6,
       title: "Python for Data Science",
+      startDate: "April 10, 2024",
       progress: 20,
     },
   ];
@@ -122,23 +128,31 @@ export default function InsightPage() {
       </div>
 
       {/* Course list and Streak */}
-      <div className='flex items-center gap-4'>
+      <div className='flex items-start gap-4'>
 
         {/* Course List */}
-        <div className='flex flex-col gap-2 justify-center bg-[var(--card)] border rounded-md p-2 h-128 flex-1'>
-          <div className='flex items-center gap-2 py-2 border-b-2'>
+        <div className='flex flex-col gap-2 justify-center p-4 flex-1'>
+          <div className='flex items-center gap-2 py-2'>
             <span className='text-[var(--primary)]'><BookOpen /></span>
-            <h2>Course List</h2>
+            <h2>Course Insights</h2>
           </div>
-          <div className='overflow-y-auto'>
+          <div className='flex flex-col gap-2'>
             {mockCourses.map((course, index) => (
-              <CourseCard id={course.id} title={course.title} progress={course.progress} key={index} />
+              <CourseCard id={course.id} title={course.title} progress={course.progress} startDate={course.startDate} key={index} />
             ))}
           </div>
 
         </div>
         {/* Monthly Streak */}
-        <StreakCalendar streakDays={streakData} />
+        <div className='flex flex-col gap-2 justify-center p-4'>
+          <div className="font-bold text-xl flex items-center gap-2 py-2">
+            <span className="text-[var(--primary)]">
+              <Calendar />
+            </span>
+            Monthly Streak
+          </div>
+          <StreakCalendar streakDays={streakData} className='sticky top-[70px]' />
+        </div>
 
       </div>
     </div>
@@ -180,44 +194,42 @@ type Course = {
   id: number,
   title: string,
   progress: number,
-  className?: string
+  className?: string,
+  startDate: string
 }
 
-export const CourseCard = ({ id, title, progress, className }: Course) => {
+export const CourseCard = ({ id, title, progress, startDate, className }: Course) => {
 
   // const router = useRouter()
   return (
     // Is there need to pass a key? pr the id will be needed at the time of routing
-    <div className={clsx("flex items-center border-b-2 gap-4 p-4 w-full", "hover: shadow-sm hover:brightness-110", className)}>
+    <div className={clsx("flex items-center gap-4 p-4 w-full bg-[var(--card)] rounded-md ", "hover: shadow-sm hover:brightness-110", className)}>
       <div className={clsx("flex flex-col justify-center gap-1 w-full")}>
         <div className={clsx("flex justify-between items-center")}>
           <div>
             <h3>{title}</h3>
+            <div className='flex items-center text-[var(--primary)] '>
+              <div className="text-sm  flex gap-2 items-center">
+                <CalendarDays size={"1em"} />
+                <span>{startDate}</span>
+              </div>
+              <Dot />
+              <div className='flex items-center gap-2 text-sm '>
+                {/* next topicName */}
+                <span>{progress} %</span>
+              </div>
+            </div>
           </div>
           {/* Continue Learning or view certificate */}
           <div>
             <Button>
-              <Search size={18} />
+              <ChartColumn size={18} />
               <span >
                 View Insights
               </span>
             </Button>
           </div>
         </div>
-        {/* Progress Bar */}
-        <div className="w-full mt-2">
-          <div className="flex justify-between item-center m-2  ">
-            <p className="text-sm text-right mt-1 text-[var(--primary)]">Progress</p>
-            <div className="text-sm text-right mt-1 text-[var(--primary)]">{progress}% completed</div>
-          </div>
-          <div className="w-full h-2 bg-gray-300 rounded-full">
-            <div
-              className="h-2 bg-[var(--primary)] rounded-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
       </div>
     </div >
   )
