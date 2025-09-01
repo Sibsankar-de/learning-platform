@@ -10,7 +10,7 @@ type StreakCalendarProps = {
   className?: string
 };
 
-export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [] , className}) => {
+export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [], className }) => {
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth()); // 0-11
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
@@ -54,12 +54,6 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [] 
     <div className={cn("w-[23em] border rounded-lg shadow bg-[var(--card)]", className)}>
       <div className="p-4">
         {/* Header */}
-        <div className="font-bold text-xl mb-2 flex items-center gap-2">
-          <span className="text-[var(--primary)]">
-            <Calendar size={18}/>
-          </span>
-          Monthly Streak
-        </div>
         <div className="flex items-center justify-center mb-4">
           <h2 className="text-lg">
             {monthNames[currentMonth]} {currentYear}
