@@ -347,7 +347,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
 
                                         <div className={cn(week.key === openWeek ? 'max-h-[100em]' : 'max-h-[0em]', 'transition-all duration-400')}>
                                             {week.topics.map((topic: Record<string, any>, index2: number) => (
-                                                <div className=" bg-[var(--card)] mb-1 cursor-pointer overflow-hidden">
+                                                <div key={index2} className=" bg-[var(--card)] mb-1 cursor-pointer overflow-hidden">
                                                     {/* topic component */}
                                                     <div key={index2} className="flex justify-between gap-2 p-3 hover-active-effect" onClick={() => setOpenTopic(prev => prev === topic.key ? null : topic.key)}>
                                                         <div className="flex gap-2">

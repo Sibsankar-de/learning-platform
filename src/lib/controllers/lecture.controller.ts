@@ -156,8 +156,9 @@ Return a single JSON object with two keys:
     }}
 3. TYPE : chart
     "content": {{
-      "type": "Chart type"
-      "data": "Array of chart data (like coordinates, etc.)"
+      "chartType": "Chart type" (valid chart types are - 'bar', 'line', 'pi', 'scatter')
+      "data": "Some description about the chart"
+      "chartData": "Array of chart data (Use the proper data for the chart type)"
     }}
 
 Example output (text frame):
