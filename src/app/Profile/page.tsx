@@ -9,7 +9,6 @@ import { Progress } from "../../components/ui/progress";
 
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   Award,
   Calendar,
   ExternalLink,
@@ -29,7 +28,7 @@ import {
   GraduationCap,
   Code,
   TrendingUp,
-  Settings
+  Edit
 } from "lucide-react";
 
 export default function ProfilePage() {
@@ -42,7 +41,7 @@ export default function ProfilePage() {
     email: "alex.johnson@example.com",
     phone: "+1 (555) 123-4567",
     location: "San Francisco, CA",
-    bio: "Full-stack developer passionate about creating innovative web applications. Currently learning advanced React patterns and exploring AI integration in modern web development.",
+    // bio: "Member since January 2021",
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face",
     joinDate: "January 2023",
     stats: {
@@ -159,30 +158,6 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-      {/* Header */}
-      <div className="border-b bg-card/80 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              onClick={() => router.push("/")}
-              className="hover:bg-primary/10 text-muted-foreground hover:text-primary"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => router.push("/settings/general")}
-              className="border-primary/20 hover:bg-primary/5 text-primary"
-            >
-              <Settings className="w-4 h-4 mr-2" />
-              Edit Profile
-            </Button>
-          </div>
-        </div>
-      </div>
-
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Hero Section */}
         <div className="relative mb-12">
@@ -201,15 +176,15 @@ export default function ProfilePage() {
                         {user.fullName.split(' ').map(n => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="absolute -bottom-2 -right-2 w-10 h-10 bg-green-500 border-4 border-card rounded-full flex items-center justify-center">
-                      <div className="w-3 h-3 bg-white rounded-full"></div>
-                    </div>
+                    <button 
+                      onClick={() => router.push("/settings/general")}
+                      className="absolute -bottom-2 -right-2 w-10 h-10 bg-primary border-4 border-card rounded-full flex items-center justify-center hover:bg-primary/90 transition-all duration-200 hover:scale-110 shadow-lg hover:shadow-xl group"
+                    >
+                      <Edit className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+                    </button>
                   </div>
                   
-                  <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
-                    <Calendar className="w-3 h-3 mr-1" />
-                    Member since {user.joinDate}
-                  </Badge>
+               
                 </div>
 
                 {/* Profile Details */}
@@ -219,9 +194,10 @@ export default function ProfilePage() {
                   </h1>
                   <p className="text-xl text-primary mb-4">@{user.username}</p>
                   
-                  <p className="text-muted-foreground mb-8 max-w-2xl leading-relaxed">
-                    {user.bio}
-                  </p>
+                     <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
+                    <Calendar className="w-3 h-3 mr-1" />
+                    Member since {user.joinDate}
+                  </Badge>
 
                   {/* Contact Info */}
                   <div className="flex flex-wrap justify-center lg:justify-start gap-6 mb-8">
@@ -354,7 +330,6 @@ export default function ProfilePage() {
                       alt={project.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
-
                     <div className="absolute top-4 left-4 z-20">
                       <Badge className="bg-gradient-to-r from-primary to-purple-600 text-white shadow-lg">
                         <Star className="w-3 h-3 mr-1" />
@@ -380,16 +355,16 @@ export default function ProfilePage() {
                     </div>
                     <div className="flex gap-4">
                       {project.githubUrl && (
-                        <Button variant="outline" className=" justify-center align-middle flex-1 border-primary/30 hover:bg-primary/10 hover:border-primary/50 group/btn" asChild>
-                          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="flex gap-1">
+                        <Button variant="outline" size="lg" className="border-primary/30 hover:bg-primary/10 hover:border-primary/50 group/btn" asChild>
+                          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
                             <Github className="w-5 h-5 mr-2 group-hover/btn:scale-110 transition-transform" />
                             View Code
                           </a>
                         </Button>
                       )}
                       {project.liveUrl && (
-                        <Button size="lg" className="bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 shadow-lg hover:shadow-xl justify-center align-middle flex-1 transition-all duration-300 group/btn" asChild>
-                          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="flex gap-1">
+                        <Button size="lg" className="bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 shadow-lg hover:shadow-xl transition-all duration-300 group/btn" asChild>
+                          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                             <ExternalLink className="w-5 h-5 mr-2 group-hover/btn:scale-110 transition-transform" />
                             Live Demo
                           </a>
@@ -421,7 +396,7 @@ export default function ProfilePage() {
                           {project.githubUrl && (
                             <Button size="sm" variant="secondary" className="bg-white/90 hover:bg-white text-black shadow-lg" asChild>
                               <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                                <Github className="w-4 h-4 hover:text-white" />
+                                <Github className="w-4 h-4" />
                               </a>
                             </Button>
                           )}
@@ -505,11 +480,11 @@ export default function ProfilePage() {
                     {/* Quick Actions Overlay */}
                     <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <div className="flex gap-2">
-                        <Button variant="secondary" className="flex-1 justify-center align-middle bg-white/80 text-black hover:text-white">
+                        <Button size="sm" variant="secondary" className="flex-1 bg-white/90 hover:bg-white text-black backdrop-blur-sm">
                           <Eye className="w-4 h-4 mr-1" />
                           View
                         </Button>
-                        <Button size="sm" className="flex-1 justify-center align-middle bg-primary/90 hover:bg-primary backdrop-blur-sm">
+                        <Button size="sm" className="flex-1 bg-primary/90 hover:bg-primary backdrop-blur-sm">
                           <Download className="w-4 h-4 mr-1" />
                           Download
                         </Button>
@@ -554,11 +529,11 @@ export default function ProfilePage() {
                     {/* Actions */}
                     <div className="pt-2 border-t border-border/50">
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="flex-1 justify-center align-middle border-primary/20 hover:bg-primary/5 text-xs">
+                        <Button size="sm" variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5 text-xs">
                           <Globe className="w-3 h-3 mr-1" />
                           Verify
                         </Button>
-                        <Button size="sm" variant="outline" className="flex-1 justify-center align-middle border-primary/20 hover:bg-primary/5 text-xs">
+                        <Button size="sm" variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5 text-xs">
                           <ExternalLink className="w-3 h-3 mr-1" />
                           Share
                         </Button>
@@ -733,10 +708,10 @@ export default function ProfilePage() {
                               Get Certificate
                             </Button>
                           )}
-                          <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-primary">
+                          {/* <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-primary">
                             <ExternalLink className="w-4 h-4 mr-2" />
                             Share
-                          </Button>
+                          </Button> */}
                         </div>
                       </div>
                     </div>
@@ -763,7 +738,7 @@ export default function ProfilePage() {
                       <Download className="w-4 h-4 mr-2" />
                       Export Transcript
                     </Button>
-                    <Button className="bg-primary hover:bg-primary/90" onClick={()=>router.push("/")}>
+                    <Button className="bg-primary hover:bg-primary/90">
                       <Target className="w-4 h-4 mr-2" />
                       Continue Learning
                     </Button>

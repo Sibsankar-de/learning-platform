@@ -159,29 +159,29 @@ export default function TermsAndConditionsPage() {
         <div className="mb-8">
           
           <h1 className="mb-4 text-4xl font-bold">Terms & Conditions</h1>
-          <p className="text-muted-foreground mb-4">
+          <p className="text-muted-foreground mb-4  p-2 text-[1.15rem]">
             These terms govern your use of our educational platform. By using our services, you agree to these conditions and our commitment to providing quality education.
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-md text-muted-foreground">
             Last updated: January 15, 2024 | Effective: January 1, 2024
           </p>
         </div>
 
         {/* Key Terms Summary */}
         <div className="mb-8 p-4 border border-green-200 rounded-lg bg-green-50 dark:bg-green-900/20 dark:border-green-800">
-          <h3 className="mb-3">Key Terms Summary</h3>
+          <h3 className="mb-3 text-[1.2rem] font-semibold">Key Terms Summary</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <h4 className="mb-1">30-Day Refund</h4>
-              <p className="text-sm text-muted-foreground">Full refund available within 30 days</p>
+              <h4 className="mb-1 text-[1.1rem]">30-Day Refund</h4>
+              <p className="text-[1.01rem] text-muted-foreground">Full refund available within 30 days</p>
             </div>
             <div>
-              <h4 className="mb-1">Account Control</h4>
-              <p className="text-sm text-muted-foreground">You can delete your account anytime</p>
+              <h4 className="mb-1 text-[1.1rem]">Account Control</h4>
+              <p className="text-[1.01rem] text-muted-foreground">You can delete your account anytime</p>
             </div>
             <div>
-              <h4 className="mb-1">Fair Usage</h4>
-              <p className="text-sm text-muted-foreground">Reasonable use policy for all users</p>
+              <h4 className="mb-1 text-[1.1rem]">Fair Usage</h4>
+              <p className="text-[1.01rem] text-muted-foreground">Reasonable use policy for all users</p>
             </div>
           </div>
         </div>
@@ -190,9 +190,9 @@ export default function TermsAndConditionsPage() {
         <div className="space-y-8">
           {/* Acceptance of Terms */}
           <section>
-            <h2 className="mb-4">Acceptance of Terms</h2>
-            <p className="text-muted-foreground mb-3">By accessing our educational platform, you agree to:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">Acceptance of Terms</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">By accessing our educational platform, you agree to:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• Be bound by these terms and conditions</li>
               <li>• Be at least 13 years old to create an account and use our services</li>
               <li>• Accept that disagreement with any part means you may not use our platform</li>
@@ -202,9 +202,9 @@ export default function TermsAndConditionsPage() {
 
           {/* Platform Usage & Rules */}
           <section>
-            <h2 className="mb-4">Platform Usage & Rules</h2>
-            <p className="text-muted-foreground mb-3">Platform guidelines:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">Platform Usage & Rules</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">Platform guidelines:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• Use the platform solely for educational purposes and personal learning advancement</li>
               <li>• Respect intellectual property rights of course content and educational materials</li>
               <li>• Maintain appropriate conduct in community forums and course discussions</li>
@@ -214,9 +214,9 @@ export default function TermsAndConditionsPage() {
 
           {/* User Accounts & Responsibilities */}
           <section>
-            <h2 className="mb-4">User Accounts & Responsibilities</h2>
-            <p className="text-muted-foreground mb-3">Account requirements:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">User Accounts & Responsibilities</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">Account requirements:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• Provide accurate and complete information when creating your account</li>
               <li>• Keep your login credentials secure and do not share account access with others</li>
               <li>• You are responsible for all activities that occur under your account</li>
@@ -226,9 +226,9 @@ export default function TermsAndConditionsPage() {
 
           {/* Payments & Billing */}
           <section>
-            <h2 className="mb-4">Payments & Billing</h2>
-            <p className="text-muted-foreground mb-3">Payment terms:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">Payments & Billing</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">Payment terms:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• Course fees and subscription charges are clearly displayed before purchase</li>
               <li>• All payments are processed securely through certified payment providers</li>
               <li>• Refunds are available within 30 days of purchase if you're not satisfied</li>
@@ -238,9 +238,9 @@ export default function TermsAndConditionsPage() {
 
           {/* Prohibited Activities */}
           <section>
-            <h2 className="mb-4">Prohibited Activities</h2>
-            <p className="text-muted-foreground mb-3">Forbidden actions include:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">Prohibited Activities</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">Forbidden actions include:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• Uploading malicious software, viruses, or any harmful code to our platform</li>
               <li>• Harassment, bullying, or discriminatory behavior toward other users</li>
               <li>• Attempting to reverse engineer, copy, or redistribute copyrighted course content</li>
@@ -250,9 +250,9 @@ export default function TermsAndConditionsPage() {
 
           {/* Account Termination */}
           <section>
-            <h2 className="mb-4">Account Termination</h2>
-            <p className="text-muted-foreground mb-3">Termination policies:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">Account Termination</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">Termination policies:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• You may delete your account at any time through your account settings</li>
               <li>• We reserve the right to suspend accounts for violations of these terms</li>
               <li>• Upon termination, your access to paid courses will end immediately</li>
@@ -262,9 +262,9 @@ export default function TermsAndConditionsPage() {
 
           {/* Intellectual Property */}
           <section>
-            <h2 className="mb-4">Intellectual Property</h2>
-            <p className="text-muted-foreground mb-3">Content ownership:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">Intellectual Property</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">Content ownership:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• All course content, platform features, and educational materials are our property</li>
               <li>• You receive a limited license to access content for your personal educational use</li>
               <li>• You may not distribute, sell, or commercially exploit any course materials</li>
@@ -274,9 +274,9 @@ export default function TermsAndConditionsPage() {
 
           {/* Limitation of Liability */}
           <section>
-            <h2 className="mb-4">Limitation of Liability</h2>
-            <p className="text-muted-foreground mb-3">Legal limitations:</p>
-            <ul className="space-y-2 text-muted-foreground">
+            <h2 className="mb-4 text-2xl">Limitation of Liability</h2>
+            <p className="text-muted-foreground mb-3 text-[1.2rem]">Legal limitations:</p>
+            <ul className="space-y-2 text-muted-foreground p-2 text-[1.15rem]">
               <li>• Our platform is provided 'as is' without warranties of any kind</li>
               <li>• We are not liable for any indirect, incidental, or consequential damages</li>
               <li>• Our total liability is limited to the amount you paid for services in the past 12 months</li>
@@ -288,14 +288,14 @@ export default function TermsAndConditionsPage() {
         {/* Important Disclaimers */}
         <div className="mt-12 space-y-4">
           <div className="p-4 border border-blue-200 rounded-lg bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
-            <p className="text-sm">
+            <p className="text-[1.05rem]">
               <strong>Educational Content Disclaimer:</strong> Our courses are designed for educational purposes. While we strive for accuracy, we make no guarantees about employment outcomes, 
               certification validity in all jurisdictions, or professional advancement. Please consult relevant authorities for official requirements.
             </p>
           </div>
 
           <div className="p-4 border border-amber-200 rounded-lg bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800">
-            <p className="text-sm">
+            <p className="text-[1.05rem]">
               <strong>Changes to Terms:</strong> We may modify these terms at any time. Significant changes will be communicated via email and platform notifications. 
               Continued use after changes constitutes acceptance of the new terms.
             </p>
@@ -304,7 +304,7 @@ export default function TermsAndConditionsPage() {
 
         {/* Contact Section */}
         <div className="mt-12 p-6 border rounded-lg">
-          <h3 className="mb-3">Legal Questions or Concerns?</h3>
+          <h3 className="mb-3 text-2xl">Legal Questions or Concerns?</h3>
           <p className="text-muted-foreground mb-6">
             If you have questions about these terms, need clarification on any provisions, or wish to report a violation, 
             our legal team is available to assist you.
@@ -328,7 +328,7 @@ export default function TermsAndConditionsPage() {
 
         {/* Governing Law */}
         <div className="mt-8 p-4 border rounded-lg bg-muted/50">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[1.05rem] text-muted-foreground">
             <strong>Governing Law:</strong> These terms are governed by the laws of [Your Jurisdiction]. Any disputes will be resolved through binding arbitration in [Your Location].
             For EU residents, this does not affect your statutory consumer rights.
           </p>
