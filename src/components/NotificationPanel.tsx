@@ -196,10 +196,15 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
       />
 
       <div
-        ref={panelRef}
-        className="fixed top-0 right-0 h-full w-full max-w-md bg-background border-l border-border z-50 shadow-2xl transition-all duration-300 ease-out opacity-0"
-        style={{ display: 'none', transform: 'translateX(100%)' }}
-      >
+  ref={panelRef}
+  className="
+    fixed top-0 right-0 h-full 
+    w-full sm:w-[80%] md:w-[70%] lg:max-w-md 
+    bg-background border-l border-border z-50 
+    shadow-2xl transition-all duration-300 ease-out opacity-0
+  "
+  style={{ display: 'none', transform: 'translateX(100%)' }}
+>
         <Card className="h-full rounded-none border-0">
           <CardHeader className="border-b border-border">
             <div className="flex items-center justify-between">
@@ -233,26 +238,33 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
             )}
           </CardHeader>
 
-          <CardContent className="p-0 h-[calc(100vh-120px)]">
-            {/* notification toggle */}
-            <div className="px-2 mb-4">
-              <Toggle tabList={notificationTabs} activeTab={notificationTab} onToggle={(e)=>(setNotificationTab(e))}/>
-            </div>
-            {/* All Notifications */}
+          <CardContent className="p-0 h-[calc(100vh-120px)] overflow-y-auto">
+  {/* notification toggle */}
+  <div className="px-2 sm:px-4 mb-4">
+    <Toggle
+      tabList={notificationTabs}
+      activeTab={notificationTab}
+      onToggle={(e) => setNotificationTab(e)}
+      className="w-full sm:w-[80%] md:w-[60%] lg:w-[50%] mx-auto"
+    />
+  </div>
 
-            {notifications.length > 0 ? (
-              <div className="divide-y divide-border">
-                {notifications.map((notification) => (
-                  <NotificationItem key={notification.id} notification={notification} />
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-32 text-center p-4">
-                <Bell className="w-8 h-8 text-muted-foreground mb-2" />
-                <p className="text-sm text-muted-foreground">No notifications yet</p>
-              </div>
-            )}
-          </CardContent>
+              {/* Notifications list */}
+  {notifications.length > 0 ? (
+    <div className="divide-y divide-border">
+      {notifications.map((notification) => (
+        <NotificationItem key={notification.id} notification={notification} />
+      ))}
+    </div>
+  ) : (
+    <div className="flex flex-col items-center justify-center h-32 text-center p-4">
+      <Bell className="w-8 h-8 text-muted-foreground mb-2" />
+      <p className="text-sm text-muted-foreground">
+        No notifications yet
+      </p>
+    </div>
+  )}
+</CardContent>
         </Card>
       </div>
     </>
