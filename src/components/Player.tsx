@@ -1,20 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from 'react'
-import { Stage, Layer, Rect } from 'react-konva';
+import { Stage, Layer } from 'react-konva';
 import { Html } from 'react-konva-utils';
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { duotoneDark, atomDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
+import { atomDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
 import "katex/dist/katex.min.css";
 
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
-import Image from 'next/image';
-import { Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, Rectangle, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Line, LineChart, Pie, PieChart, Rectangle, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis } from 'recharts';
 
 
 // mock data s
@@ -119,10 +118,10 @@ const tableData = `
 | Cara  | 22  | Berlin    |
 `;
 
-export const Player = () => {
+export const Player = ({ width, height }: { width: number, height: number }) => {
     return (
         <div className='w-fit'>
-            <Stage width={890} height={500} draggable={false} className='bg-gray-800 text-white rounded-lg pointer-events-none select-none'>
+            <Stage width={width} height={height} draggable={false} className='bg-gray-800 text-white rounded-lg pointer-events-none select-none'>
                 <Layer>
                     {/* <TextContainer frame={{ text: markdown }} /> */}
                     {/* <ImageContainer frame={{ image: "https://konvajs.org/assets/yoda.jpg", text: "Hello this is a testing image which you can use easily" }} /> */}

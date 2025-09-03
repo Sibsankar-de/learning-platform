@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Progress } from "../../../components/ui/progress";
 import { Badge } from "../../../components/ui/badge";
@@ -294,9 +294,9 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
     // const currentLessonData = mockLessons.find(lesson => lesson.id === currentLesson);
     return (
         <div className="min-h-screen bg-background flex">
-            {/* Left Sidebar */}
-            <div className={cn(`transition-all duration-300`, sidebarCollapsed ? 'w-0' : 'w-100')}>
-                <div className={cn(`grid grid-rows-[auto_1fr] bg-card border-r border-border transition-all duration-300`, 'sticky top-[62px]', sidebarCollapsed ? 'w-13 h-13 m-3 fixed flex items-center justify-center rounded-2xl' : 'w-100 h-[calc(100vh-60px)]')}>
+            <React.Fragment>
+                {/* Left Sidebar */}
+                <div className={cn(`grid grid-rows-[auto_1fr] bg-card border-r border-border transition-all duration-300`, 'sticky top-[62px] max-lg:fixed z-40', sidebarCollapsed ? 'w-0 border-0' : 'w-100 h-[calc(100vh-60px)] max-sm:w-screen')}>
                     {!sidebarCollapsed &&
                         <>
                             {/* Sidebar Header */}
@@ -395,16 +395,16 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                             </div>
                         </>
                     }
-                    {/* After collapse  */}
-                    {sidebarCollapsed &&
-                        <Button variant="none" className="justify-center" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
-                            <span>
-                                <Logs size={20} />
-                            </span>
-                        </Button>
-                    }
                 </div>
-            </div >
+                {/* After collapse  */}
+                {sidebarCollapsed &&
+                    <Button variant="outline" className="justify-center h-fit w-fit m-3 fixed z-40" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
+                        <span>
+                            <Logs size={20} />
+                        </span>
+                    </Button>
+                }
+            </React.Fragment>
 
             {children}
         </div >
