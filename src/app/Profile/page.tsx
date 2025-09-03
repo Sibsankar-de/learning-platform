@@ -355,16 +355,16 @@ export default function ProfilePage() {
                     </div>
                     <div className="flex gap-4">
                       {project.githubUrl && (
-                        <Button variant="outline" size="lg" className="border-primary/30 hover:bg-primary/10 hover:border-primary/50 group/btn" asChild>
-                          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                        <Button variant="outline" size="lg" className="border-primary/30 flex p-4 justify-center hover:bg-primary/10 hover:border-primary/50 group/btn" asChild>
+                          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="flex justify-center">
                             <Github className="w-5 h-5 mr-2 group-hover/btn:scale-110 transition-transform" />
                             View Code
                           </a>
                         </Button>
                       )}
                       {project.liveUrl && (
-                        <Button size="lg" className="bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 shadow-lg hover:shadow-xl transition-all duration-300 group/btn" asChild>
-                          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                        <Button size="lg" className="flex justify-center p-4 bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 shadow-lg hover:shadow-xl transition-all duration-300 group/btn" asChild>
+                          <a href={project.liveUrl} target="_blank" className="flex justify-center" rel="noopener noreferrer">
                             <ExternalLink className="w-5 h-5 mr-2 group-hover/btn:scale-110 transition-transform" />
                             Live Demo
                           </a>
@@ -394,7 +394,7 @@ export default function ProfilePage() {
                       <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="flex gap-2">
                           {project.githubUrl && (
-                            <Button size="sm" variant="secondary" className="bg-white/90 hover:bg-white text-black shadow-lg" asChild>
+                            <Button size="sm" variant="secondary" className="bg-white/90 hover:bg-white text-black hover:text-white shadow-lg" asChild>
                               <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
                                 <Github className="w-4 h-4" />
                               </a>
@@ -480,11 +480,11 @@ export default function ProfilePage() {
                     {/* Quick Actions Overlay */}
                     <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <div className="flex gap-2">
-                        <Button size="sm" variant="secondary" className="flex-1 bg-white/90 hover:bg-white text-black backdrop-blur-sm">
+                        <Button size="sm" variant="secondary" className="flex-1 justify-center bg-white/90 hover:bg-white text-black hover:text-white backdrop-blur-sm">
                           <Eye className="w-4 h-4 mr-1" />
                           View
                         </Button>
-                        <Button size="sm" className="flex-1 bg-primary/90 hover:bg-primary backdrop-blur-sm">
+                        <Button size="sm" className="flex-1 justify-center bg-primary/90 hover:bg-primary backdrop-blur-sm">
                           <Download className="w-4 h-4 mr-1" />
                           Download
                         </Button>
@@ -529,11 +529,11 @@ export default function ProfilePage() {
                     {/* Actions */}
                     <div className="pt-2 border-t border-border/50">
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5 text-xs">
+                        <Button size="sm" variant="outline" className="flex-1 justify-center border-primary/20 hover:bg-primary/5 text-xs">
                           <Globe className="w-3 h-3 mr-1" />
                           Verify
                         </Button>
-                        <Button size="sm" variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5 text-xs">
+                        <Button size="sm" variant="outline" className="flex-1 justify-center border-primary/20 hover:bg-primary/5 text-xs">
                           <ExternalLink className="w-3 h-3 mr-1" />
                           Share
                         </Button>
@@ -738,7 +738,7 @@ export default function ProfilePage() {
                       <Download className="w-4 h-4 mr-2" />
                       Export Transcript
                     </Button>
-                    <Button className="bg-primary hover:bg-primary/90">
+                    <Button className="bg-primary hover:bg-primary/90" onClick={()=>router.push('/')}>
                       <Target className="w-4 h-4 mr-2" />
                       Continue Learning
                     </Button>
