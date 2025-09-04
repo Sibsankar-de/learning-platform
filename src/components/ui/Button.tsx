@@ -4,6 +4,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import { cn } from './utils';
+import { Tooltip } from 'react-tooltip';
 
 type ButtonProps = {
   children: React.ReactNode,
@@ -11,9 +12,11 @@ type ButtonProps = {
   variant?: 'primary' | 'secondary' | 'ghost' | "none" | 'nav' | 'destructive' | 'outline' | 'link',
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void,
   disabled?: boolean,
+  tooltip?: string,
+  tooltipId?: string
 }
 
-export const Button = ({ children, className, variant = 'primary', onClick, disabled }: ButtonProps) => {
+export const Button = ({ children, className, variant = 'primary', onClick, disabled, tooltip, tooltipId }: ButtonProps) => {
   const variants: Record<string, string> = {
     "primary": "bg-[var(--primary)] text-white",
     "secondary": "bg-transparent text-[var(--foreground)] hover:!bg-[var(--drop)] w-full !rounded-sm",
@@ -26,8 +29,15 @@ export const Button = ({ children, className, variant = 'primary', onClick, disa
 
 
   return (
-    <button disabled={disabled} className={cn(variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-70 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2', className)} onClick={onClick}>
+    <button disabled={disabled} className={cn(variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-70 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2', className)} onClick={onClick} data-tooltip-id={tooltipId || 'tooltip'} data-tooltip-content={tooltip}>
       {children}
+
+      {/* tooltip  */}
+      <Tooltip
+        id='tooltip'
+        place='bottom'
+        delayShow={1000}
+      />
     </button>
   )
 }

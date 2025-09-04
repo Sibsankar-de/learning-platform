@@ -296,7 +296,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
         <div className="min-h-screen bg-background flex">
             <React.Fragment>
                 {/* Left Sidebar */}
-                <div className={cn(`grid grid-rows-[auto_1fr] bg-card border-r border-border transition-all duration-300`, 'sticky top-[62px] max-lg:fixed z-40', sidebarCollapsed ? 'w-0 border-0' : 'w-100 h-[calc(100vh-60px)] max-sm:w-screen')}>
+                <div className={cn(`grid grid-rows-[auto_1fr] bg-card border-r border-border transition-all duration-300 overflow-x-hidden`, 'sticky top-[62px] max-lg:fixed z-40', sidebarCollapsed ? 'w-0 border-0' : 'w-100 h-[calc(100vh-60px)] max-sm:w-screen')}>
                     {!sidebarCollapsed &&
                         <>
                             {/* Sidebar Header */}

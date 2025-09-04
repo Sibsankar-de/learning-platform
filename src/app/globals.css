@@ -209,6 +209,14 @@ html {
   min-height: 100vh;
 }
 
+@media screen and (max-width: 640px) {
+  .page-container {
+    width: 95%;
+    max-width: 640px;
+  }
+
+}
+
 .primary-grad {
   background: linear-gradient(0deg, var(--background), var(--secondary));
 }
@@ -560,4 +568,8 @@ input[type="number"] {
       rgba(230, 109, 109, 0.1)
       /* red-500 with 50% opacity */
     );
+}
+
+.player-hover-backdrop {
+  background: linear-gradient(to bottom, #1e1e1e27, transparent, #1e1e1e57);
 }

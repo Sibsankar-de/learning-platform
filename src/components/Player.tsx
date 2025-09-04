@@ -14,6 +14,11 @@ import "katex/dist/katex.min.css";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { Bar, BarChart, Line, LineChart, Pie, PieChart, Rectangle, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis } from 'recharts';
+import { cn } from './ui/utils';
+import { Dot, Maximize, Play, RotateCcw, RotateCw, Settings } from 'lucide-react';
+import { Button } from './ui/Button';
+import { FaClosedCaptioning } from 'react-icons/fa';
+import { Tooltip } from 'react-tooltip';
 
 
 // mock data s
@@ -119,17 +124,57 @@ const tableData = `
 `;
 
 export const Player = ({ width, height }: { width: number, height: number }) => {
+    const [isHover, setIsHover] = useState(false);
     return (
-        <div className='w-fit'>
-            <Stage width={width} height={height} draggable={false} className='bg-gray-800 text-white rounded-lg pointer-events-none select-none'>
+        <div className='w-fit relative' onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)}>
+
+            {/* player canvas */}
+            <Stage
+                width={width}
+                height={height}
+                draggable={false}
+                className='bg-gray-800 text-white rounded-lg pointer-events-none select-none'
+            >
                 <Layer>
-                    {/* <TextContainer frame={{ text: markdown }} /> */}
+                    <TextContainer frame={{ text: markdown }} />
                     {/* <ImageContainer frame={{ image: "https://konvajs.org/assets/yoda.jpg", text: "Hello this is a testing image which you can use easily" }} /> */}
                     {/* <CodeContainer frame={{ text: code, language: 'ts' }} /> */}
                     {/* <ChartContainer frame={{ data, chartType: 'pie' }} /> */}
-                    <TextContainer frame={{ text: tableData }} />
+                    {/* <TextContainer frame={{ text: tableData }} /> */}
                 </Layer>
             </Stage>
+
+            {/* player controller */}
+            <div className={cn('player-hover-backdrop absolute z-35 top-0 left-0 w-full h-full rounded-lg transition-all duration-300', isHover ? 'opacity-100' : 'opacity-0')}>
+                <div className='flex justify-center items-center w-full h-full gap-3'>
+                    <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame backward'>
+                        <RotateCcw size={20} color='var(--text-light)' />
+                    </Button>
+                    <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center'>
+                        <Play size={30} fill='var(--text-light)' color='var(--text-light)' />
+                    </Button>
+                    <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame forward'>
+                        <RotateCw size={20} color='var(--text-light)' />
+                    </Button>
+                </div>
+                <div className='absolute bottom-0 flex items-center justify-between gap-3 w-full px-6 pb-4'>
+                    <div className='flex items-center backdrop-blur-xl bg-[#b7b7b72a] pr-3 rounded-md'>
+                        <span><Dot size={30} className='text-red-400' /></span>
+                        <span>8:30</span>
+                    </div>
+                    <div className='flex items-center gap-1'>
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Caption'>
+                            <FaClosedCaptioning size={20} color='var(--text-light)' />
+                        </Button>
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Player settings'>
+                            <Settings size={20} color='var(--text-light)' />
+                        </Button>
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Full screen'>
+                            <Maximize size={20} color='var(--text-light)' />
+                        </Button>
+                    </div>
+                </div>
+            </div>
         </div>
     )
 };
