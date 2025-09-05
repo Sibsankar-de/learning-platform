@@ -1,11 +1,10 @@
 "use client"
 
+import React from 'react'
 import { PrimaryCard } from '@/components/ui/card';
-import Toggle from '@/components/ui/toggle'
-import { Lightbulb, Target, TrendingUp } from 'lucide-react';
+import { ChartPie, ChartSpline, Lightbulb, MessageCircleMore, Target, TrendingUp } from 'lucide-react';
+import { CartesianGrid, Label, Line, LineChart, Pie, PieChart, ResponsiveContainer, Sector, SectorProps, Tooltip, XAxis, YAxis } from 'recharts';
 
-import React, { useState } from 'react'
-import { Area, AreaChart, CartesianGrid, Label, Line, LineChart, Pie, PieChart, ResponsiveContainer, Sector, SectorProps, Tooltip, XAxis, YAxis } from 'recharts';
 
 
 // Mock Datas
@@ -58,27 +57,16 @@ const recommendations = [
 
 export default function CourseInsight() {
 
-    const insightsTab = [
-        {
-            Key: "lecture",
-            value: "Lecture Insights"
-        },
-        {
-            Key: "quiz",
-            value: "Quiz Insights"
-        }
-    ];
-
-    const [activeTab, setActiveTab] = useState('lecture')
-
     return (
-        <div className='container page-container'>
-            <Toggle tabList={insightsTab} activeTab={activeTab} onToggle={(e) => (setActiveTab(e))} />
+        <div>
 
             {/* Attention - Lecture line chart */}
             <PrimaryCard className='mt-12'>
                 <div className='mb-4'>
-                    <h2 className="text-2xl mb-2 text-ligh">Learning Progress</h2>
+                    <div className='flex gap-4 items-center mb-2'>
+                        <span className='text-[var(--primary)]'><ChartSpline /></span>
+                        <h2 className="text-2xl mb-2">Learning Progress</h2>
+                    </div>
                     <p className="text-md !text-[var(--primary)]">Track your understanding over lectures</p>
                 </div>
                 <AttentionLineChart data={attentionScoreData} />
@@ -88,7 +76,10 @@ export default function CourseInsight() {
                 {/* Pie chart - doubts Analysis */}
                 <PrimaryCard className='!bg-transparent !p-0'>
                     <div className='mb-4'>
-                        <h2 className="text-2xl mb-2">Doubts Distribution</h2>
+                        <div className='flex gap-4 items-center mb-2'>
+                            <span className='text-[var(--primary)]'><ChartPie /></span>
+                            <h2 className="text-2xl mb-2">Doubts Distribution</h2>
+                        </div>
                         <p className="text-md !text-[var(--primary)] ">Breakdown by difficulty</p>
                     </div>
                     <div className='bg-[var(--card)] border rounded-lg pr-2'>
@@ -99,9 +90,10 @@ export default function CourseInsight() {
                 {/* Personalized Recommendations */}
                 <PrimaryCard className='!bg-transparent !p-0'>
                     <div className='mb-4'>
-                        <h2 className="text-2xl mb-2 text-ligh flex gap-2 items-center">
-                            Personalised Recommendation
-                        </h2>
+                        <div className='flex gap-4 items-center mb-2'>
+                            <span className='text-[var(--primary)]'><MessageCircleMore /></span>
+                            <h2 className="text-2xl mb-2">Personalised Recommendations</h2>
+                        </div>
                         <p className="text-md !text-[var(--primary)]">AI-powered insights to improve your learning</p>
                     </div>
 
@@ -139,7 +131,7 @@ const CustomAttentionChartTooltip = ({ active, payload, label }: any) => {
         message = "Low attention — needs improvement!";
         bgColor = "bg-red-100 text-red-700 border-red-300";
     } else if (score < 80) {
-        message = "Decent focus — yOU can do better.";
+        message = "Decent focus — You can do better.";
         bgColor = "bg-yellow-100 text-yellow-700 border-yellow-300";
     } else {
         message = "Excellent attention — keep it up!";
@@ -164,7 +156,7 @@ export const AttentionLineChart = ({ data }: { data: Record<string, any>[] }) =>
             <ResponsiveContainer>
                 <LineChart data={data} margin={{ top: 20, right: 30, left: 10, bottom: 10 }}>
                     <CartesianGrid stroke={`var(--text-light)`} strokeDasharray="3 3" />
-                    <XAxis dataKey="lecture" tickMargin={5} />
+                    <XAxis dataKey="lecture" tickMargin={5} tick={false} />
                     <Label
                         value="Lectures"
                         position="bottom"

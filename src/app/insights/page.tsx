@@ -120,7 +120,7 @@ export default function InsightPage() {
       <div className='bg-[var(--card)] pr-2 py-4 border rounded-md'>
 
         {/* graph title */}
-        <div className='mx-6 my-3 flex items-center gap-2'>
+        <div className='mx-6 my-3 flex items-center gap-4'>
           <span className='text-[var(--primary)]'><Activity /></span>
           <h2>Weekly Activity</h2>
         </div>
@@ -131,8 +131,8 @@ export default function InsightPage() {
       <div className='flex items-start gap-4'>
 
         {/* Course List */}
-        <div className='flex flex-col gap-2 justify-center p-4 flex-1'>
-          <div className='flex items-center gap-2 py-2'>
+        <div className='flex flex-col gap-2 justify-center flex-1'>
+          <div className='flex items-center gap-4 py-2'>
             <span className='text-[var(--primary)]'><BookOpen /></span>
             <h2>Course Insights</h2>
           </div>
@@ -144,8 +144,8 @@ export default function InsightPage() {
 
         </div>
         {/* Monthly Streak */}
-        <div className='flex flex-col gap-2 justify-center p-4'>
-          <div className="font-bold text-xl flex items-center gap-2 py-2">
+        <div className='flex flex-col gap-2 justify-center'>
+          <div className="font-bold text-xl flex items-center gap-4 py-2">
             <span className="text-[var(--primary)]">
               <Calendar />
             </span>

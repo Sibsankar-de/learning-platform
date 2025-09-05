@@ -10,6 +10,8 @@ import { NavOpt } from "./ui/NavOpt";
 import Link from "next/link";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { Avatar } from "./ui/avatar";
+import { DropDown } from "./ui/dropDown";
+import { StreakCalendar } from "./ui/streakCalendar";
 
 export const NavBar = () => {
   const user = {
@@ -37,6 +39,7 @@ export const NavBar = () => {
 
   // Handle profile dropdown state
   const [profileDropdownState, setProfileDropdownState] = useState(false);
+  const [streakDropdownState, setStreakDropdownState] = useState(false);
 
   return (
     <>
@@ -57,22 +60,29 @@ export const NavBar = () => {
 
         {/* Right Side Controls */}
         <div className="flex gap-4 items-center justify-center">
-         
+
           {/* Start New */}
           <Button className="text-sm px-[20px] py-[10px] max-sm:hidden">
             Start New
           </Button>
 
           {/* Streak */}
-          <Button className="flex items-center gap-2 !px-2 !bg-[#77777740] " variant="nav">
-            <span className="">
-              <Flame />
-            </span>
-            <span className="pr-1">{user.streak}</span>
-          </Button>
+          <div>
+            <Button
+              variant="nav"
+              className="flex items-center gap-2 !px-2 !bg-[#77777740] "
+              onClick={() => setStreakDropdownState(!streakDropdownState)}
+            >
+              <span className="">
+                <Flame />
+              </span>
+              <span className="pr-1">{user.streak}</span>
+            </Button>
+            <StreakDropdown openState={streakDropdownState} onClose={() => setStreakDropdownState(false)} />
+          </div>
 
-           {/* Login Button */}
-              {/* <Button 
+          {/* Login Button */}
+          {/* <Button 
                 variant="outline" 
                 className="border-primary/20 hover:bg-primary/5 text-primary"
                 onClick={() => router.push("/auth")}
@@ -82,7 +92,7 @@ export const NavBar = () => {
               </Button> */}
 
           {/* AI Assistant */}
-          <NavOpt opt="assistant" onClick={()=>router.push('/assistant')}>
+          <NavOpt opt="assistant" onClick={() => router.push('/assistant')}>
             <Bot />
           </NavOpt>
 
@@ -105,7 +115,7 @@ export const NavBar = () => {
               variant="nav"
               onClick={(e) => setProfileDropdownState(!profileDropdownState)}
             >
-             <Avatar className="h-7.5 w-7.5"/>
+              <Avatar className="h-7.5 w-7.5" />
             </Button>
             <ProfileDropdown openState={profileDropdownState} onClose={() => setProfileDropdownState(false)} />
           </div>
@@ -120,3 +130,9 @@ export const NavBar = () => {
     </>
   );
 };
+
+const StreakDropdown = ({ openState, onClose }: { openState: boolean, onClose: () => void }) => (
+  <DropDown openState={openState} onClose={onClose} className="!border-0 !bg-transparent !max-w-fit right-20 mt-5">
+    <StreakCalendar className="!w-[25em]" />
+  </DropDown>
+);
