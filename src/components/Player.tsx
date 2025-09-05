@@ -15,10 +15,11 @@ import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { Bar, BarChart, Line, LineChart, Pie, PieChart, Rectangle, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis } from 'recharts';
 import { cn } from './ui/utils';
-import { Dot, Maximize, Play, RotateCcw, RotateCw, Settings } from 'lucide-react';
+import { Dot, Maximize, Minimize, Music, Play, RotateCcw, RotateCw, Settings } from 'lucide-react';
 import { Button } from './ui/Button';
 import { FaClosedCaptioning } from 'react-icons/fa';
-import { Tooltip } from 'react-tooltip';
+import { DropDown } from './ui/dropDown';
+import languageData from "@/json/language-code.json"
 
 
 // mock data s
@@ -125,15 +126,86 @@ const tableData = `
 
 export const Player = ({ width, height }: { width: number, height: number }) => {
     const [isHover, setIsHover] = useState(false);
+
+    // handle hover timeout
+    useEffect(() => {
+        if (isHover) {
+            const timeOut = setTimeout(() => setIsHover(false), 3000);
+            return () => clearTimeout(timeOut);
+        }
+    }, [isHover]);
+
+    // handle bottom controll buttons
+    const [isCaptionOpen, setIsCaptionOpen] = useState(false);
+    const [isAudioOpen, setIsAudioOpen] = useState(false);
+
+    // handle canvas fullscreen
+    const [canvasProps, setCanvasProps] = useState({ width, height });
+    // handle width and height
+    useEffect(() => {
+        if (!isFullScreen)
+            setCanvasProps({ width, height });
+    }, [width, height]);
+
+    const [isFullScreen, setIsFullScreen] = useState(false);
+    const handleMaximize = () => {
+        // make the page fullscreen
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        }
+
+        setIsFullScreen(true);
+        // change overflow
+        elem.style.overflow = 'hidden';
+        // set the canvas to full screen
+        setCanvasProps({ width: window.outerWidth, height: window.outerHeight });
+    }
+
+    // minimize screen
+    const handleMinimize = () => {
+        // exist fullscreen
+        const elem = document.documentElement;
+
+        if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+
+        setIsFullScreen(false);
+        // change overflow
+        elem.style.overflowY = 'auto';
+        // set to original width and height
+        setCanvasProps({ width: width, height: height });
+    }
+
+    // detect the exit fullscreen
+    useEffect(() => {
+        document.addEventListener('fullscreenchange', () => {
+            if (isFullScreen && !(!!document.fullscreenElement)) {
+                handleMinimize();
+            }
+        })
+    });
+
     return (
-        <div className='w-fit relative' onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)}>
+        <div
+            className={cn('w-fit relative',
+                isFullScreen && 'fixed top-0 left-0 w-screen h-screen z-100',
+                !isHover && 'cursor-none'
+            )}
+            // mouse events
+            onMouseEnter={() => setIsHover(true)}
+            onMouseLeave={() => setIsHover(false)}
+            onMouseMove={() => setIsHover(true)}
+            onContextMenu={(e) => e.preventDefault()}
+        >
 
             {/* player canvas */}
             <Stage
-                width={width}
-                height={height}
+                width={canvasProps.width}
+                height={canvasProps.height}
                 draggable={false}
-                className='bg-gray-800 text-white rounded-lg pointer-events-none select-none'
+                className={cn('bg-gray-800 text-white pointer-events-none select-none', !isFullScreen && 'rounded-lg')}
             >
                 <Layer>
                     <TextContainer frame={{ text: markdown }} />
@@ -163,14 +235,28 @@ export const Player = ({ width, height }: { width: number, height: number }) => 
                         <span>8:30</span>
                     </div>
                     <div className='flex items-center gap-1'>
-                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Caption'>
-                            <FaClosedCaptioning size={20} color='var(--text-light)' />
-                        </Button>
-                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Player settings'>
-                            <Settings size={20} color='var(--text-light)' />
-                        </Button>
-                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Full screen'>
-                            <Maximize size={20} color='var(--text-light)' />
+                        <div>
+                            <div className='flex items-end justify-center'>
+                                <LanguageSelectorDropdown openState={isCaptionOpen} onClose={() => setIsCaptionOpen(false)} />
+                            </div>
+                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Caption' onClick={() => setIsCaptionOpen(!isCaptionOpen)}>
+                                <FaClosedCaptioning size={20} color='var(--text-light)' />
+                            </Button>
+                        </div>
+                        <div>
+                            <div className='flex items-end justify-end'>
+                                <LanguageSelectorDropdown openState={isAudioOpen} onClose={() => setIsAudioOpen(false)} />
+                            </div>
+                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Audio language' onClick={() => setIsAudioOpen(!isAudioOpen)}>
+                                <Music size={20} color='var(--text-light)' />
+                            </Button>
+                        </div>
+
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isFullScreen ? 'Minimize' : 'Maximize'} onClick={isFullScreen ? handleMinimize : handleMaximize}>
+                            {isFullScreen ?
+                                <Minimize size={20} color='var(--text-light)' />
+                                : <Maximize size={20} color='var(--text-light)' />
+                            }
                         </Button>
                     </div>
                 </div>
@@ -274,7 +360,7 @@ const TextWriter = ({ text }: { text: string }) => {
             }}
         />
     )
-}
+};
 
 // text box
 const TextContainer = ({ frame }: { frame: Record<string, any> }) => {
@@ -419,3 +505,16 @@ const ChartContainer = ({ frame }: { frame: Record<string, any> }) => {
         </Html>
     )
 };
+
+// language selector dropdown
+const LanguageSelectorDropdown = ({ openState, onClose }: { openState: boolean, onClose: () => void }) => {
+    return (
+        <DropDown openState={openState} className='max-w-[10em]' onClose={onClose}>
+            {languageData.map((item, index) => (
+                <div key={index} className='py-2 px-3 cursor-pointer hover:bg-[var(--primary-transparent)] border-1 border-transparent'>
+                    {item.name}
+                </div>
+            ))}
+        </DropDown>
+    )
+}
