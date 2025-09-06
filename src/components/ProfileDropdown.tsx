@@ -30,10 +30,10 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
     };
 
     return (
-        <DropDown openState={openState} onClose={onClose} className='right-2 mt-5'>
+        <DropDown openState={openState} onClose={onClose} className='right-2 mt-5 !p-0'>
             {/* profile */}
             <div
-                className={clsx(`flex items-center  hover:bg-[var(--drop)] rounded-md rounded-b-none transition-all duration-200 cursor-pointer p-4 border-b-2 border-[var(--secondary)] `)}
+                className={clsx(`flex items-center  hover:bg-[var(--drop)] rounded-md rounded-b-none transition-all duration-200 cursor-pointer p-4 border-b-1 border-[var(--secondary)] `)}
                 onClick={() => handleLinkClick("/profile")}
             >
                 <div>
@@ -102,7 +102,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                         }
                     </ul>
                 </div>
-                <ul className='p-0.5 border-b-2 border-[var(--secondary)]'>
+                <ul className='p-0.5 border-b-1 border-[var(--secondary)]'>
                     {/* privacy policy */}
                     <li>
                         <Button variant='secondary'

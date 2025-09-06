@@ -125,7 +125,7 @@ export default function SavedPage() {
                     Access your saved lectures, quizzes, and resources
                 </p>
             </div>
-            <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='sticky top-[61px] w-full sm:w-[80%] md:w-[60%] lg:w-[50%] my-4 ' />
+            <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='sticky top-[62px] w-full sm:w-[80%] md:w-[60%] lg:w-[50%] my-4 ' />
             <div className='grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 justify-around gap-4'>
                 {renderList.map((item, index) => (
                     <React.Fragment key={index}>

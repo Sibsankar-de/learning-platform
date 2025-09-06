@@ -29,7 +29,7 @@ export const Button = ({ children, className, variant = 'primary', onClick, disa
 
 
   return (
-    <button disabled={disabled} className={cn(variants[variant], 'hover:brightness-120 active:brightness-75 disabled:brightness-70 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2', className)} onClick={onClick} data-tooltip-id={tooltipId || 'tooltip'} data-tooltip-content={tooltip}>
+    <button disabled={disabled} className={cn('hover:brightness-120 active:brightness-75 disabled:brightness-70 disabled:cursor-not-allowed cursor-pointer transition-all duration-200 rounded-xl', 'flex items-center gap-2  px-4 py-2 border-1 border-transparent',variants[variant], className)} onClick={onClick} data-tooltip-id={tooltipId || 'tooltip'} data-tooltip-content={tooltip}>
       {children}
 
       {/* tooltip  */}

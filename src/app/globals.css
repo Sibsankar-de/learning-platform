@@ -211,7 +211,7 @@ html {
 
 @media screen and (max-width: 640px) {
   .page-container {
-    width: 95%;
+    width: 93%;
     max-width: 640px;
   }
 
@@ -254,7 +254,8 @@ html {
   }
 }
 
-* Custom background pattern for auth pages */ .bg-grid-pattern {
+/* Custom background pattern for auth pages */
+.bg-grid-pattern {
   background-image:
     linear-gradient(rgba(184, 84, 255, 0.1) 1px, transparent 1px),
     linear-gradient(90deg, rgba(184, 84, 255, 0.1) 1px, transparent 1px);

@@ -45,7 +45,7 @@ export const NavBar = () => {
     <>
       <div
         className={clsx(
-          "flex justify-between items-center border-b-2 border-[var(--accent)] px-[20px] py-[12px] z-50 sticky top-0 backdrop-blur-[20px] bg-[var(--drop)]",
+          "flex justify-between items-center border-b-2 border-[var(--accent)] px-[20px] py-[12px] z-50 sticky top-0 backdrop-blur-[20px] bg-[var(--drop)] h-[62px]",
         )}
       >
         {/* Logo and App Name */}
@@ -59,10 +59,10 @@ export const NavBar = () => {
         </Link>
 
         {/* Right Side Controls */}
-        <div className="flex gap-4 items-center justify-center">
+        <div className="flex gap-4 max-sm:gap-2.5 items-center justify-center">
 
           {/* Start New */}
-          <Button className="text-sm px-[20px] py-[10px] max-sm:hidden">
+          <Button className="text-sm px-[20px] py-[10px] max-sm:hidden border-0">
             Start New
           </Button>
 

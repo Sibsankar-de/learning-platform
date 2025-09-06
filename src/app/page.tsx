@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FaPlus } from "react-icons/fa";
-import { CourseCard } from "@/components/ui/courseCard";
+import { CourseCard } from "@/components/ui/CourseCard";
 import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
 
@@ -87,8 +87,8 @@ export default function Home() {
 
 
   return (
-    
-    <div className="min-h-screen container mx-auto flex flex-col gap-6 my-6">
+
+    <div className="page-container container mx-auto flex flex-col gap-6 my-6">
       {/* Header */}
       {/* <div className="flex justify-between items-center my-10">
         <div>
@@ -114,7 +114,7 @@ export default function Home() {
             <Clock size={16} className="mr-2" />
             <div className="flex items-center">
               <span>Next</span>
-              <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)"/>
+              <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
               <span>Next topic title</span>
             </div>
             <Dot />
@@ -127,14 +127,14 @@ export default function Home() {
       <div className="flex items-center justify-between ">
         <h3 className="text-xl">Your Courses</h3>
         <Button variant="outline">
-          <Plus size={15}/>
-         <span > Add new course</span>
+          <Plus size={15} />
+          <span > Add new course</span>
         </Button>
       </div>
       <div>
         {/* Toggle Pills */}
         <div className="flex  mb-6">
-          <Toggle tabList={courseNavOpts} activeTab="ongoing" onToggle={(done)=>(setActiveTab(done))} />
+          <Toggle tabList={courseNavOpts} activeTab="ongoing" onToggle={(done) => (setActiveTab(done))} />
         </div>
 
         {/* Course Cards */}
