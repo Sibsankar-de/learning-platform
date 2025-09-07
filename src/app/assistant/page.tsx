@@ -1,11 +1,262 @@
 "use client";
-import React, { useState, useRef } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, CircleDashed, BookOpenText, GraduationCap, NotebookText, Play } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Tooltip } from "react-tooltip";
+import { cn } from "@/components/ui/utils";
+import { Badge } from "@/components/ui/badge";
+
+const mockData = {
+  "course_title": "Machine Learning for Absolute Beginners",
+  "course_description": "A foundational course introducing core machine learning concepts, algorithms, and practical applications through hands-on exercises and projects.",
+  "duration_weeks": 3,
+  "level": "Beginner",
+  "weeks": [
+    {
+      "week_number": 1,
+      "week_title": "Machine Learning Essentials",
+      "topics": [
+        {
+          "topic_title": "Introduction to AI & Machine Learning",
+          "key": "introduction-to-ai-machine-learning",
+          "lectures": [
+            {
+              "label": "What is Machine Learning? Real-world Applications",
+              "Key": "what-is-machine-learning-real-world-applications"
+            },
+            {
+              "label": "Types of Machine Learning: Supervised vs Unsupervised",
+              "Key": "types-of-machine-learning-supervised-vs-unsupervised"
+            },
+            {
+              "label": "Understanding Data in ML: Features and Labels",
+              "Key": "understanding-data-in-ml-features-and-labels"
+            }
+          ],
+          "quiz": {
+            "label": "ML Concepts Quiz",
+            "Key": "ml-concepts-quiz"
+          }
+        },
+        {
+          "topic_title": "Setting Up for ML",
+          "key": "setting-up-for-ml",
+          "lectures": [
+            {
+              "label": "Python Basics for ML (Jupyter Notebooks)",
+              "Key": "python-basics-for-ml-jupyter-notebooks"
+            },
+            {
+              "label": "Essential Libraries: NumPy and Pandas",
+              "Key": "essential-libraries-numpy-and-pandas"
+            },
+            {
+              "label": "Your First ML Project Walkthrough",
+              "Key": "your-first-ml-project-walkthrough"
+            }
+          ],
+          "quiz": {
+            "label": "Environment Setup Quiz",
+            "Key": "environment-setup-quiz"
+          }
+        },
+        {
+          "topic_title": "Data Fundamentals",
+          "key": "data-fundamentals",
+          "lectures": [
+            {
+              "label": "Data Preprocessing Techniques",
+              "Key": "data-preprocessing-techniques"
+            },
+            {
+              "label": "Handling Missing Values",
+              "Key": "handling-missing-values"
+            },
+            {
+              "label": "Basic Data Visualization",
+              "Key": "basic-data-visualization"
+            }
+          ],
+          "quiz": {
+            "label": "Data Handling Quiz",
+            "Key": "data-handling-quiz"
+          }
+        }
+      ],
+      "key": "machine-learning-essentials"
+    },
+    {
+      "week_number": 2,
+      "week_title": "Core Machine Learning Algorithms",
+      "topics": [
+        {
+          "topic_title": "Supervised Learning Basics",
+          "key": "supervised-learning-basics",
+          "lectures": [
+            {
+              "label": "Understanding Regression vs Classification",
+              "Key": "understanding-regression-vs-classification"
+            },
+            {
+              "label": "Linear Regression Implementation",
+              "Key": "linear-regression-implementation"
+            },
+            {
+              "label": "Model Evaluation Metrics",
+              "Key": "model-evaluation-metrics"
+            }
+          ],
+          "quiz": {
+            "label": "Supervised Learning Quiz",
+            "Key": "supervised-learning-quiz"
+          }
+        },
+        {
+          "topic_title": "Classification Algorithms",
+          "key": "classification-algorithms",
+          "lectures": [
+            {
+              "label": "Logistic Regression Explained",
+              "Key": "logistic-regression-explained"
+            },
+            {
+              "label": "Decision Trees Basics",
+              "Key": "decision-trees-basics"
+            },
+            {
+              "label": "Model Training Process",
+              "Key": "model-training-process"
+            }
+          ],
+          "quiz": {
+            "label": "Classification Quiz",
+            "Key": "classification-quiz"
+          }
+        },
+        {
+          "topic_title": "Unsupervised Learning",
+          "key": "unsupervised-learning",
+          "lectures": [
+            {
+              "label": "Introduction to Clustering",
+              "Key": "introduction-to-clustering"
+            },
+            {
+              "label": "K-Means Algorithm",
+              "Key": "k-means-algorithm"
+            },
+            {
+              "label": "Dimensionality Reduction Concepts",
+              "Key": "dimensionality-reduction-concepts"
+            }
+          ],
+          "quiz": {
+            "label": "Unsupervised Learning Quiz",
+            "Key": "unsupervised-learning-quiz"
+          }
+        }
+      ],
+      "key": "core-machine-learning-algorithms"
+    },
+    {
+      "week_number": 3,
+      "week_title": "Practical Applications & Next Steps",
+      "topics": [
+        {
+          "topic_title": "Real-world ML Implementation",
+          "key": "real-world-ml-implementation",
+          "lectures": [
+            {
+              "label": "Building an End-to-End ML Pipeline",
+              "Key": "building-an-end-to-end-ml-pipeline"
+            },
+            {
+              "label": "Common Pitfalls in ML Projects",
+              "Key": "common-pitfalls-in-ml-projects"
+            },
+            {
+              "label": "Model Deployment Basics",
+              "Key": "model-deployment-basics"
+            }
+          ],
+          "quiz": {
+            "label": "Implementation Quiz",
+            "Key": "implementation-quiz"
+          }
+        },
+        {
+          "topic_title": "Advancing Your ML Skills",
+          "key": "advancing-your-ml-skills",
+          "lectures": [
+            {
+              "label": "Introduction to Neural Networks",
+              "Key": "introduction-to-neural-networks"
+            },
+            {
+              "label": "Exploring Popular ML Libraries",
+              "Key": "exploring-popular-ml-libraries"
+            },
+            {
+              "label": "Choosing Your Next Learning Path",
+              "Key": "choosing-your-next-learning-path"
+            }
+          ],
+          "quiz": {
+            "label": "Advanced Concepts Quiz",
+            "Key": "advanced-concepts-quiz"
+          }
+        },
+        {
+          "topic_title": "Final Project Workshop",
+          "key": "final-project-workshop",
+          "lectures": [
+            {
+              "label": "Project Requirements Analysis",
+              "Key": "project-requirements-analysis"
+            },
+            {
+              "label": "Data Collection & Preparation",
+              "Key": "data-collection-preparation"
+            },
+            {
+              "label": "Model Building & Evaluation",
+              "Key": "model-building-evaluation"
+            }
+          ],
+          "quiz": {
+            "label": "Project Checkpoint",
+            "Key": "project-checkpoint"
+          }
+        }
+      ],
+      "key": "practical-applications-next-steps"
+    }
+  ],
+  "final_assessment": {
+    "label": "Complete Machine Learning Project with Report",
+    "Key": "complete-machine-learning-project-with-report"
+  },
+  "totalLectures": 27,
+  "totalQuizzes": 9
+}
 
 export default function AssistantPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  // tab type
+  const [tab, setTab] = useState('');
+
+  useEffect(() => {
+    if (!tabParam)
+      setTab('assistant');
+    else
+      setTab(tabParam);
+  }, [tabParam]);
+
   const [messages, setMessages] = useState<Record<string, any>[] | null>([]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -24,33 +275,37 @@ export default function AssistantPage() {
     }
   };
 
+  useEffect(() => {
+    setMessages([{}])
+  }, [])
+
   return (
-    <div className="flex-1 flex flex-col mt-2 sm:mt-4">
+    <React.Fragment>
       {/* Chat Content */}
       <div className="flex-1 flex flex-col">
         <ScrollArea className="flex-1 px-3 sm:px-4 py-4 sm:py-6">
-          <div
-            ref={scrollAreaRef}
-            className="max-w-4xl mx-auto space-y-6 sm:mt-12"
-          >
+          <div ref={scrollAreaRef} className="max-w-4xl mx-auto space-y-6 sm:mt-12 mt-30">
             {/* Assistant Welcome */}
             {messages?.length === 0 && (
               <div className="flex justify-center sm:justify-start mt-6 sm:mt-12 px-3 sm:px-6">
-  <div className="flex gap-3 w-full max-w-[95%] sm:max-w-[80%]">
-    <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[8vh] sm:mt-[12vh] lg:mt-[14vh]">
-      <p className="whitespace-pre-wrap text-[2.9rem] sm:text-5xl lg:text-7xl font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text text-center sm:text-left leading-snug">
-        Hello Harsh !
-      </p>
-      <p className="whitespace-pre-wrap text-[1.315rem] sm:text-xl lg:text-2xl mt-3 text-center sm:text-left text-muted-foreground">
-        I'm your AI Assistant!
-      </p>
-    </div>
-  </div>
-</div>
+                <div className="flex gap-3 w-full max-w-[95%] sm:max-w-[80%]">
+                  <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[8vh] sm:mt-[12vh] lg:mt-[14vh]">
+                    <p className="whitespace-pre-wrap text-[2.9rem] sm:text-5xl lg:text-7xl font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text text-center sm:text-left leading-snug">
+                      Hello Harsh !
+                    </p>
+                    <p className="whitespace-pre-wrap text-[1.315rem] sm:text-xl lg:text-2xl mt-3 text-center sm:text-left text-muted-foreground">
+                      I'm your AI Assistant!
+                    </p>
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* Typing Indicator */}
             {isTyping && <TypingIndicator />}
+
+            {/* Message boxes */}
+            <CourseAIBubble message={{ content: mockData }} />
 
             <div ref={messagesEndRef} />
           </div>
@@ -58,58 +313,65 @@ export default function AssistantPage() {
 
         {/* Input Area */}
         <div
-          className={`transition-all duration-500 ${
-            messages?.length === 0
-              ? "flex-2 flex items-start justify-start"
-              : "sticky bottom-2 sm:bottom-4"
-          }`}
+          className={`transition-all duration-500 ${messages?.length === 0
+            ? "flex-2 flex items-start justify-start"
+            : "sticky bottom-0"
+            }`}
         >
           <div className="bg-background/80 w-full backdrop-blur-sm">
-            <div
-              className={`max-w-4xl w-full mx-auto px-2 sm:px-4 ${
-                messages?.length === 0 ? "py-0" : "py-3 sm:py-5"
-              }`}
-            >
-              <div className="flex items-end sm:items-center justify-center linear-background p-2 sm:p-3 rounded-[10px] gap-2 sm:gap-3">
-  {/* Input Box */}
-  <div className="flex-1 relative rounded-[10px] transition-colors p-2 sm:p-4 linear-background min-h-[60px] sm:min-h-[80px]">
-    <textarea
-      ref={textareaRef}
-      value={inputValue}
-      onChange={(e) => setInputValue(e.target.value)}
-      onKeyDown={handleKeyPress}
-      placeholder="Ask me anything about your courses..."
-      className="w-full resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 sm:p-3 bg-transparent leading-relaxed"
-      disabled={isTyping}
-    />
+            <div className={`max-w-4xl w-full mx-auto px-2 sm:px-4 ${messages?.length === 0 ? "py-0" : "py-1"}`}>
+              <div className="flex items-end justify-center p-2 sm:p-3 rounded-[10px] gap-2 sm:gap-3">
+                {/* Input Box */}
+                <div className="flex-1 relative rounded-[10px] transition-colors p-2 linear-background">
+                  <textarea
+                    ref={textareaRef}
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={handleKeyPress}
+                    placeholder={tab === "course" ? "Type to start learning from today" : "Ask me anything about your courses..."}
+                    className="w-full resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 bg-transparent leading-relaxed"
+                    disabled={isTyping}
+                  />
 
-    {/* Action Buttons */}
-    <div className="flex items-center gap-3 mt-2 sm:mt-3 flex-wrap">
-      <button className="h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center">
-        <Plus className="w-5 h-5 sm:w-5 sm:h-5" />
-      </button>
-      <button className="h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center">
-        <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
-      </button>
-    </div>
-  </div>
+                  {/* Action Buttons */}
+                  <div className="flex items-center gap-1 mt-1 flex-wrap">
+                    <button
+                      className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'course' && 'bg-primary/20')}
+                      data-tooltip-id="assistant-tooltip"
+                      data-tooltip-content={'New course'}
+                      onClick={() => tab !== 'course' && router.push('/assistant?tab=course')}
+                    >
+                      <Plus className="w-5 h-5 sm:w-5 sm:h-5" />
+                    </button>
+                    <button
+                      className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'assistant' && 'bg-primary/20')}
+                      data-tooltip-id="assistant-tooltip"
+                      data-tooltip-content={'Course follow up'}
+                      onClick={() => tab !== 'assistant' && router.push('/assistant?tab=assistant')}
+                    >
+                      <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
+                    </button>
+                  </div>
+                </div>
 
-  {/* Send Button */}
-  <Button
-    onClick={handleSendMessage}
-    disabled={!inputValue.trim() || isTyping}
-    className="h-[109px] sm:h-[80px] lg:h-[100px] w-[42px] sm:w-[50px] lg:w-[56px] rounded-[10px] flex justify-center items-center bg-red-600"
-  >
-    <ArrowUpFromDot className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7" />
-  </Button>
-</div>
+                {/* Send Button */}
+                <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isTyping} className="w-[50px] h-[50px] rounded-full">
+                  <ArrowUpFromDot className="w-8 h-8" strokeWidth={3} />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+
+      <Tooltip
+        id="assistant-tooltip"
+        place="bottom"
+        delayShow={1000}
+      />
+    </React.Fragment>
   );
-}
+};
 
 const TypingIndicator = () => (
   <div className="flex justify-start">
@@ -142,3 +404,107 @@ const UserChatBox = ({ message }: { message: Record<string, any> }) => (
     </div>
   </div>
 );
+
+// course gen AI response
+const CourseAIBubble = ({ message }: { message: Record<string, any> }) => {
+  const courseData = message.content;
+  const courseMap = message.content.weeks;
+  // handle course map
+  const [openWeek, setOpenWeek] = useState(false);
+  const [openTopic, setOpenTopic] = useState(false);
+
+  return (
+    <div>
+      <h5 className="text-[var(--text-light)] mb-3 italic">Your course is ready!</h5>
+      {/* course details  */}
+      <div className="mb-8">
+        <div className="flex items-center gap-4 mb-4">
+          <h5 className="font-bold text-2xl">
+            {courseData?.course_title}
+          </h5>
+        </div>
+        <p className="mb-4 text-muted-foreground">{courseData.course_description}</p>
+        <div className="flex flex-wrap gap-4 items-center">
+          <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+            <BookOpenText className="w-5 h-5 text-purple-500" />
+            <span className="font-medium">Duration:</span>
+            <span className="font-semibold text-purple-700">{courseData?.duration_weeks} weeks</span>
+          </div>
+          <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+            <NotebookText className="w-5 h-5 text-pink-500" />
+            <span className="font-medium">{courseData?.totalLectures} lectures</span>
+            <span className="mx-1 text-gray-400">|</span>
+            <GraduationCap className="w-5 h-5 text-red-500" />
+            <span className="font-medium">{courseData?.totalQuizzes} quizzes</span>
+          </div>
+          <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+            <Sparkles className="w-5 h-5 text-yellow-500" />
+            <span className="font-medium">Level:</span>
+            <Badge className="bg-gradient-to-r from-purple-400 to-pink-400 text-white shadow">{courseData?.level}</Badge>
+          </div>
+        </div>
+      </div>
+      {/* Week details  */}
+      <div className="mb-10">
+        <h5 className="mb-3">Your course map: </h5>
+        <div className="bg-[var(--card)]">
+          {courseMap.map((week: Record<string, any>, index: number) => (
+            <div key={index} className="bg-[var(--primary-transparent)] border-b border-border overflow-hidden last:border-0">
+              {/* week component */}
+              <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenWeek(prev => prev === week.key ? null : week.key)}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-[var(--primary)] text-lg">Week {week.week_number}</div>
+                  <ChevronDown size={15} className={cn(week.key === openWeek ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
+                </div>
+                <div className="line-clamp-1">Error handeling and others.</div>
+              </div>
+
+              <div className={cn(week.key === openWeek ? 'max-h-[100em]' : 'max-h-[0em]', 'transition-all duration-400')}>
+                {week.topics.map((topic: Record<string, any>, index2: number) => (
+                  <div key={index2} className=" bg-[var(--card)] mb-1 cursor-pointer overflow-hidden">
+                    {/* topic component */}
+                    <div key={index2} className="flex justify-between gap-2 p-3 hover-active-effect" onClick={() => setOpenTopic(prev => prev === topic.key ? null : topic.key)}>
+                      <div className="flex gap-2">
+                        <span><NotebookText size={18} color="var(--primary)" /></span>
+                        <div className="line-clamp-2">{topic.topic_title}</div>
+                      </div>
+                      <ChevronDown size={15} className={cn(topic.key === openTopic ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
+                    </div>
+
+                    <div className={cn(topic.key === openTopic ? 'max-h-[100em] pb-3' : 'max-h-[0em]', 'transition-all duration-400')}>
+                      {/* Lecture component  */}
+                      {topic.lectures.map((lecture: Record<string, any>, index3: number) => (
+                        <div key={lecture.Key || index3} className="flex items-center gap-2 p-3 hover-active-effect hover:bg-[#5820c01e]">
+                          <span className="flex items-center justify-center w-6 h-6">
+                            <BookOpenText className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                          </span>
+                          <h5 className="line-clamp-2">{lecture.label}</h5>
+                        </div>
+                      ))}
+                      {/* Quiz component */}
+                      <div className="flex items-center gap-2 p-3 hover-active-effect hover:bg-[#5820c01e]">
+                        <span className="flex items-center justify-center w-6 h-6">
+                          <GraduationCap className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                        </span>
+                        <h5 className="text-md line-clamp-2">{topic.quiz.label}</h5>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button>
+          <span>Continue to Course</span>
+          <NotebookText size={15} />
+        </Button>
+        <Button variant="outline">
+          <span>Modify course</span>
+        </Button>
+      </div>
+    </div>
+  )
+}

@@ -5,13 +5,14 @@ import OpenAI from "openai";
 import { ApiResponse } from "../utils/response-handler";
 import { ApiError } from "../utils/error-handler";
 import { generateCourseKey } from "../utils/generate-key";
-import { Course, CourseGenMessage, CourseGenRoom } from "../models/course.model";
+import { Course } from "../models/course.model";
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import { ChatOpenAI } from "@langchain/openai";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableSequence } from "@langchain/core/runnables";
 import { StructuredOutputParser } from "langchain/output_parsers";
+import { ChatMessage, ChatRoom } from "../models/assistant.model";
 
 
 // configure langchain with deepseek
@@ -231,16 +232,16 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
   // create the course generation room
   let room;
   if (roomId)
-    room = await CourseGenRoom.findById(roomId);
+    room = await ChatRoom.findById(roomId);
   else {
-    room = await CourseGenRoom.create({
+    room = await ChatRoom.create({
       userId,
       title: courseMap.course_title
     });
   }
 
   // create the user message using prompt
-  await CourseGenMessage.create({
+  await ChatMessage.create({
     roomId: room._id,
     userId,
     content: {
@@ -250,7 +251,7 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
   });
 
   // create the ai response with course map
-  await CourseGenMessage.create({
+  await ChatMessage.create({
     roomId: room._id,
     userId,
     content: {
@@ -288,7 +289,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
   const { map, roomId, messageId } = await req.json();
 
   // get course map from message if not provided
-  const message = await CourseGenMessage.findById(messageId);
+  const message = await ChatMessage.findById(messageId);
   let courseMap = map || message?.content?.courseMap;
   // validate course map
   if (!courseMap || !courseMap.weeks || courseMap.weeks.length === 0) {
@@ -359,7 +360,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
   };
 
   // update course generation room
-  await CourseGenRoom.findByIdAndUpdate(roomId, {
+  await ChatRoom.findByIdAndUpdate(roomId, {
     isCourseActive: true,
     activeCourseId: course._id
   },
@@ -367,7 +368,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
   );
 
   // update course generation message
-  await CourseGenMessage.findByIdAndUpdate(messageId, {
+  await ChatMessage.findByIdAndUpdate(messageId, {
     isMapUsed: true
   }, { new: true });
 
@@ -379,7 +380,7 @@ export const updateCourse = asyncHandler(async (req: NextRequest, context: Middl
   const userId = context?.userId!;
   const { courseId, map, messageId } = await req.json();
   // get course map from message if not provided
-  const message = await CourseGenMessage.findById(messageId);
+  const message = await ChatMessage.findById(messageId);
   const courseMap = map || message?.content?.courseMap;
   // validate course map
   if (!courseId || !courseMap) {

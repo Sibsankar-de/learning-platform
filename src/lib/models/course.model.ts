@@ -1,51 +1,5 @@
 import mongoose, { Schema, models } from "mongoose";
 
-// Course Generation Room Schema
-const courseGenRoomSchema = new Schema({
-    userId: {
-        type: mongoose.Types.ObjectId,
-        ref: "User",
-        required: true
-    },
-    title: {
-        type: String
-    },
-    isCourseActive: {
-        type: Boolean,
-        default: false
-    },
-    activeCourseId: {
-        type: mongoose.Types.ObjectId,
-        ref: "Course"
-    }
-}, { timestamps: true });
-
-// Course Generation Message Schema
-const courseGenMessageSchema = new Schema({
-    roomId: {
-        type: mongoose.Types.ObjectId,
-        ref: "CourseGenRoom",
-        required: true
-    },
-    userId: {
-        type: mongoose.Types.ObjectId,
-        ref: "User",
-        required: true
-    },
-    content: {
-        type: Object,
-        required: true
-    },
-    isAIResponse: {
-        type: Boolean,
-        default: false
-    },
-    isMapUsed: {
-        type: Boolean,
-        default: false
-    },
-}, { timestamps: true });
-
 // points breakdown schema
 const pointsBreakdownSchema = new Schema({
     label: {
@@ -209,11 +163,5 @@ if (process.env.NODE_ENV === 'development' && models.CourseGenMessage) {
 }
 
 const Course = models.Course || mongoose.model('Course', courseSchema);
-const CourseGenRoom = models.CourseGenRoom || mongoose.model('CourseGenRoom', courseGenRoomSchema);
-const CourseGenMessage = models.CourseGenMessage || mongoose.model('CourseGenMessage', courseGenMessageSchema);
 
-export {
-    Course,
-    CourseGenRoom,
-    CourseGenMessage
-}
+export { Course };
