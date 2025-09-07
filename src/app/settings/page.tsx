@@ -1,9 +1,8 @@
 
 import { redirect } from 'next/navigation';
 
-const MainPage = () => {
-
-    redirect('/settings/general') // Redirect to the general settings page
+const settingsPage = () => {
+    <div className='hidden'></div>
 }
 
-export default MainPage;
+export default settingsPage;

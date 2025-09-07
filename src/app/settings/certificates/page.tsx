@@ -90,36 +90,36 @@ const CertificatePage = () => {
 
 const CertificateItem = ({ certificate }: { certificate: Record<string, any> }) => {
     return (
-        <div className='flex items-center justify-between p-4 border-2 border-[var(--secondary)] rounded-lg mb-4'>
+        <div className='flex items-center p-4 border-2 border-[var(--secondary)] rounded-lg mb-4 gap-4'>
             {/* certificate info */}
-            <div className='flex items-center gap-4'>
-                <div className='text-[var(--primary)]'>
-                    <Award size={36} strokeWidth={1.25} />
-                </div>
+            <div className='text-[var(--primary)]'>
+                <Award size={36} strokeWidth={1.25} />
+            </div>
+            <div className='flex items-center gap-4 justify-between w-full max-sm:flex-col max-sm:items-start'>
                 <div>
                     <h3 className='text-md font-semibold mb-0.75'>
                         {certificate.title}
                     </h3>
-                    <div className='text-md text-[var(--primary)] font-semibold flex items-center gap-1'>Issued On: <span><CalendarDays size={15} /></span> {certificate.issueDate}</div>
+                    <div className='text-sm text-[var(--primary)] font-semibold flex items-center gap-1'>Issued On: <span><CalendarDays size={15} /></span> {certificate.issueDate}</div>
                 </div>
-            </div>
-            {/* Download and Share Options */}
-            <div className='flex items-center gap-4'>
-                <div>
-                    <Button variant="outline" className='!border-2'>
-                        <span>
-                            <Download size={17} />
-                        </span>
-                        <span>Download</span>
-                    </Button>
-                </div>
-                <div>
-                    <Button variant="outline" className='!border-2'>
-                        <span>
-                            <Share size={17} />
-                        </span>
-                        <span>Share</span>
-                    </Button>
+                {/* Download and Share Options */}
+                <div className='flex items-center gap-2 text-sm'>
+                    <div>
+                        <Button variant="outline" className='!border-2'>
+                            <span>
+                                <Download size={17} />
+                            </span>
+                            <span>Download</span>
+                        </Button>
+                    </div>
+                    <div>
+                        <Button variant="outline" className='!border-2'>
+                            <span>
+                                <Share size={17} />
+                            </span>
+                            <span>Share</span>
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>
