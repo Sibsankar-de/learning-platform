@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FaPlus } from "react-icons/fa";
-import { CourseCard } from "@/components/ui/CourseCard";
+import { CourseCard } from "@/components/CourseCard";
 import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
 
@@ -102,15 +102,15 @@ export default function Home() {
           Add New Course
         </Button>
       </div> */}
-      <div className="rounded-lg p-10 w-full primary-grad">
-        <div className="mb-7">
+      <div className="rounded-lg p-10 w-full primary-grad  max-sm:p-5">
+        <div className="mb-7 max-md:mb-10">
           <h1 className="text-4xl font-medium mb-2">Good Morning, <span className="text-[var(--primary)]">Sibsankar</span></h1>
           <h4 className="text-[var(--primary)] text-xl">What are we learning today?</h4>
         </div>
         {/* previous Course continuation */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
           <Button><span><CirclePlay /></span><span>Continue Learning</span></Button>
-          <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200">
+          <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200 max-md:text-sm">
             <Clock size={16} className="mr-2" />
             <div className="flex items-center">
               <span>Next</span>

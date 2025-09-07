@@ -211,7 +211,7 @@ html {
 
 @media screen and (max-width: 640px) {
   .page-container {
-    width: 93%;
+    width: 95%;
     max-width: 640px;
   }
 

@@ -2,7 +2,7 @@
 
 import clsx from 'clsx'
 import React from 'react'
-import { Button } from './Button'
+import { Button } from './ui/Button'
 import { CalendarDays, CirclePlay, Dot, ShieldCheck, SkipForward } from "lucide-react";
 import { useRouter } from 'next/navigation'
 
@@ -17,8 +17,8 @@ type Course = {
 }
 
 export const CourseCard = ({ id, title, thumbnail, startDate, progress, isCompleted = progress === 100 }: Course) => {
-    
-const router = useRouter()
+
+    const router = useRouter()
     return (
         <div className={clsx("bg-[var(--card)] flex items-center gap-4 rounded-lg p-4 w-full", "hover: shadow-md hover:brightness-110")}>
             {/* thumbnail */}
@@ -31,16 +31,16 @@ const router = useRouter()
             </div>
 
             <div className={clsx("flex flex-col justify-center gap-1 w-full")}>
-                <div className={clsx("flex justify-between items-center")}>
+                <div className={clsx("flex justify-between items-center max-sm:flex-col max-sm:items-start gap-2")}>
                     <div>
-                        <h3>{title}</h3>
+                        <h3 className='text-lg font-semibold line-clamp-2'>{title}</h3>
                         <div className='flex items-center text-gray-400'>
                             <div className="text-sm text-gray-400 flex gap-2 items-center">
                                 <CalendarDays size={"1em"} />
                                 <span>{startDate}</span>
                             </div>
-                            <Dot />
-                            <div className='flex items-center gap-2 text-sm text-gray-400'>
+                            <Dot className='max-sm:hidden'/>
+                            <div className='flex items-center gap-2 text-sm text-gray-400 line-clamp-1 max-sm:hidden'>
                                 {/* next topicName */}
                                 <SkipForward size={15} />
                                 <span>Next Topic Title</span>
@@ -50,17 +50,13 @@ const router = useRouter()
                     {/* Continue Learning or view certificate */}
                     <div>
                         {!isCompleted ?
-                            (<Button onClick={()=>router.push(`/course/${title}`)}>
+                            (<Button onClick={() => router.push(`/course/${title}`)}>
                                 <CirclePlay />
-                                <span >
-                                    Continue
-                                </span>
+                                <span >Continue</span>
                             </Button>)
                             : <Button>
                                 <ShieldCheck />
-                                <span >
-                                    View Certificate
-                                </span>
+                                <span >View Certificate</span>
                             </Button>}
                     </div>
                 </div>
