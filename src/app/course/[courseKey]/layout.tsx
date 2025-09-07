@@ -406,7 +406,9 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                 }
             </React.Fragment>
 
-            {children}
+            <div className="flex-1 p-6 overflow-y-auto">
+    {children}
+  </div>
         </div >
     )
 }
