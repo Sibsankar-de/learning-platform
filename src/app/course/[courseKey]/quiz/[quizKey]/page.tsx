@@ -8,11 +8,10 @@ export default function QuizPage() {
   const duration = 30; 
 
   return (
-    <div className=" w-screen my-auto">
+   <div className="h-screen relative">
+  <div className="absolute top-[50vh] left-1/2 -translate-x-1/2 -translate-y-1/2">
+    <Card className="lg:w-[60vw] w-[90vw] lg:p-10">
 
-      {/* Start Quiz Card */}
-      <div className=" mx-auto ">
-        <Card className=" lg:w-[60vw] w-[90vw] mx-auto lg:p-10  ">
           <CardHeader className="text-start">
             <CardTitle className="lg:text-4xl text-2xl ">React Fundamentals Assessment</CardTitle>
             <p className="text-muted-foreground mt-2">
@@ -25,7 +24,7 @@ export default function QuizPage() {
                 <div className="flex items-center justify-center mb-2">
                   <BookOpen className="w-6 h-6 text-primary" />
                 </div>
-                <p className="text-sm text-muted-foreground">Questions</p>
+                <p className="text-sm text-muted-foreground">Questions</p>  
                 <p className="text-xl">{totalQuestions}</p>
               </div>
               <div className="p-8 bg-primary/10 rounded-lg
