@@ -20,15 +20,15 @@ const sessionSchema = new Schema({
             type: String,
             default: ""
         },
+        osVersion: {
+            type: String,
+            default: ""
+        },
         browserName: {
             type: String,
             default: ""
         },
         browserVersion: {
-            type: String,
-            default: ""
-        },
-        osVersion: {
             type: String,
             default: ""
         },

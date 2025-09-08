@@ -1,0 +1,135 @@
+"use client";
+
+import axios from 'axios';
+import { useRouter } from 'next/navigation';
+import React, { createContext, useEffect, useState } from 'react'
+import { toast } from 'react-toastify';
+
+interface AuthContextType {
+    user: Record<string, any> | null;
+    setUser: (user: Record<string, any> | null) => void;
+    isAuthenticated: boolean | null;
+    useLogin: (userData: Record<string, any>, redirectUri: string) => void;
+    useSignup: (userData: Record<string, any>, redirectUri: string) => void;
+    useLogout: () => void;
+    isLoading: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+    const router = useRouter();
+    const [user, setUser] = useState<Record<string, any> | null>(null);
+    const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+
+    // check for authentication
+    useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                await axios.get('/api/user/check-auth')
+                    .then(res => {
+                        setIsAuthenticated(res.data.data.isAuthenticated);
+                    })
+            } catch (error) {
+                setIsAuthenticated(false);
+            }
+        };
+        checkAuth();
+    }, []);
+
+    // fetch user
+    const fetchUser = async () => {
+        try {
+            await axios.get('/api/user/current-user')
+                .then((res) => {
+                    const userObj = res.data?.data;
+                    setUser(userObj);
+                })
+        } catch (error) {
+
+        }
+    };
+    // fetch user after authentication check
+    useEffect(() => {
+        if (isAuthenticated)
+            fetchUser();
+    }, [isAuthenticated]);
+
+    // handle login
+    const useLogin = async (userData: Record<string, any>, redirectUri: string) => {
+        if (!userData) return;
+        setIsLoading(true);
+        try {
+            await axios.post('/api/user/login', userData)
+                .then((res) => {
+                    const isRedirectAllowed = res.data.data.redirectToHome;
+                    if (isRedirectAllowed) {
+                        router.push('/account/details?authBy=email');
+                    } else {
+                        window.location.href = `${window.location.origin}/${redirectUri}`;
+                    }
+                });
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                const status = error.response?.status as number;
+                if (status >= 400 && status < 500) toast.error(error.response?.data.message);
+            } else {
+                toast.error("Login failed! Please try again");
+            }
+        }
+        setIsLoading(false);
+    };
+
+    // handle register new
+    const useSignup = async (userData: Record<string, any>, redirectUri: string) => {
+        if (!userData) return;
+        setIsLoading(true);
+        try {
+            await axios.post('/api/user/register', userData)
+                .then(async (res) => {
+                    const loginData = {
+                        userKey: userData.email,
+                        ...userData
+                    }
+                    await useLogin(loginData, redirectUri);
+                });
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                const status = error.response?.status as number;
+                if (status >= 400 && status < 500) toast.error(error.response?.data.message);
+            } else {
+                toast.error("Signup failed! Please try again");
+            }
+        }
+        setIsLoading(false);
+    };
+
+    // const logout function
+    const useLogout = async () => {
+        setIsLoading(true);
+        try {
+            await axios.get('/api/user/logout')
+                .then(() => {
+                    window.location.reload();
+                })
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                const status = error.response?.status as number;
+                if (status >= 400 && status < 500) toast.error(error.response?.data.message);
+            } else {
+                toast.error("Logout failed! Please try again");
+            }
+        }
+        setIsLoading(false);
+    };
+
+
+    return (
+        <AuthContext.Provider value={{ user, setUser, isAuthenticated, useSignup, useLogin, useLogout, isLoading }}>
+            {children}
+        </AuthContext.Provider>
+    )
+};
+
+export default AuthContext;

@@ -1,29 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
-import { useRouter } from "next/navigation";
-import {
-  Mail,
-  Lock,
-} from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Mail, Lock } from "lucide-react";
 import { FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa";
+import { useDeviceDetails } from "@/hooks/device-details";
+import AuthContext from "@/contexts/authcontext";
+import { toast } from "react-toastify";
 
 function page() {
-  const [isLoading, setIsLoading] = useState(false);
-
   const router = useRouter();
+  // get redirect uri
+  const searchParam = useSearchParams();
+  const redirectUri = searchParam.get('redirect') || '';
 
+  // input handlers
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
+    userKey: "",
     password: "",
-    confirmPassword: "",
     agreeToTerms: false,
     rememberMe: false
   });
@@ -31,6 +29,35 @@ function page() {
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+
+  // get device details
+  const { deviceDetails, deviceId } = useDeviceDetails();
+
+
+  // handle login
+  const { useLogin, isLoading } = useContext(AuthContext)!;
+
+  const handleLogin = async () => {
+    if (!formData.userKey) {
+      toast.error("Email or username is required.");
+      return;
+    } else if (!formData.password) {
+      toast.error("Password is required.");
+      return;
+    }
+    if (!deviceId) return;
+
+    const payLoad = {
+      ...formData,
+      deviceId,
+      deviceDetails
+    }
+
+    await useLogin(payLoad, redirectUri);
+
+    return;
+  };
+
   return (
     <Card className="shadow-2xl border-0 bg-card/80 backdrop-blur-sm">
       <CardHeader className="text-center space-y-2">
@@ -93,8 +120,8 @@ function page() {
                 type="email"
                 placeholder="user@example.com"
                 className="pl-10"
-                value={formData.email}
-                onChange={(e) => handleInputChange("email", e)}
+                value={formData.userKey}
+                onChange={(e) => handleInputChange("userKey", e)}
                 placeHolderClass="ml-10"
                 required
               />
@@ -117,10 +144,7 @@ function page() {
             </div>
           </div>
 
-          <Button
-            className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center"
-            disabled={isLoading}
-          >
+          <Button className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center" disabled={isLoading} onClick={handleLogin}>
             {isLoading ? (
               <div className="flex items-center">
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>

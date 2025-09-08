@@ -6,6 +6,8 @@ import { Tooltip } from 'react-tooltip';
 import { RouterProvider } from "@/components/Router";
 import { ThemeProvider } from "next-themes";
 import { NotificationProvider } from "@/components/NotificationPanel";
+import { ToastContainer } from "react-toastify";
+import { AuthProvider } from "@/contexts/authcontext";
 
 
 const geistSans = Geist({
@@ -38,12 +40,23 @@ export default function RootLayout({
           defaultTheme="light" // Always start light
           enableSystem={true} // Ignore OS preference
         >
-          <NotificationProvider>
-            <RouterProvider>
-              <NavBar />
-              {children}
-            </RouterProvider>
-          </NotificationProvider>
+          <AuthProvider>
+            <NotificationProvider>
+              <RouterProvider>
+                {/* Navbar component  */}
+                <NavBar />
+
+                {children}
+
+                <ToastContainer
+                  position="top-center"
+                  hideProgressBar
+                  theme="dark"
+                  autoClose={3000}
+                />
+              </RouterProvider>
+            </NotificationProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
