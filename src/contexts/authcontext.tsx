@@ -23,6 +23,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
+
     // check for authentication
     useEffect(() => {
         const checkAuth = async () => {
@@ -32,11 +33,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                         setIsAuthenticated(res.data.data.isAuthenticated);
                     })
             } catch (error) {
+                if (axios.isAxiosError(error)) {
+                    const status = error.response?.status as number;
+                }
+
                 setIsAuthenticated(false);
             }
         };
-        checkAuth();
-    }, []);
+        if (user)
+            checkAuth();
+    }, [user]);
 
     // fetch user
     const fetchUser = async () => {
@@ -52,9 +58,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
     // fetch user after authentication check
     useEffect(() => {
-        if (isAuthenticated)
-            fetchUser();
-    }, [isAuthenticated]);
+        fetchUser();
+    }, []);
 
     // handle login
     const useLogin = async (userData: Record<string, any>, redirectUri: string) => {
@@ -63,11 +68,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         try {
             await axios.post('/api/user/login', userData)
                 .then((res) => {
+                    // pass if all details are filled
                     const isRedirectAllowed = res.data.data.redirectToHome;
                     if (isRedirectAllowed) {
-                        router.push('/account/details?authBy=email');
-                    } else {
                         window.location.href = `${window.location.origin}/${redirectUri}`;
+                    } else {
+                        router.push(`/account/details?authBy=email&redirect=${redirectUri || '/'}`);
                     }
                 });
         } catch (error) {

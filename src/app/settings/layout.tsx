@@ -31,6 +31,12 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         }
     }, [pathname]);
 
+    // redirect to general for large devices
+    useEffect(() => {
+        if (window.innerWidth > 768)
+            router.push('/settings/general')
+    }, []);
+
     return (
         <div className="page-container container max-lg:!max-w-[95%]">
             {/* Heading (scrolls away) */}

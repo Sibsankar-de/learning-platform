@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Button } from "./ui/Button";
 import { NotificationPanel, useNotifications } from "./NotificationPanel";
 import { Bell, Bot, Flame, LogIn, NotebookPen } from "lucide-react";
@@ -12,8 +12,15 @@ import { ProfileDropdown } from "./ProfileDropdown";
 import { Avatar } from "./ui/avatar";
 import { DropDown } from "./ui/dropDown";
 import { StreakCalendar } from "./ui/streakCalendar";
+import { AuthenticatedContainer } from "./ui/authenticated-container";
+import AuthContext from "@/contexts/authcontext";
+import { cn } from "./ui/utils";
 
 export const NavBar = () => {
+
+  // handle auth contexts
+  const { isAuthenticated } = useContext(AuthContext)!;
+
   const user = {
     profileImage: "",
     userName: "mr_sde",
@@ -22,17 +29,6 @@ export const NavBar = () => {
   };
 
   const router = useRouter();
-  const pathname = usePathname();
-  const firstSegment = pathname.split("/")[1];
-
-  const profileSrc = user.profileImage
-    ? user.profileImage
-    : user.gender === "female"
-      ? "/default-female.jpg"
-      : "/default-male.jpg";
-
-  const isNotificationPage = firstSegment === "notifications";
-  const isAssistant = firstSegment === "assistant";
 
   const { unreadCount } = useNotifications();
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -40,6 +36,8 @@ export const NavBar = () => {
   // Handle profile dropdown state
   const [profileDropdownState, setProfileDropdownState] = useState(false);
   const [streakDropdownState, setStreakDropdownState] = useState(false);
+
+
 
   return (
     <>
@@ -61,40 +59,35 @@ export const NavBar = () => {
         {/* Right Side Controls */}
         <div className="flex gap-4 max-sm:gap-2.5 items-center justify-center">
 
-          {/* Start New */}
-          <Button className="text-sm px-[20px] py-[10px] max-sm:hidden border-0">
-            Start New
-          </Button>
+          {/* Authenticated options  */}
+          <AuthenticatedContainer>
 
-          {/* Streak */}
-          <div>
-            <Button
-              variant="nav"
-              className="flex items-center gap-2 !px-2 !bg-[#77777740] "
-              onClick={() => setStreakDropdownState(!streakDropdownState)}
-            >
-              <span className="">
-                <Flame />
-              </span>
-              <span className="pr-1">{user.streak}</span>
+            {/* Start New */}
+            <Button className="text-sm px-[20px] py-[10px] max-sm:hidden border-0">
+              Start New
             </Button>
-            <StreakDropdown openState={streakDropdownState} onClose={() => setStreakDropdownState(false)} />
-          </div>
 
-          {/* Login Button */}
-          {/* <Button 
-                variant="outline" 
-                className="border-primary/20 hover:bg-primary/5 text-primary"
-                onClick={() => router.push("/auth")}
+            {/* Streak */}
+            <div>
+              <Button
+                variant="nav"
+                className="flex items-center gap-2 !px-2 !bg-[#77777740] "
+                onClick={() => setStreakDropdownState(!streakDropdownState)}
               >
-                <LogIn className="w-4 h-4 mr-2" />
-                Login
-              </Button> */}
+                <span className="">
+                  <Flame />
+                </span>
+                <span className="pr-1">{user.streak}</span>
+              </Button>
+              <StreakDropdown openState={streakDropdownState} onClose={() => setStreakDropdownState(false)} />
+            </div>
 
-          {/* AI Assistant */}
-          <NavOpt opt="assistant" onClick={() => router.push('/assistant')}>
-            <Bot />
-          </NavOpt>
+            {/* AI Assistant */}
+            <NavOpt opt="assistant" onClick={() => router.push('/assistant')}>
+              <Bot />
+            </NavOpt>
+
+          </AuthenticatedContainer>
 
           {/* Notification Button */}
           <Button
@@ -111,11 +104,12 @@ export const NavBar = () => {
           {/* Profile */}
           <div>
             <Button
-              className=" rounded-full overflow-hidden"
+              className={cn("rounded-full overflow-hidden", !isAuthenticated && "bg-[#70707039] !pr-3")}
               variant="nav"
               onClick={(e) => setProfileDropdownState(!profileDropdownState)}
             >
               <Avatar className="h-7.5 w-7.5" />
+              {!isAuthenticated && <span>Sign up</span>}
             </Button>
             <ProfileDropdown openState={profileDropdownState} onClose={() => setProfileDropdownState(false)} />
           </div>

@@ -26,6 +26,11 @@ function Input({ id, name, className, type = "text", placeholder, value, onChang
   const [inputType, setInputType] = useState<string>(type);
   const [showPassword, setShowPassword] = useState(false);
 
+  useEffect(() => {
+    if (value && value != input)
+      setInput(value);
+  }, [value]);
+
   const handleFocus = () => {
     setIsFocused(true);
   }
