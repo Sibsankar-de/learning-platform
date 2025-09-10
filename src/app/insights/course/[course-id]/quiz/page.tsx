@@ -60,7 +60,7 @@ export default function CourseInsight() {
         <div>
 
             {/* Attention - Lecture line chart */}
-            <PrimaryCard className='mt-12'>
+            <PrimaryCard className='mt-12 !max-md:p-4'>
                 <div className='mb-4'>
                     <div className='flex gap-4 items-center mb-2'>
                         <span className='text-[var(--primary)]'><ChartSpline /></span>
@@ -71,7 +71,7 @@ export default function CourseInsight() {
                 <AttentionLineChart data={attentionScoreData} />
             </PrimaryCard>
 
-            <div className='grid grid-cols-2 gap-6 mt-6'>
+            <div className='grid grid-cols-2  max-md:grid-cols-1 gap-6 mt-6'>
                 {/* Pie chart - doubts Analysis */}
                 <PrimaryCard className='!bg-transparent !p-0'>
                     <div className='mb-4'>
@@ -139,7 +139,7 @@ const CustomAttentionChartTooltip = ({ active, payload, label }: any) => {
 
     return (
         <div
-            className={`rounded-xl border px-4 py-3 shadow-lg ${bgColor}`}
+            className={`rounded-xl border px-4 py-3  max-sm:px-2 max-sm:py-1 shadow-lg ${bgColor}`}
         >
             <p className="text-sm font-semibold">{label}</p>
             <p className="text-sm">Attention Score: <span className="font-bold">{score}</span></p>
@@ -153,7 +153,7 @@ export const AttentionLineChart = ({ data }: { data: Record<string, any>[] }) =>
     return (
         <div className="w-full h-80">
             <ResponsiveContainer>
-                <LineChart data={data} margin={{ top: 20, right: 30, left: 10, bottom: 10 }}>
+                <LineChart data={data} margin={{  top: 10, right: 20, left: 0, bottom: 10  }}>
                     <CartesianGrid stroke={`var(--text-light)`} strokeDasharray="3 3" />
                     <XAxis dataKey="quiz" tickMargin={5} tick={false} />
                     <Label
@@ -328,7 +328,7 @@ export const DoubtsPieChart = ({ data }: { data: Record<string, any>[] }) => {
             </ResponsiveContainer>
 
             {/* Legend */}
-            <div className="flex h-auto item-start mb-4 items-center gap-6 text-lg text-[var(--text-ligh)] ">
+            <div className="flex flex-wrap h-auto item-start mb-4 items-center gap-6 text-lg  max-sm:text-sm text-[var(--text-ligh)] m-2 ">
                 {data.map((item) => (
                     <div key={item.name} className="flex items-center gap-2">
                         <span

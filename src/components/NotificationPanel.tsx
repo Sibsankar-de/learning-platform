@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect, createContext, useContext } from "react";
+import React, { useState, useRef, useEffect, createContext, useContext } from "react";
 import { Button } from "./ui/Button";
+import { Tooltip } from "react-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Avatar } from "./ui/avatar";
@@ -184,7 +185,7 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
       count: unreadCount,
     }
   ];
-  const [notificationTab,setNotificationTab] = useState<string>("all")
+  const [notificationTab, setNotificationTab] = useState<string>("all")
 
   return (
     <>
@@ -196,25 +197,42 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
       />
 
       <div
-  ref={panelRef}
-  className="
-    fixed top-0 right-0 h-full 
-    w-full sm:w-[80%] md:w-[70%] lg:max-w-md 
-    bg-background border-l border-border z-50 
-    shadow-2xl transition-all duration-300 ease-out opacity-0
-  "
-  style={{ display: 'none', transform: 'translateX(100%)' }}
->
+        ref={panelRef}
+        className="fixed top-0 right-0 h-full w-full sm:w-[80%] md:w-[70%] lg:max-w-md bg-background border-l border-border z-50 shadow-2xl transition-all duration-300 ease-out opacity-0"
+        style={{ display: 'none', transform: 'translateX(100%)' }}
+      >
         <Card className="h-full rounded-none border-0">
           <CardHeader className="border-b border-border">
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex -2 items-center gap-3">
                 <Bell className="w-5 h-5 text-primary" />
                 Notifications
                 {unreadCount > 0 && (
-                  <Badge variant="destructive" className="ml-2">
+                  <Badge variant="destructive" >
                     {unreadCount}
                   </Badge>
+                )}
+                {unreadCount > 0 && (
+                  <React.Fragment>
+                    <Button
+                      variant="outline"
+                      onClick={handleMarkAllAsRead}
+                      className="w-fit"
+                    >
+                      <span
+                        data-tooltip-id="notification-tooltip"
+                        data-tooltip-content="Mark All Read"
+                        className="flex"
+                      >
+                        <CheckCheck className="w-4 h-4 mr-2" />
+                      </span>
+                    </Button>
+                    <Tooltip
+                      id="notification-tooltip"
+                      place="bottom"
+                      delayShow={500}
+                    />
+                  </React.Fragment>
                 )}
               </CardTitle>
               <Button
@@ -225,48 +243,42 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
                 <X size={15} />
               </Button>
             </div>
-
-            {unreadCount > 0 && (
-              <Button
-                variant="outline"
-                onClick={handleMarkAllAsRead}
-                className="w-fit"
-              >
-                <CheckCheck className="w-4 h-4 mr-2" />
-                Mark All Read
-              </Button>
-            )}
           </CardHeader>
 
           <CardContent className="p-0 h-[calc(100vh-120px)] overflow-y-auto">
-  {/* notification toggle */}
-  <div className="px-2 sm:px-4 mb-4">
-    <Toggle
-      tabList={notificationTabs}
-      activeTab={notificationTab}
-      onToggle={(e) => setNotificationTab(e)}
-      className="w-full sm:w-[80%] md:w-[60%] lg:w-[50%] mx-auto"
-    />
-  </div>
+            {/* notification toggle */}
+            <div className="px-2 sm:px-4 mb-4">
+              <Toggle
+                tabList={notificationTabs}
+                activeTab={notificationTab}
+                onToggle={(e) => setNotificationTab(e)}
+                className="w-full sm:w-[80%] md:w-[60%] lg:w-[50%] mx-auto"
+              />
+            </div>
 
-              {/* Notifications list */}
-  {notifications.length > 0 ? (
-    <div className="divide-y divide-border">
-      {notifications.map((notification) => (
-        <NotificationItem key={notification.id} notification={notification} />
-      ))}
-    </div>
-  ) : (
-    <div className="flex flex-col items-center justify-center h-32 text-center p-4">
-      <Bell className="w-8 h-8 text-muted-foreground mb-2" />
-      <p className="text-sm text-muted-foreground">
-        No notifications yet
-      </p>
-    </div>
-  )}
-</CardContent>
+            {/* Notifications list */}
+            {notifications.length > 0 ? (
+              <div className="divide-y divide-border">
+                {notifications.map((notification) => (
+                  <NotificationItem key={notification.id} notification={notification} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-32 text-center p-4">
+                <Bell className="w-8 h-8 text-muted-foreground mb-2" />
+                <p className="text-sm text-muted-foreground">
+                  No notifications yet
+                </p>
+              </div>
+            )}
+          </CardContent>
         </Card>
       </div>
+      <Tooltip
+        id="notification-tooltip"
+        place="bottom"
+        delayShow={1000}
+      />
     </>
   );
 }
@@ -274,11 +286,11 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
 const NotificationItem = ({ notification }: { notification: Notification }) => {
   const getNotificationIcon = (type: string) => {
     switch (type) {
-      case "course": return <BookOpen className="w-4 h-4 text-blue-500" />;
-      case "achievement": return <Award className="w-4 h-4 text-yellow-500" />;
-      case "message": return <MessageCircle className="w-4 h-4 text-green-500" />;
-      case "system": return <Clock className="w-4 h-4 text-gray-500" />;
-      default: return <Bell className="w-4 h-4 text-primary" />;
+      case "course": return <BookOpen className="w-6 h-6 text-blue-500" />;
+      case "achievement": return <Award className="w-6 h-6 text-yellow-500" />;
+      case "message": return <MessageCircle className="w-6 h-6 text-green-500" />;
+      case "system": return <Clock className="w-6 h-6 text-gray-500" />;
+      default: return <Bell className="w-6 h-6 text-primary" />;
     }
   };
   return (
@@ -288,13 +300,11 @@ const NotificationItem = ({ notification }: { notification: Notification }) => {
     >
       <div className="flex items-start space-x-3">
         <div className="relative">
-          {notification.avatar ? (
-            <Avatar className="h-10 w-10" />
-          ) : (
-            <div className="flex items-center justify-center w-10 h-10 bg-muted rounded-full">
+          
+            <div className="flex items-center justify-center w-14 h-14 bg-muted rounded-full">
               {getNotificationIcon(notification.type)}
             </div>
-          )}
+          
           {!notification.isRead && (
             <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-background"></div>
           )}
