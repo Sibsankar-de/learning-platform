@@ -79,29 +79,34 @@ const courseNavOpts = [
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<string>("ongoing");
-   //greeting update
-    const [greeting, setGreeting] = useState("");
+  //greeting update
+  const [greeting, setGreeting] = useState("");
+  const [greetingMessage, setGreetingMessage] = useState("");
 
 
-     
 
-    // user context
-    const { user } = useContext(AuthContext)!;
 
-    // Setting Greetings
-    useEffect(() => {
-  const hours = new Date().getHours();
+  // user context
+  const { user } = useContext(AuthContext)!;
 
-  if (hours >= 5 && hours < 12) {
-    setGreeting("Good Morning , ");
-  } else if (hours >= 12 && hours < 18) {
-    setGreeting("Good Afternoon , ");
-  } else if (hours >= 18 && hours < 23) {
-    setGreeting("Good Evening , ");
-  } else {
-    setGreeting("Hello Night Learner , ");
-  }
-}, []);
+  // Setting Greetings
+  useEffect(() => {
+    const hours = new Date().getHours();
+
+    if (hours >= 5 && hours < 12) {
+      setGreeting("Good Morning, let’s make today count! , ");
+      setGreetingMessage("Let’s make today count!");
+    } else if (hours >= 12 && hours < 18) {
+      setGreeting("Good Afternoon , ");
+      setGreetingMessage("Greeting correction explanation");
+    } else if (hours >= 18 && hours < 23) {
+      setGreeting("Good Evening , ");
+      setGreetingMessage("Let’s wrap the day with growth");
+    } else {
+      setGreeting("Hello Night Learner , ");
+      setGreetingMessage("Knowledge shines brightest at night");
+    }
+  }, []);
 
 
   const filteredCourses = mockCourses.filter((course) =>
@@ -115,23 +120,12 @@ export default function Home() {
   return (
 
     <div className="page-container container mx-auto flex flex-col gap-6 my-6">
+      
       {/* Header */}
-      {/* <div className="flex justify-between items-center my-10">
-        <div>
-          <h1 className="text-3xl text-[var(--foreground)] mb-2">My Courses</h1>
-          <p className="text-[var(--accent)]">
-            Continue your learning journey or explore completed courses
-          </p>
-        </div >
-        <Button className="bg-primary hover:bg-[var(--primary)]/90 text-[var(--foreground)] px-4 py-2">
-          <Plus className="mr-1"/>
-          Add New Course
-        </Button>
-      </div> */}
       <div className="rounded-lg p-10 w-full primary-grad  max-sm:p-5">
         <div className="mb-7 max-md:mb-10">
- <h1 className="text-4xl font-medium mb-2"> {greeting}<span className="text-[var(--primary)]">{user?.fullName?.split(" ")[0]}</span> </h1>   
-        <h4 className="text-[var(--primary)] text-xl">What are we learning today?</h4>
+          <h1 className="text-4xl font-medium mb-2"> {greeting}<span className="text-[var(--primary)]">{user?.fullName?.split(" ")[0]}</span> </h1>
+          <h4 className="text-[var(--primary)] text-xl">{greetingMessage}</h4>
         </div>
         {/* previous Course continuation */}
         <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
