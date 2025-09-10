@@ -1,51 +1,34 @@
 "use client";
 
-import * as React from "react";
+import React, { useContext, useEffect, useState } from "react";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
 
 import { cn } from "./utils";
+import AuthContext from "@/contexts/authcontext";
+import { Loader } from "./loader";
 
-export function Avatar({ className, src }: { className?: string, src?: string }) {
-  const user = {
-    gender: "male"
-  }
-  const profileSrc = src
-    ? src
-    : user.gender === "female"
-      ? "/default-female.jpg"
-      : "/default-male.jpg";
+export function Avatar({ className, src }: { className?: string, src?: string | null }) {
+  const { user } = useContext(AuthContext)!;
+  const [profileSrc, setProfileSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    const imgSrc = src
+      ? src
+      : user?.avatar
+        ? user.avatar
+        : user?.gender === "female"
+          ? "/default-female.jpg"
+          : "/default-male.jpg";
+
+    setProfileSrc(imgSrc);
+
+  }, [user]);
+
   return (
-    <img src={profileSrc} alt="" className={cn('w-10 h-10 rounded-full', className)} draggable={false} />
+    profileSrc
+      ? <div><img src={profileSrc} alt="" className={cn('w-10 h-10 rounded-full', className)} draggable={false} /></div>
+      : <div className={cn('w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center', className)}>
+        <Loader size={20} />
+      </div>
   );
 }
-
-// function AvatarImage({
-//   className,
-//   ...props
-// }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
-//   return (
-//     <AvatarPrimitive.Image
-//       data-slot="avatar-image"
-//       className={cn("aspect-square size-full", className)}
-//       {...props}
-//     />
-//   );
-// }
-
-// function AvatarFallback({
-//   className,
-//   ...props
-// }: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
-//   return (
-//     <AvatarPrimitive.Fallback
-//       data-slot="avatar-fallback"
-//       className={cn(
-//         "bg-muted flex size-full items-center justify-center rounded-full",
-//         className,
-//       )}
-//       {...props}
-//     />
-//   );
-// }
-
-// export { Avatar, AvatarImage, AvatarFallback };

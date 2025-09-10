@@ -3,10 +3,8 @@
 import { Button } from "../../components/ui/Button";
 import { Card, CardContent } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { Avatar } from "../../components/ui/avatar";
 import { Progress } from "../../components/ui/progress";
-
 import { useRouter } from "next/navigation";
 import {
   Award,
@@ -17,43 +15,19 @@ import {
   MapPin,
   Mail,
   Phone,
-  BookOpen,
-  Trophy,
-  Target,
   Star,
   Download,
   Eye,
   Clock,
   User,
   GraduationCap,
-  Code,
-  TrendingUp,
   Edit
 } from "lucide-react";
 import { Heatmap } from "@/components/Heatmap";
 import Toggle from "@/components/ui/toggle";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import AuthContext from "@/contexts/authcontext";
 
-
-// Mock user data
-const user = {
-  fullName: "Alex Johnson",
-  username: "alexj_dev",
-  email: "alex.johnson@example.com",
-  phone: "+1 (555) 123-4567",
-  location: "San Francisco, CA",
-  // bio: "Member since January 2021",
-  avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face",
-  joinDate: "January 2023",
-  stats: {
-    coursesCompleted: 12,
-    certificates: 8,
-    projects: 15,
-    totalHours: 245,
-    currentStreak: 42,
-    averageScore: 92
-  }
-};
 
 // Mock projects data
 const projects = [
@@ -167,6 +141,10 @@ const sampleData = [
 
 export default function ProfilePage() {
   const router = useRouter();
+
+  // user context
+  const { user } = useContext(AuthContext)!;
+
   // Toogle options
   const toogleOpts = [
     { key: 'projects', value: 'Projects' },
@@ -178,7 +156,7 @@ export default function ProfilePage() {
 
   return (
     <div className="page-container container min-h-screen max-w-7xl mx-auto py-3 sm:px-10">
-      {/* Hero Section */}
+      {/* Profile Section */}
       <div className="relative mb-8">
         <div className="p-8 md:p-12">
           <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
@@ -198,41 +176,44 @@ export default function ProfilePage() {
             {/* Profile Details */}
             <div className="flex-1 text-center md:text-left">
               <h1 className="text-4xl mb-1">
-                {user.fullName}
+                {user?.fullName}
               </h1>
-              <p className="text-primary mb-4 text-xl">@{user.username}</p>
+              <p className="text-primary mb-4 text-xl">@{user?.userName}</p>
 
               {/* Contact Info */}
               <div className="flex flex-wrap justify-center md:justify-start gap-3 mb-8">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
                   <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  {user.email}
+                  {user?.email}
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
                   <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  {user.phone}
+                  {user?.phoneNumber}
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
-                  <MapPin className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  {user.location}
-                </div>
+                {user?.address &&
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
+                    <MapPin className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                    {user?.address}
+                  </div>
+                }
               </div>
 
               {/* Quick Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="text-center p-4 rounded-xl bg-primary/5 border border-primary/10">
-                  <div className="text-2xl mb-1 text-primary">{user.stats.currentStreak}</div>
-                  <div className="text-sm text-muted-foreground">Day Streak</div>
-                </div>
-                <div className="text-center p-4 rounded-xl bg-green-500/5 border border-green-500/10">
-                  <div className="text-2xl mb-1 text-green-600">{user.stats.averageScore}%</div>
-                  <div className="text-sm text-muted-foreground">Avg Score</div>
-                </div>
-                <div className="text-center p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 md:col-span-1 col-span-2">
-                  <div className="text-2xl mb-1 text-blue-600">{user.stats.totalHours}h</div>
-                  <div className="text-sm text-muted-foreground">Learning Time</div>
-                </div>
-              </div>
+              {user?.stats &&
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="text-center p-4 rounded-xl bg-primary/5 border border-primary/10">
+                    <div className="text-2xl mb-1 text-primary">{user?.stats.currentStreak}</div>
+                    <div className="text-sm text-muted-foreground">Day Streak</div>
+                  </div>
+                  <div className="text-center p-4 rounded-xl bg-green-500/5 border border-green-500/10">
+                    <div className="text-2xl mb-1 text-green-600">{user?.stats.averageScore}%</div>
+                    <div className="text-sm text-muted-foreground">Avg Score</div>
+                  </div>
+                  <div className="text-center p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 md:col-span-1 col-span-2">
+                    <div className="text-2xl mb-1 text-blue-600">{user?.stats.totalHours}h</div>
+                    <div className="text-sm text-muted-foreground">Learning Time</div>
+                  </div>
+                </div>}
             </div>
           </div>
         </div>

@@ -23,7 +23,7 @@ export const verifyAuth = async (req: NextRequest, context: MiddlewareContext): 
         if (!user) throw new ApiError(402, "User not found");
 
         // validate sessions
-        if (!user.refreshTokens.some((item: Record<string, any>) => item.token === refreshToken)) throw new ApiError(404, "Session not found");
+        if (!user.sessions.some((item: Record<string, any>) => item.token === refreshToken)) throw new ApiError(404, "Session not found");
 
         return { ...context, userId: user._id }
     } catch (error) {

@@ -8,6 +8,7 @@ const INDEX_STORE_NAME = 'devices';
 export const useDeviceDetails = () => {
     const [deviceDetails, setDeviceDetails] = useState<Record<string, string> | null>(null);
     const [deviceId, setDeviceId] = useState<string>("");
+    const [countryDetails, setCountryDetails] = useState<Record<string, string> | null>(null)
 
     // setup the device id
     useEffect(() => {
@@ -50,19 +51,25 @@ export const useDeviceDetails = () => {
         setDeviceDetails(deviceObj);
     }, []);
 
-    // store the ip address
+    // store the ip address and country details
     useEffect(() => {
         if (!deviceDetails?.ipAddress) {
-            fetch("https://api.ipify.org?format=json")
-                .then(res => res.json())
-                .then(data => {
-                    const ip = data.ip;
+            axios.get("https://ipapi.co/json/")
+                .then(res => {
+                    const data = res.data;
+                    const ip = data?.ip || "";
+                    const countryName = data.country_name || "";
+                    const countryCode = data.country || "";
                     if (ip && deviceDetails) {
                         setDeviceDetails({ ...deviceDetails, ipAddress: ip })
                     }
+                    setCountryDetails({
+                        countryCode,
+                        countryName
+                    })
                 });
         }
     }, [deviceDetails]);
 
-    return { deviceDetails, deviceId };
+    return { deviceDetails, deviceId, countryDetails };
 }

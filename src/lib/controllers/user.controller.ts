@@ -12,9 +12,9 @@ import { sendMail } from "../utils/send-mail";
 
 
 // create user
-export const createUser = async ({ firstName, lastName, email, authBy = "email", ...others }: { firstName: string, lastName: string, email: string, authBy?: string, [key: string]: any }) => {
+export const createUser = async ({ firstName, lastName, email, password, authBy = "email", ...others }: { firstName: string, lastName: string, email: string, password: string, authBy?: string, [key: string]: any }) => {
     try {
-        if ([firstName, lastName, email].some(e => e === '')) throw new ApiError(400, "All fields are required");
+        if ([firstName, lastName, email, password].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
         const existedUser = await User.findOne({ email });
         if (existedUser) throw new ApiError(402, "User already exist");
@@ -25,6 +25,7 @@ export const createUser = async ({ firstName, lastName, email, authBy = "email",
             lastName,
             fullName: firstName + ' ' + lastName,
             email,
+            password,
             authBy,
             certificatePreferences: {
                 certificateName: firstName + ' ' + lastName,
@@ -35,6 +36,7 @@ export const createUser = async ({ firstName, lastName, email, authBy = "email",
 
         if (!newUser) throw new ApiError(401, "Failed to create user");
     } catch (error) {
+        console.error(error);
 
     }
 };
@@ -49,14 +51,12 @@ export const registerUserByEmail = asyncHandler(async (req: NextRequest) => {
     if (existedUser) throw new ApiError(402, "User already exist");
 
     // create new user
-    await createUser({ firstName, lastName, email, authBy: 'email' });
+    await createUser({ firstName, lastName, email, password, authBy: 'email' });
 
     // setup password
     const newUser = await User.findOne({ email });
     if (!newUser) throw new ApiError(401, "Failed to create user");
 
-    newUser.password = password;
-    await newUser.save({ validateBeforeSave: false });
 
     return NextResponse.json(new ApiResponse(200, {}, "User registered"));
 });
@@ -64,22 +64,22 @@ export const registerUserByEmail = asyncHandler(async (req: NextRequest) => {
 // add phone number and username
 export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { phoneNo, countryCode, userName, gender, countryName } = await req.json();
+    const { phoneNumber, countryCode, userName, gender, countryName, emailNotifications } = await req.json();
 
-    if ([phoneNo, countryCode, gender].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if ([phoneNumber, countryCode, gender, userName].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
     const user = await User.findById(userId);
     if (!user) throw new ApiError(402, "User not found");
-    if (!user.userName && !userName) throw new ApiError(400, "Username is required");
 
     // check for new email 
     const userByNewUserName = await User.findOne({ userName });
     if (userByNewUserName && user?.userName !== userName) throw new ApiError(402, "Username is already in use");
 
-    user.phoneNo = phoneNo;
+    user.phoneNumber = phoneNumber;
     user.countryCode = countryCode;
     user.country = countryName;
     user.gender = gender;
+    user.notificationOptions = { emailNotifications: emailNotifications || false };
     if (userName)
         user.userName = userName;
 
@@ -155,7 +155,7 @@ export const loginByEmail = asyncHandler(async (req: NextRequest) => {
         $or: [
             { email: userKey },
             { userName: userKey },
-            { phoneNo: userKey }
+            { phoneNumber: userKey }
         ]
     });
 
@@ -170,7 +170,7 @@ export const loginByEmail = asyncHandler(async (req: NextRequest) => {
 
     // check if user has phone number and username
     let isAllDetailsFilled = false;
-    if (user.phoneNo && user.userName) {
+    if (user.phoneNumber && user.userName) {
         isAllDetailsFilled = true;
     }
 
@@ -235,7 +235,7 @@ export const checkAuth = asyncHandler(async (req: NextRequest, context: Middlewa
     let isAuthenticated = false;
     const user = await User.findById(userId).select("-password -sessions");
 
-    if (!user.phoneNo || !user.userName) throw new ApiError(403, "User details are not complete. Please update your profile");
+    if (!user.phoneNumber || !user.userName) throw new ApiError(403, "User details are not complete. Please update your profile");
 
     if (userId) isAuthenticated = true;
 
@@ -245,8 +245,8 @@ export const checkAuth = asyncHandler(async (req: NextRequest, context: Middlewa
 // update user
 export const updateUser = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { email, userName, fullName, phoneNo, countryCode, gender } = await req.json();
-    if ([email, userName, fullName, phoneNo, countryCode].some(e => e == '')) throw new ApiError(402, "All fields are required");
+    const { email, userName, firstName, lastName, phoneNumber, countryCode, gender } = await req.json();
+    if ([email, userName, firstName, lastName, phoneNumber, countryCode, gender].some(e => e == '')) throw new ApiError(402, "All fields are required");
 
     // check for new email 
     const user = await User.findById(userId);
@@ -254,11 +254,22 @@ export const updateUser = asyncHandler(async (req: NextRequest, context: Middlew
         const userByNewEmail = await User.findOne({ email });
         if (userByNewEmail) throw new ApiError(402, "Email is already in use");
     }
+    // check for new user name
+    if (userName !== user.userName) {
+        const userByNewUsername = await User.findOne({ userName });
+        if (userByNewUsername) throw new ApiError(402, "Username is already in use");
+    }
 
     const updatedUser = await User.findByIdAndUpdate(userId, {
+        firstName,
+        lastName,
+        fullName: firstName + ' ' + lastName,
+        email,
         userName,
-        email
-    }, { new: true }).select("-password -refreshToken");
+        phoneNumber,
+        countryCode,
+        gender
+    }, { new: true }).select("-password -sessions");
 
     return NextResponse.json(new ApiResponse(200, updatedUser, "User details updated"));
 });
@@ -306,7 +317,7 @@ export const updateAvatar = asyncHandler(async (req: NextRequest, context: Middl
     user.avatar = uploadData.url;
     user.save({ validateBeforeSave: false });
 
-    return NextResponse.json(new ApiResponse(200, user, "Avatar updated"));
+    return NextResponse.json(new ApiResponse(200, { avatar: user.avatar }, "Avatar updated"));
 });
 
 // reset password
@@ -393,7 +404,7 @@ export const getCurrentUser = asyncHandler(async (req: NextRequest, context: Mid
     if (!user) if (!user) throw new ApiError(402, "User not authorised");
 
 
-    return NextResponse.json(new ApiResponse(200, user, "User fetched"));
+    return NextResponse.json(new ApiResponse(200, user.toObject(), "User fetched"));
 });
 
 // get all users list

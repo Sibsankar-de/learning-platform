@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   User,
   Phone,
@@ -15,23 +15,31 @@ import {
 } from "lucide-react";
 import { CountryCodeSelector } from "@/components/countryCodeSelector";
 import { GenderSelector } from "@/components/genderSelector";
+import axios from "axios";
+import { useDeviceDetails } from "@/hooks/device-details";
+import { toast } from "react-toastify";
 
-interface SocialAuthCompletePageProps {
-  provider?: "google" | "github" | "linkedin";
-}
 
-export default function SocialAuthCompletePage({ provider = "google" }: SocialAuthCompletePageProps) {
+export default function SocialAuthCompletePage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const provider = searchParams.get('authBy');
+  const redirectUri = searchParams.get('ridirect') || '';
+
+  // get country details
+  const { countryDetails } = useDeviceDetails();
 
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<Record<string, any>>({
-    username: "",
+    userName: "",
     gender: "",
     countryCode: "IN",
     phoneNumber: "",
     emailNotifications: true
   });
 
+
+  // provider icons
   const getProviderIcon = () => {
     switch (provider) {
       case "github":
@@ -62,27 +70,53 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
     }
   };
 
+  // provider names
   const getProviderName = () => {
     switch (provider) {
       case "github":
         return "GitHub";
       case "linkedin":
         return "LinkedIn";
-      default:
+      case "google":
         return "Google";
+      default:
+        return "Email";
     }
   };
 
+  // submit handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+
+    if (!formData.userName) {
+      toast.error("Username is required");
+      return;
+    } else if (!formData.gender || !formData.countryCode || !formData.phoneNumber) {
+      toast.error("All fields are required");
+      return;
+    } else if (formData.phoneNumber.length !== 10) {
+      toast.error("Phone number must contain 10 digits");
+      return;
+    }
+
 
     // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    try {
+      setIsLoading(true);
+      await axios.patch('/api/user/add-details', { ...formData, countryName: countryDetails?.countryName || "" })
+        .then(res => {
+          window.location.href = `${window.location.origin}/${redirectUri}`;
+        })
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status as number;
+        if (status >= 400 && status < 500) toast.error(error.response?.data.message);
+      } else {
+        toast.error("Account completion failed! Please try again");
+      }
+    }
 
     setIsLoading(false);
-    // Navigate to home page after successful completion
-    router.push("/");
   };
 
   const handleInputChange = (field: string, value: string | boolean) => {
@@ -99,35 +133,31 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
           <div className="p-2 bg-primary/10 rounded-lg">
             <CheckCircle className="w-6 h-6 text-primary" />
           </div>
-          <div className="p-2 bg-muted/50 rounded-lg">
+          {provider !== 'email' && <div className="p-2 bg-muted/50 rounded-lg">
             {getProviderIcon()}
-          </div>
+          </div>}
         </div>
         <div>
-          <CardTitle className="text-2xl text-foreground">
-            Complete Your Profile
-          </CardTitle>
-          <p className="text-muted-foreground mt-2">
+          <CardTitle className="text-2xl text-foreground">Complete Your Profile</CardTitle>
+          <p className="text-muted-foreground mt-2 text-sm">
             Successfully authenticated with {getProviderName()}. Please provide additional information to complete your account setup.
           </p>
         </div>
       </CardHeader>
 
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
           {/* Username */}
           <div className="space-y-2">
-            <Label htmlFor="username" className="text-foreground">
-              Username
-            </Label>
+            <Label htmlFor="username" className="text-foreground">Username</Label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-2" />
               <Input
                 id="username"
                 type="text"
                 placeholder="Enter your username"
-                value={formData.username}
-                onChange={(e) => handleInputChange("username", e)}
+                value={formData.userName}
+                onChange={(e) => handleInputChange("userName", e)}
                 className="pl-10"
                 placeHolderClass="ml-10"
                 required
@@ -143,9 +173,7 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
 
           {/* Phone Number */}
           <div className="space-y-2">
-            <Label htmlFor="phone" className="text-foreground">
-              Phone Number
-            </Label>
+            <Label htmlFor="phone" className="text-foreground">Phone Number</Label>
             <div className="flex gap-2">
               <CountryCodeSelector countryCode={formData.countryCode} onChange={(e) => handleInputChange("countryCode", e)} className="!h-12" />
               <div className="relative flex-1">
@@ -173,10 +201,7 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
                 onChange={(e) => handleInputChange("emailNotifications", e.target.checked)}
                 className="w-4 h-4 accent-indigo-500 border-gray-300 rounded cursor-pointer focus:ring-2 focus:ring-indigo-500"
               />
-              <label
-                htmlFor="emailNotifications"
-                className="text-foreground cursor-pointer flex items-center space-x-2"
-              >
+              <label htmlFor="emailNotifications" className="text-foreground cursor-pointer flex items-center space-x-2">
                 <span>Receive email notifications for more updates</span>
               </label>
             </div>
@@ -191,6 +216,7 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
             className="w-full h-12 justify-center"
             variant="primary"
             disabled={isLoading || Object.keys(formData).some((e: string) => formData[e] === "")}
+            onClick={handleSubmit}
           >
             {isLoading ? (
               <div className="flex items-center space-x-2">
@@ -204,13 +230,13 @@ export default function SocialAuthCompletePage({ provider = "google" }: SocialAu
         </form>
 
         {/* Provider indication */}
-        <div className="mt-6 pt-6 border-t border-border/50">
+        {provider !== 'email' && <div className="mt-6 pt-6 border-t border-border/50">
           <div className="flex items-center justify-center space-x-2 text-sm text-muted-foreground">
             <span>Authenticated via</span>
             {getProviderIcon()}
             <span>{getProviderName()}</span>
           </div>
-        </div>
+        </div>}
       </CardContent>
     </Card>
   );

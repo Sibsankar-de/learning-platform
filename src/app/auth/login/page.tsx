@@ -19,7 +19,7 @@ function page() {
   const redirectUri = searchParam.get('redirect') || '';
 
   // input handlers
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<string, any>>({
     userKey: "",
     password: "",
     agreeToTerms: false,
@@ -144,7 +144,11 @@ function page() {
             </div>
           </div>
 
-          <Button className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center" disabled={isLoading} onClick={handleLogin}>
+          <Button
+            className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center"
+            disabled={isLoading || Object.keys(formData).some((e: string) => formData[e] === "")}
+            onClick={handleLogin}
+          >
             {isLoading ? (
               <div className="flex items-center">
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
@@ -170,7 +174,7 @@ function page() {
             <Button
               variant="link"
               className="text-primary hover:underline p-0 h-auto text-sm"
-              onClick={() => router.push('/auth/signup')}
+              onClick={() => router.push(`/auth/signup?redirect=${redirectUri}`)}
             >
               Sign up
             </Button>

@@ -71,140 +71,139 @@ const socialLinkSchema = new Schema({
     }
 }, { _id: false });
 
-const userSchema = new Schema(
-    {
-        firstName: {
-            type: String,
-            required: true
-        },
-        lastName: {
-            type: String,
-            required: true
-        },
-        fullName: {
-            type: String,
-            required: true
-        },
-        userName: {
-            type: String,
-            unique: true,
-            sparse: true,
-        },
-        email: {
-            type: String,
-            required: true,
-            unique: true
-        },
-        avatar: {
-            type: String
-        },
-        countryName: {
-            type: String
-        },
-        countryCode: {
-            type: String
-        },
-        phoneNo: {
-            type: String,
-            unique: true,
-            sparse: true
-        },
-        gender: {
-            type: String,
-            enum: ['male', 'female', 'others']
-        },
-        address: {
-            type: Object
-        },
-        password: {
-            type: String,
-            required: true
-        },
-        authBy: {
-            type: String,
-            enum: ["email", "google", "github", "linkedin"],
-            default: "email"
-        },
-        isEmailVerified: {
-            type: Boolean,
-            default: false
-        },
-        isPhoneNoVerified: {
-            type: Boolean,
-            default: false
-        },
-        role: {
-            type: String,
-            default: "student"
-        },
-        courseIds: {
-            enrolled: {
-                type: [mongoose.Types.ObjectId],
-                default: []
-            },
-            completed: {
-                type: [mongoose.Types.ObjectId],
-                default: []
-            },
-            onGoing: {
-                type: [mongoose.Types.ObjectId],
-                default: []
-            }
-        },
-        preferences: {
-            audioLanguage: {
-                language_code: {
-                    type: String,
-                    default: "en-IN"
-                },
-                language_name: {
-                    type: String,
-                    default: "English"
-                }
-            },
-            playbackSpeed: {
-                type: Number,
-                default: 1.0
-            },
-            caption: {
-                type: Boolean,
-                default: true
-            },
-            autoPlay: {
-                type: Boolean,
-                default: true
-            },
-            lectureLevel: {
-                type: String,
-                default: "Intermediate",
-                enum: ['Beginner', 'Intermediate', 'Advanced']
-            }
-        },
-        notificationOptions: {
-            emailNotification: {
-                type: Boolean,
-                default: false
-            }
-        },
-        socialLinks: {
-            type: [socialLinkSchema],
+const userSchema = new Schema({
+    firstName: {
+        type: String,
+        required: true
+    },
+    lastName: {
+        type: String,
+        required: true
+    },
+    fullName: {
+        type: String,
+        required: true
+    },
+    userName: {
+        type: String,
+        unique: true,
+        sparse: true,
+    },
+    email: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    password: {
+        type: String,
+        required: true
+    },
+    avatar: {
+        type: String
+    },
+    countryName: {
+        type: String
+    },
+    countryCode: {
+        type: String
+    },
+    phoneNumber: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+    gender: {
+        type: String,
+        enum: ['male', 'female', 'others']
+    },
+    address: {
+        type: Object
+    },
+    authBy: {
+        type: String,
+        enum: ["email", "google", "github", "linkedin"],
+        default: "email"
+    },
+    isEmailVerified: {
+        type: Boolean,
+        default: false
+    },
+    isPhoneNoVerified: {
+        type: Boolean,
+        default: false
+    },
+    role: {
+        type: String,
+        default: "student"
+    },
+    courseIds: {
+        enrolled: {
+            type: [mongoose.Types.ObjectId],
             default: []
         },
-        certificatePreferences: {
-            certificateName: {
-                type: String,
-                default: ""
-            },
-            certificateEmail: {
-                type: String,
-                default: ""
-            }
+        completed: {
+            type: [mongoose.Types.ObjectId],
+            default: []
         },
-        sessions: {
-            type: [sessionSchema],
+        onGoing: {
+            type: [mongoose.Types.ObjectId],
             default: []
         }
     },
+    preferences: {
+        audioLanguage: {
+            language_code: {
+                type: String,
+                default: "en-IN"
+            },
+            language_name: {
+                type: String,
+                default: "English"
+            }
+        },
+        playbackSpeed: {
+            type: Number,
+            default: 1.0
+        },
+        caption: {
+            type: Boolean,
+            default: true
+        },
+        autoPlay: {
+            type: Boolean,
+            default: true
+        },
+        lectureLevel: {
+            type: String,
+            default: "Intermediate",
+            enum: ['Beginner', 'Intermediate', 'Advanced']
+        }
+    },
+    notificationOptions: {
+        emailNotifications: {
+            type: Boolean,
+            default: false
+        }
+    },
+    socialLinks: {
+        type: [socialLinkSchema],
+        default: []
+    },
+    certificatePreferences: {
+        certificateName: {
+            type: String,
+            default: ""
+        },
+        certificateEmail: {
+            type: String,
+            default: ""
+        }
+    },
+    sessions: {
+        type: [sessionSchema],
+        default: []
+    }
+},
     { timestamps: true }
 );
 

@@ -1,41 +1,73 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
-import { useRouter } from "next/navigation";
-import {
-  Mail,
-  Lock,
-  User,
-  CircleUser,
-} from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Mail, Lock, User, CircleUser } from "lucide-react";
 import { FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa";
+import { useDeviceDetails } from "@/hooks/device-details";
+import AuthContext from "@/contexts/authcontext";
+import { toast } from "react-toastify";
 
 
 function page() {
-  const [isLoading, setIsLoading] = useState(false);
-
   const router = useRouter();
+  // get redirect uri
+  const searchParam = useSearchParams();
+  const redirectUri = searchParam.get('redirect') || '';
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<string, any>>({
     firstName: "",
     lastName: "",
-    userName: "",
     email: "",
-    phone: "",
     password: "",
     confirmPassword: "",
     agreeToTerms: false,
-    rememberMe: false,
-    countryCode: "IN" // by default
+    rememberMe: false
   });
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+
+  // get device details
+  const { deviceDetails, deviceId } = useDeviceDetails();
+
+
+  // handle signup
+  const { useSignup, isLoading } = useContext(AuthContext)!;
+
+  const handleSignup = async () => {
+    if (!formData.firstName || !formData.lastName) {
+      toast.error("First and last names are required.");
+      return;
+    } else if (!formData.email) {
+      toast.error("Email username is required.");
+      return;
+    } else if (formData.password.length < 8) {
+      toast.error("Use 8 or more characters for your password.");
+      return;
+    } else if (formData.password !== formData.confirmPassword) {
+      toast.error("Password and confirm password must be same.");
+      return;
+    }
+
+    if (!deviceId) return;
+
+    const payLoad = {
+      ...formData,
+      deviceId,
+      deviceDetails
+    }
+
+    await useSignup(payLoad, redirectUri);
+
+    return;
+  };
+
   return (
     <Card className="shadow-2xl border-0 bg-card/80 backdrop-blur-sm">
       <CardHeader className="text-center space-y-2">
@@ -90,7 +122,7 @@ function page() {
         </div>
 
         {/* Email/Password Form */}
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="firstName">First Name</Label>
@@ -119,22 +151,6 @@ function page() {
                   required
                 />
               </div>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="username">Username</Label>
-            <div className="relative">
-              <CircleUser className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground z-1" />
-              <Input
-                type="text"
-                placeholder="jhon910"
-                className="pl-10"
-                value={formData.userName}
-                onChange={(e) => handleInputChange("userName", e)}
-                placeHolderClass="ml-10"
-                required
-              />
             </div>
           </div>
 
@@ -198,11 +214,11 @@ function page() {
 
               <Label htmlFor="agreeToTerms" className="text-sm text-muted-foreground cursor-pointer mb-0">
                 I agree to the{" "}
-                <span className="text-primary hover:underline cursor-pointer" onClick={()=>router.push("/termsandconditions")}>
+                <span className="text-primary hover:underline cursor-pointer" onClick={() => router.push("/termsandconditions")}>
                   Terms of Service
                 </span>{" "}
                 and{" "}
-                <span className="text-primary hover:underline cursor-pointer" onClick={()=>router.push("/privacy-policy")}>
+                <span className="text-primary hover:underline cursor-pointer" onClick={() => router.push("/privacy-policy")}>
                   Privacy Policy
                 </span>
               </Label>
@@ -211,7 +227,8 @@ function page() {
 
           <Button
             className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center"
-            disabled={isLoading || !formData.agreeToTerms}
+            disabled={isLoading || !formData.agreeToTerms || Object.keys(formData).some((e: string) => formData[e] === "")}
+            onClick={handleSignup}
           >
             {isLoading ? (
               <div className="flex items-center">
@@ -230,7 +247,7 @@ function page() {
             <Button
               variant="link"
               className="text-primary hover:underline p-0 h-auto text-sm"
-              onClick={() => router.push('/auth/login')}
+              onClick={() => router.push(`/auth/login?redirect=${redirectUri}`)}
             >
               Sign in
             </Button>
