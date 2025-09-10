@@ -2,12 +2,14 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FaPlus } from "react-icons/fa";
 import { CourseCard } from "@/components/CourseCard";
 import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
+import AuthContext from "@/contexts/authcontext";
+import { useEffect } from "react";
 
 // Mock course data
 const mockCourses = [
@@ -77,6 +79,30 @@ const courseNavOpts = [
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<string>("ongoing");
+   //greeting update
+    const [greeting, setGreeting] = useState("");
+
+
+     
+
+    // user context
+    const { user } = useContext(AuthContext)!;
+
+    // Setting Greetings
+    useEffect(() => {
+  const hours = new Date().getHours();
+
+  if (hours >= 5 && hours < 12) {
+    setGreeting("Good Morning , ");
+  } else if (hours >= 12 && hours < 18) {
+    setGreeting("Good Afternoon , ");
+  } else if (hours >= 18 && hours < 23) {
+    setGreeting("Good Evening , ");
+  } else {
+    setGreeting("Hello Night Learner , ");
+  }
+}, []);
+
 
   const filteredCourses = mockCourses.filter((course) =>
     activeTab === "ongoing" ? !course.isCompleted : course.isCompleted
@@ -104,8 +130,8 @@ export default function Home() {
       </div> */}
       <div className="rounded-lg p-10 w-full primary-grad  max-sm:p-5">
         <div className="mb-7 max-md:mb-10">
-          <h1 className="text-4xl font-medium mb-2">Good Morning, <span className="text-[var(--primary)]">Sibsankar</span></h1>
-          <h4 className="text-[var(--primary)] text-xl">What are we learning today?</h4>
+ <h1 className="text-4xl font-medium mb-2"> {greeting}<span className="text-[var(--primary)]">{user?.fullName?.split(" ")[0]}</span> </h1>   
+        <h4 className="text-[var(--primary)] text-xl">What are we learning today?</h4>
         </div>
         {/* previous Course continuation */}
         <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
