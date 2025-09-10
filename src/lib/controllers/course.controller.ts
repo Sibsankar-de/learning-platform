@@ -223,11 +223,50 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
     prompt: userPrompt,
   });
 
-  const courseMap = output as Record<string, any>;
-
-  if (!courseMap) {
+  if (!output) {
     throw new ApiError(500, "Failed to create course");
   }
+
+  let courseMap = output as Record<string, any>;
+
+
+  // content counts
+  let totalLectures = 0;
+  let totalQuizzes = 0;
+  let totalLectureTime = 0;
+
+  // Add keys and labels to lectures and quizzes
+  courseMap.weeks.forEach((week: any, index: number) => {
+    week.week_number = index + 1; // Ensure week numbers start from 1
+    week.week_key = generateCourseKey(week.week_title.trim());
+    // update topics array with new lectures and quiz objects
+    week.topics = week.topics.map((topic: any) => {
+      topic.topic_key = generateCourseKey(topic.topic_title);
+      const updatedLectures = topic.lectures.map((lecture: Record<string, any>) => ({
+        ...lecture,
+        label: lecture.title.trim(),
+        key: generateCourseKey(lecture.title.trim()),
+        isCompleted: false
+      }));
+      const updatedQuiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()) };
+      totalLectures += updatedLectures.length;
+      totalQuizzes += 1;
+      totalLectureTime += updatedLectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
+      return {
+        ...topic,
+        lectures: updatedLectures,
+        quiz: updatedQuiz
+      };
+    });
+  });
+  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()) };
+
+  // add additional properties to courseMap
+  courseMap.course_title = courseMap.course_title.trim();
+  courseMap.course_description = courseMap.course_description.trim();
+  courseMap.totalLectures = totalLectures;
+  courseMap.totalQuizzes = totalQuizzes;
+  courseMap.totalLectureTime = totalLectureTime;
 
   // create the course generation room
   let room;
@@ -236,7 +275,8 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
   else {
     room = await ChatRoom.create({
       userId,
-      title: courseMap.course_title
+      title: courseMap.course_title,
+      roomType: 'course'
     });
   }
 
@@ -251,17 +291,17 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
   });
 
   // create the ai response with course map
-  await ChatMessage.create({
+  const courseMessage = await ChatMessage.create({
     roomId: room._id,
     userId,
     content: {
       courseMap
     },
     isAIResponse: true
-  })
+  });
 
 
-  return NextResponse.json(new ApiResponse(200, courseMap, "Course created successfully!"));
+  return NextResponse.json(new ApiResponse(200, courseMessage, "Coursemap created successfully"));
 });
 
 
@@ -288,6 +328,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
   const userId = context?.userId!;
   const { map, roomId, messageId } = await req.json();
 
+
   // get course map from message if not provided
   const message = await ChatMessage.findById(messageId);
   let courseMap = map || message?.content?.courseMap;
@@ -296,42 +337,17 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     throw new ApiError(400, "Invalid course map provided");
   };
 
-  // content counts
-  let totalLectures = 0;
-  let totalQuizzes = 0;
-  let totalLectureTime = 0;
   // setting the deadline
   let weekDeadLine = new Date();
-
-  // Add keys and labels to lectures and quizzes
+  // Setting the time line
   courseMap.weeks.forEach((week: any, index: number) => {
-    week.week_number = index + 1; // Ensure week numbers start from 1
-    week.week_key = generateCourseKey(week.week_title.trim());
     // add the time line to the weeks
     week.completion_deadline = addDaysWithRule(weekDeadLine);
     weekDeadLine = new Date(week.completion_deadline);
-    // add keys amd labels in the lectures
-    week.topics.forEach((topic: any) => {
-      topic.lectures = topic.lectures.map((lecture: Record<string, any>) => ({
-        ...lecture,
-        label: lecture.title.trim(),
-        key: generateCourseKey(lecture.title.trim()),
-        isCompleted: false
-      }));
-      topic.quiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()) };
-      totalLectures += topic.lectures.length;
-      totalQuizzes += 1;
-      totalLectureTime += topic.lectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
-    });
   });
-  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()) };
 
-  // add additional properties to courseMap
-  courseMap.course_title = courseMap.course_title.trim();
-  courseMap.course_description = courseMap.course_description.trim();
-  courseMap.totalLectures = totalLectures;
-  courseMap.totalQuizzes = totalQuizzes;
-  courseMap.totalLectureTime = totalLectureTime;
+  // first content
+  const firstContent = courseMap.weeks[0].topics[0].lectures[0];
 
   // create course
   const course = await Course.create({
@@ -351,7 +367,11 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
       assessments: 1,
       exercises: 0
     },
-    totalLectureTime: courseMap.totalLectureTime
+    totalLectureTime: courseMap.totalLectureTime,
+    nextContent: {
+      key: firstContent.key,
+      label: firstContent.label
+    }
   });
 
   // checkpoint
@@ -372,7 +392,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     isMapUsed: true
   }, { new: true });
 
-  return NextResponse.json(new ApiResponse(200, course, "Course created successfully!"));
+  return NextResponse.json(new ApiResponse(200, { courseId: course._id }, "Course created successfully!"));
 });
 
 // update course

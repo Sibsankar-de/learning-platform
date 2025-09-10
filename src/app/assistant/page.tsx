@@ -1,13 +1,17 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, CircleDashed, BookOpenText, GraduationCap, NotebookText, Play } from "lucide-react";
+import React, { useState, useRef, useEffect, useContext } from "react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Tooltip } from "react-tooltip";
 import { cn } from "@/components/ui/utils";
 import { Badge } from "@/components/ui/badge";
+import axios from "axios";
+import AuthContext from "@/contexts/authcontext";
+import { AssistantRoomContext } from "./layout";
+import { Loader } from "@/components/ui/loader";
 
 const mockData = {
   "course_title": "Machine Learning for Absolute Beginners",
@@ -245,53 +249,190 @@ const mockData = {
 
 export default function AssistantPage() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
+  const roomIdParam = searchParams.get('room');
+
+  // fetch user
+  const { user } = useContext(AuthContext)!;
+  // get parent data
+  const { roomFetchState, setRoomFetchState, setCurrentRoom } = useContext(AssistantRoomContext)!;
+
   // tab type
   const [tab, setTab] = useState('');
+  const [roomId, setRoomId] = useState('');
 
   useEffect(() => {
     if (!tabParam)
       setTab('assistant');
     else
       setTab(tabParam);
-  }, [tabParam]);
 
-  const [messages, setMessages] = useState<Record<string, any>[] | null>([]);
+    if (roomIdParam !== null) setRoomId(roomIdParam)
+  }, [tabParam, roomIdParam]);
+
+  // add params to url without re-renders
+  const addParam = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set(key, value);
+
+    // Update URL without rerender
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const [messages, setMessages] = useState<Record<string, any>[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const handleSendMessage = () => {
-    if (!inputValue.trim()) return;
+  useEffect(() => {
+    const maxHeight = 150; // px, adjust as needed
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
+      textareaRef.current.style.height = `${newHeight}px`;
+      textareaRef.current.style.overflowY = textareaRef.current.scrollHeight > maxHeight ? "auto" : "hidden";
+    }
+  }, [inputValue]);
+
+  const [isMessagesLoading, setIsMessagesLoading] = useState(false);
+  // refresh the messages list
+  useEffect(() => {
+    setMessages([]);
+    if (!roomIdParam)
+      setRoomId('');
+  }, [tab, roomIdParam]);
+
+  // fetch messages when roomid changes
+  useEffect(() => {
+    const fetchMessages = async () => {
+      setIsMessagesLoading(true);
+      try {
+        await axios.get(`/api/assistant/get-room-chats?roomId=${roomId}`)
+          .then((res) => {
+            const list = res.data.data;
+            if (list)
+              setMessages(list);
+          })
+      } catch (error) {
+
+      };
+      setIsMessagesLoading(false);
+    };
+
+    if (roomId) {
+      fetchMessages();
+    };
+  }, [roomId, tab]);
+
+  // handle course create message
+  const handleCourseCreateResponse = async (prompt: string) => {
+    try {
+      await axios.post('/api/course/create-map', { userPrompt: prompt, roomId })
+        .then((res) => {
+          const courseMessage = res.data.data;
+          setMessages([...messages, courseMessage]);
+          if (!roomId) {
+            addParam('room', courseMessage.roomId);
+          }
+          // change fetchstate
+          setRoomFetchState(!roomFetchState);
+        });
+    } catch (error) {
+      const errorMessage = {
+        message: "Something went wrong during course map creation. Please retry again.",
+        isErrorMessage: true
+      }
+      setMessages([...messages, errorMessage]);
+    }
   };
 
+  // handle send messeges
+  const handleSendMessage = async () => {
+    const prompt = inputValue.trim();
+    if (!prompt) return;
+
+    // add user messages into messages list
+    const userMessage = {
+      content: {
+        message: prompt
+      },
+      isAIResponse: false
+    };
+    setMessages([...messages, userMessage]);
+
+    setIsTyping(true);
+    setInputValue("");
+    // handle functions based on tab
+    if (tab === 'course') {
+      await handleCourseCreateResponse(prompt);
+    };
+
+    setIsTyping(false);
+
+    // focus to input
+    textareaRef.current?.focus();
+
+  };
+
+  // handle keypress for large devices
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (window.innerWidth > 768 && e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
   };
 
+  // handle scrolling
   useEffect(() => {
-    setMessages([{}])
-  }, [])
+    if (messages.length === 0) return;
+    const scrollArea = scrollAreaRef.current;
+    if (scrollArea) {
+      scrollArea.scrollIntoView({ behavior: "smooth" });
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+  }, [messages]);
+
+  // handle continue to course
+  const [isContinue, setIsContinue] = useState(false);
+  const handleContinueToCourse = async (messageId: string) => {
+    if (!roomId || !messageId) return;
+    console.log(messageId);
+
+    try {
+      setIsContinue(true);
+      const payLoads = {
+        roomId,
+        messageId
+      };
+
+      await axios.post('/api/course/create', payLoads)
+        .then((res) => {
+          const courseId = res.data.data.courseId;
+          router.push(`/course/${courseId}`)
+        });
+    } catch (error) {
+
+    }
+    setIsContinue(false);
+  };
 
   return (
     <React.Fragment>
       {/* Chat Content */}
       <div className="flex-1 flex flex-col">
         <ScrollArea className="flex-1 px-3 sm:px-4 py-4 sm:py-6">
-          <div ref={scrollAreaRef} className="max-w-4xl mx-auto space-y-6 sm:mt-12 mt-30">
+          <div ref={scrollAreaRef} className={cn("max-w-4xl mx-auto space-y-6 sm:mt-12 mt-30", (messages.length > 0 || (roomId && isMessagesLoading)) && "min-h-screen")}>
             {/* Assistant Welcome */}
-            {messages?.length === 0 && (
+            {(messages?.length === 0 && !isMessagesLoading) && (
               <div className="flex justify-center sm:justify-start mt-6 sm:mt-12 px-3 sm:px-6">
                 <div className="flex gap-3 w-full max-w-[95%] sm:max-w-[80%]">
                   <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[8vh] sm:mt-[12vh] lg:mt-[14vh]">
                     <p className="whitespace-pre-wrap text-[2.9rem] sm:text-5xl lg:text-7xl font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text text-center sm:text-left leading-snug">
-                      Hello Harsh !
+                      Hello {user?.firstName} !
                     </p>
                     <p className="whitespace-pre-wrap text-[1.315rem] sm:text-xl lg:text-2xl mt-3 text-center sm:text-left text-muted-foreground">
                       I'm your AI Assistant!
@@ -301,11 +442,25 @@ export default function AssistantPage() {
               </div>
             )}
 
+            {/* Message boxes */}
+            {/* <CourseAIBubble message={{ content: mockData }} /> */}
+            {messages.map((message, index) => {
+              return (
+                <React.Fragment key={index}>
+                  {message?.isAIResponse
+                    ? tab === 'course'
+                      ? <CourseAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} isContinue={isContinue} />
+                      : <ChatBubble data={message} />
+                    : <ChatBubble data={message} />
+                  }
+
+                  {message?.isErrorMessage && <ErrorIndicator data={message} />}
+                </React.Fragment>
+              )
+            })}
+
             {/* Typing Indicator */}
             {isTyping && <TypingIndicator />}
-
-            {/* Message boxes */}
-            <CourseAIBubble message={{ content: mockData }} />
 
             <div ref={messagesEndRef} />
           </div>
@@ -313,9 +468,9 @@ export default function AssistantPage() {
 
         {/* Input Area */}
         <div
-          className={`transition-all duration-500 ${messages?.length === 0
-            ? "flex-2 flex items-start justify-start"
-            : "sticky bottom-0"
+          className={`transition-all duration-500 ${(messages.length > 0 || (roomId && isMessagesLoading))
+            ? "sticky bottom-0"
+            : "flex-2 flex items-end justify-start"
             }`}
         >
           <div className="bg-background/80 w-full backdrop-blur-sm">
@@ -390,15 +545,28 @@ const TypingIndicator = () => (
   </div>
 );
 
-const UserChatBox = ({ message }: { message: Record<string, any> }) => (
+const ErrorIndicator = ({ data }: { data: Record<string, any> }) => {
+  return (
+    <div className="text-red-400 p-3 bg-[var(--primary-transparent)] border-red-300 border-1 rounded-xl flex items-center gap-3">
+      <span>
+        <CircleX size={15} />
+      </span>
+      <span>
+        {data.message}
+      </span>
+    </div>
+  )
+}
+
+const ChatBubble = ({ data }: { data: Record<string, any> }) => (
   <div className="flex justify-end">
     <div className="flex gap-3 max-w-[80%] flex-row-reverse">
-      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-primary text-primary-foreground">
-        <Avatar />
+      <div className="">
+        <span><Avatar className="w-8 h-8" /></span>
       </div>
       <div className="rounded-2xl px-3 sm:px-4 py-2 sm:py-3 bg-secondary/40 border ml-2 sm:ml-4">
         <p className="whitespace-pre-wrap text-sm sm:text-base">
-          {message.content}
+          {data.content?.message}
         </p>
       </div>
     </div>
@@ -406,9 +574,9 @@ const UserChatBox = ({ message }: { message: Record<string, any> }) => (
 );
 
 // course gen AI response
-const CourseAIBubble = ({ message }: { message: Record<string, any> }) => {
-  const courseData = message.content;
-  const courseMap = message.content.weeks;
+const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<string, any>, onContinueClick: () => void, isContinue: boolean }) => {
+  const courseData = data.content.courseMap;
+  const courseMap = data.content.courseMap.weeks;
   // handle course map
   const [openWeek, setOpenWeek] = useState(false);
   const [openTopic, setOpenTopic] = useState(false);
@@ -451,30 +619,30 @@ const CourseAIBubble = ({ message }: { message: Record<string, any> }) => {
           {courseMap.map((week: Record<string, any>, index: number) => (
             <div key={index} className="bg-[var(--primary-transparent)] border-b border-border overflow-hidden last:border-0">
               {/* week component */}
-              <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenWeek(prev => prev === week.key ? null : week.key)}>
+              <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenWeek(prev => prev === week.week_key ? null : week.week_key)}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-bold text-[var(--primary)] text-lg">Week {week.week_number}</div>
-                  <ChevronDown size={15} className={cn(week.key === openWeek ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
+                  <ChevronDown size={15} className={cn(week.week_key === openWeek ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
                 </div>
-                <div className="line-clamp-1">Error handeling and others.</div>
+                <div className="line-clamp-1">{week.week_title}</div>
               </div>
 
-              <div className={cn(week.key === openWeek ? 'max-h-[100em]' : 'max-h-[0em]', 'transition-all duration-400')}>
+              <div className={cn(week.week_key === openWeek ? 'max-h-[100em]' : 'max-h-[0em]', 'transition-all duration-400')}>
                 {week.topics.map((topic: Record<string, any>, index2: number) => (
                   <div key={index2} className=" bg-[var(--card)] mb-1 cursor-pointer overflow-hidden">
                     {/* topic component */}
-                    <div key={index2} className="flex justify-between gap-2 p-3 hover-active-effect" onClick={() => setOpenTopic(prev => prev === topic.key ? null : topic.key)}>
+                    <div key={index2} className="flex justify-between gap-2 p-3 hover-active-effect" onClick={() => setOpenTopic(prev => prev === topic.topic_key ? null : topic.topic_key)}>
                       <div className="flex gap-2">
                         <span><NotebookText size={18} color="var(--primary)" /></span>
                         <div className="line-clamp-2">{topic.topic_title}</div>
                       </div>
-                      <ChevronDown size={15} className={cn(topic.key === openTopic ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
+                      <ChevronDown size={15} className={cn(topic.topic_key === openTopic ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
                     </div>
 
-                    <div className={cn(topic.key === openTopic ? 'max-h-[100em] pb-3' : 'max-h-[0em]', 'transition-all duration-400')}>
+                    <div className={cn(topic.topic_key === openTopic ? 'max-h-[100em] pb-3' : 'max-h-[0em]', 'transition-all duration-400')}>
                       {/* Lecture component  */}
                       {topic.lectures.map((lecture: Record<string, any>, index3: number) => (
-                        <div key={lecture.Key || index3} className="flex items-center gap-2 p-3 hover-active-effect hover:bg-[#5820c01e]">
+                        <div key={lecture.key || index3} className="flex items-center gap-2 p-3 hover-active-effect hover:bg-[#5820c01e]">
                           <span className="flex items-center justify-center w-6 h-6">
                             <BookOpenText className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
                           </span>
@@ -497,9 +665,14 @@ const CourseAIBubble = ({ message }: { message: Record<string, any> }) => {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <Button>
-          <span>Continue to Course</span>
-          <NotebookText size={15} />
+        <Button onClick={onContinueClick} disabled={isContinue}>
+          {isContinue && <Loader size={15} />}
+          {isContinue
+            ? <span>Crafting course...</span>
+            : <>
+              <span>Continue to Course</span>
+              <NotebookText size={15} />
+            </>}
         </Button>
         <Button variant="outline">
           <span>Modify course</span>

@@ -4,12 +4,10 @@ import mongoose, { Schema, models } from "mongoose";
 const pointsBreakdownSchema = new Schema({
     label: {
         type: String,
-        required: true,
         enum: ["lecture", "quiz", "assessment", "exercise"]
     },
     points: {
-        type: Number,
-        required: true
+        type: Number
     },
     date: {
         type: Date,
@@ -57,8 +55,7 @@ const courseSchema = new Schema(
             required: true
         },
         description: {
-            type: String,
-            required: true
+            type: String
         },
         thumbnail: {
             type: String

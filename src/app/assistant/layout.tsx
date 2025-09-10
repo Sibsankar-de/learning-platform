@@ -1,13 +1,62 @@
 "use client";
-import React, { useState } from "react";
+import React, { createContext, useEffect, useState } from "react";
 import { Plus, Menu } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/card";
 import { ScrollArea } from "../../components/ui/scroll-area";
+import axios from "axios";
+import { useRouter, useSearchParams } from "next/navigation";
+import { cn } from "@/components/ui/utils";
+
+interface AssistantRoomContextType {
+  currentRoom: Record<string, any> | null;
+  setCurrentRoom: (room: Record<string, any> | null) => void;
+  roomList: Record<string, any>[] | null;
+  setRoomList: (roomList: Record<string, any>[] | null) => void;
+  roomFetchState: boolean;
+  setRoomFetchState: (val: boolean) => void;
+}
+
+const AssistantRoomContext = createContext<AssistantRoomContextType | undefined>(undefined);
 
 export default function AssistantLayout({ children }: { children: React.ReactNode }) {
+
+  const router = useRouter();
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // fetch rooms
+  const [roomList, setRoomList] = useState<Record<string, any>[] | null>(null);
+  const [currentRoom, setCurrentRoom] = useState<Record<string, any> | null>(null);
+  const [roomFetchState, setRoomFetchState] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        await axios.get('/api/assistant/get-rooms')
+          .then(res => {
+            const list = res.data.data;
+            setRoomList(list);
+          })
+      } catch (error) {
+
+      }
+    })();
+  }, [roomFetchState]);
+
+  // set current room
+  const searchParams = useSearchParams();
+  const roomId = searchParams.get('room');
+
+  useEffect(() => {
+    if (roomId && roomList) {
+      const findRoom = roomList.find(e => e._id === roomId);
+      if (findRoom) {
+        setCurrentRoom(findRoom);
+      }
+    }
+  }, [roomId, roomList]);
 
   return (
     <div className={`min-h-screen bg-background flex transition-all duration-300`}>
@@ -22,7 +71,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
                 <Menu className="w-5 h-5" />
               </Button>
               {/* New Chat Button (without plus) */}
-              <Button className="justify-center w-full h-10">
+              <Button className="justify-center w-full h-10" onClick={() => router.push('/assistant?tab=assistant')}>
                 <Plus className="w-5 h-5" />
                 <span>New Chat</span>
               </Button>
@@ -32,11 +81,24 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
             <ScrollArea className="flex-1 px-2">
               <div className="space-y-2">
                 <div className="text-[var(--text-light)] ml-2">Activities</div>
-                <Card className="p-3 cursor-pointer border-0 hover:bg-primary/10 bg-[var(--primary-transparent)] transition-colors">
-                  <h3 className="text-sm font-medium line-clamp-1">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorum, atque!
-                  </h3>
-                </Card>
+
+                {roomList?.map((room, index) => (
+                  <Card
+                    key={index}
+                    className={cn(
+                      "p-3 cursor-pointer border-0 hover:bg-primary/10 bg-[var(--primary-transparent)] transition-colors",
+                      (roomId && room._id === currentRoom?._id) && "bg-primary/10"
+                    )}
+                    onClick={() => {
+                      setCurrentRoom(room);
+                      router.push(`/assistant?tab=${room.roomType}&room=${room._id}`);
+                    }}
+                  >
+                    <h3 className="text-sm font-medium line-clamp-1">
+                      {room.title}
+                    </h3>
+                  </Card>
+                ))}
               </div>
             </ScrollArea>
           </React.Fragment>
@@ -67,8 +129,14 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
         )}
 
         {/* Main Content */}
-        <div className="flex-1">{children}</div>
+        <AssistantRoomContext.Provider value={{ setRoomList, currentRoom, setCurrentRoom, roomList, roomFetchState, setRoomFetchState }}>
+          <div className="flex-1">
+            {children}
+          </div>
+        </AssistantRoomContext.Provider>
       </div>
     </div>
   );
-}
+};
+
+export { AssistantRoomContext };

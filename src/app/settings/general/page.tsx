@@ -143,7 +143,7 @@ const General = () => {
                             name="avatar"
                             id="avatar-image"
                             className='hidden'
-                            onChange={(e) => {
+                            onChange={async (e) => {
                                 if (e.target.files && e.target.files.length > 0) {
                                     setFile(e.target.files[0]);
                                     setIsImageCropperOpen(true);
