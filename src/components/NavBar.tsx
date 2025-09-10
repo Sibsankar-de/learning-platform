@@ -29,6 +29,7 @@ export const NavBar = () => {
   };
 
   const router = useRouter();
+  const pathname = usePathname();
 
   const { unreadCount } = useNotifications();
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -38,7 +39,8 @@ export const NavBar = () => {
   const [streakDropdownState, setStreakDropdownState] = useState(false);
 
 
-
+  // disable navbar for landing page
+  if (pathname.includes('/landing')) return null;
   return (
     <>
       <div

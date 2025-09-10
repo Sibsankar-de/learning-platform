@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
 
 import { cn } from "./utils";
 import { Eye, EyeClosed, EyeOff } from "lucide-react";
@@ -27,29 +27,30 @@ function Input({ id, name, className, type = "text", placeholder, value, onChang
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (value && value != input)
+    if (value && value !== input)
       setInput(value);
   }, [value]);
 
   const handleFocus = () => {
     setIsFocused(true);
-  }
+  };
 
   const handleBlur = () => {
     setIsFocused(false);
-  }
+  };
+
+  // handle input change 
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setInput(val);
+    onChange?.(val);
+  };
 
   // habdle password type input
   useEffect(() => {
     if (type === "password")
       setInputType(showPassword ? "text" : "password")
   }, [showPassword]);
-
-  // pass the input
-  useEffect(() => {
-    if (onChange)
-      onChange(input);
-  }, [input]);
 
   return (
     <div className="flex w-full items-center relative">
@@ -68,7 +69,7 @@ function Input({ id, name, className, type = "text", placeholder, value, onChang
         type={inputType}
         data-slot="input"
         id={uid}
-        onChange={e => setInput(e.target.value)}
+        onChange={handleChange}
         className={cn(
           "file:text-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-border flex h-12 w-full min-w-0 rounded-md border px-3 py-1 bg-input-background transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
           "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",

@@ -797,7 +797,7 @@ const Landing: React.FC = () => {
                 <Button onClick={()=>Router.push('/auth/login')} className="px-10 py-4 text-center bg-white text-primary rounded-full text-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-lg">
                   Login 
                 </Button>
-                <Button onClick={()=>Router.push('/auth/signup')} className="px-8 py-4 border-2 text-center text-white rounded-full text-lg font-semibold hover:scale-105 transition transform hover:scale-105">
+                <Button onClick={()=>Router.push('/auth/signup')} className="px-8 py-4 border-2 text-center text-white rounded-full text-lg font-semibold hover:scale-105 transition transform">
                  Get Started
                 </Button>
               </div>
