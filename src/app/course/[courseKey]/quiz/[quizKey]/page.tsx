@@ -8,7 +8,7 @@ export default function QuizPage() {
   const duration = 30;
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 h-full overflow-y-auto">
+    <div className="max-w-7xl mx-auto px-6 py-8 h-full overflow-y-auto mt-6">
       <Card className="w-full">
         <CardHeader className="text-start">
           <CardTitle className="lg:text-4xl text-2xl ">React Fundamentals Assessment</CardTitle>

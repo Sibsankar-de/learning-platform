@@ -6,6 +6,7 @@ import languageCodes from '@/json/language-code.json';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/components/ui/utils';
 import { PrimaryCard } from '@/components/ui/card';
+import { useTheme } from 'next-themes';
 import AuthContext from '@/contexts/authcontext';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -13,12 +14,29 @@ import { toast } from 'react-toastify';
 const preferencesPage = () => {
 
     const { user } = useContext(AuthContext)!;
+    const myTutors=[
+        { key: "male", label: "Raffy" },
+        { key: "female", label: "Evily" }
+    ]
 
     // State for different toggles
     const [emailNotifications, setEmailNotifications] = useState(true);
     const [pushNotifications, setPushNotifications] = useState(true);
     const [darkMode, setDarkMode] = useState(true);
     const [autoPlay, setAutoPlay] = useState(true);
+    const [tutor, setTutor] = useState("Raffy");
+
+    // handle theme change
+    const { theme, setTheme } = useTheme();
+
+    useEffect(() => {
+        if (darkMode) {
+            setTheme("dark");
+        }
+        else {
+            setTheme("light");
+        }
+    }, [darkMode]);
 
     // State to manage Language data
     const [languageData, setLanguageData] = useState({
@@ -32,6 +50,7 @@ const preferencesPage = () => {
             setEmailNotifications(user.notificationOptions.emailNotifications);
             setAutoPlay(user.preferences.autoPlay);
             setLanguageData(user.preferences.audioLanguage);
+            setTutor(user.preferences.tutor);
         }
     }, []);
 
@@ -106,6 +125,43 @@ const preferencesPage = () => {
                         </Select>
                     </div>
                 </div>
+
+                {/* preferred tutor */}
+                <div className='flex items-center justify-between'>
+                    <div>
+                        <h6 className="font-semibold text-[var(--foreground)]">My Tutors</h6>
+                        <p className="text-sm text-[var(--primary)] mb-4">
+                            Choose your preferred tutor for guidance.
+                        </p>
+                    </div>
+                    <div className='flex gap-4 items-center'>
+                        {myTutors.map((teach) => {
+                            const selected = tutor === teach.label;
+                            return (
+                                <label
+                                    key={teach.key}
+                                    className={cn(
+                                        "flex items-center cursor-pointer gap-2 px-10 py-1 rounded-full border transition-colors",
+                                        selected
+                                            ? "bg-primary text-white border-[var(--secondary)] "
+                                            : "bg-transparent text-[var(--primary)] border-[var(--secondary)]"
+                                    )}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="tutor"
+                                        value={teach.label}
+                                        checked={selected}
+                                        onChange={() => setTutor(teach.label)}
+                                        className="hidden"
+                                    />
+                                    <span>{teach.label} - {teach.key}</span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </div>
+
                 {/* autoplay videos */}
                 <div className='flex items-center justify-between'>
                     <div>

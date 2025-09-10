@@ -180,10 +180,10 @@ export default function QuizPage() {
   const allQuestionsAnswered = answeredQuestions === mockQuiz.questions.length;
 
   return (
-    <ScrollArea className="h-screen mt-4 w-full ">
+  
       <div className="min-h-screen bg-background">
         {/* Header */}
-        <div className=" sticky top-0 z-10 bg-background border-b border-border">
+        <div className=" sticky top-[62px] z-10 bg-background border-b border-border">
           <div className="max-w-4xl mx-auto p-3 mt-8 lg:mt-0">
             <div className="lg:flex justify-between mb-2">
 
@@ -248,7 +248,7 @@ export default function QuizPage() {
             ))}
 
             {/* Submit Button */}
-            <Card className="border-primary/20 bg-primary/10 mb-24 flex flex-col justify-center items-center">
+            <Card className="border-primary/20 bg-primary/10 mb-4 flex flex-col justify-center items-center">
               <CardContent className="pt-2">
                 <div className="text-center space-y-4  flex flex-col justify-center items-center">
                   <div>
@@ -278,6 +278,6 @@ export default function QuizPage() {
           </div>
         </div>
       </div>
-    </ScrollArea>
+   
   );
 }
