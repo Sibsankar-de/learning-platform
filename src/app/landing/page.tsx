@@ -443,10 +443,10 @@ const Landing: React.FC = () => {
                 Courses
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>
               </a>
-              <a href="#pricing" className="hover:text-primary transition relative group">
+              {/* <a href="#pricing" className="hover:text-primary transition relative group">
                 Pricing
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>
-              </a>
+              </a> */}
               <a href="#testimonials" className="hover:text-primary transition relative group">
                 Reviews
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>

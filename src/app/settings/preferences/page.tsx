@@ -1,15 +1,23 @@
 "use client";
 
 import { ToggleButton } from '@/components/ui/toggle-Button';
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import languageCodes from '@/json/language-code.json';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/components/ui/utils';
 import { PrimaryCard } from '@/components/ui/card';
+<<<<<<< HEAD
 // import { useTheme } from 'next-themes';
 import { set } from 'mongoose';
+=======
+import AuthContext from '@/contexts/authcontext';
+import axios from 'axios';
+import { toast } from 'react-toastify';
+>>>>>>> 9609122e5ab3f4845996bc893f670c1918702558
 
 const preferencesPage = () => {
+
+    const { user } = useContext(AuthContext)!;
 
     // State for different toggles
     const [emailNotifications, setEmailNotifications] = useState(true);
@@ -19,10 +27,38 @@ const preferencesPage = () => {
 
     // State to manage Language data
     const [languageData, setLanguageData] = useState({
-        name: "",
-        code: "en-IN" // by default
+        language_name: "",
+        language_code: "en-IN" // by default
     });
 
+    // fetch user data
+    useEffect(() => {
+        if (user) {
+            setEmailNotifications(user.notificationOptions.emailNotifications);
+            setAutoPlay(user.preferences.autoPlay);
+            setLanguageData(user.preferences.audioLanguage);
+        }
+    }, []);
+
+    // // update changes
+    useEffect(() => {
+        const handleUpdate = async () => {
+            try {
+                const payload = {
+                    emailNotifications,
+                    autoPlay,
+                    audioLanguage: languageData
+                }
+                await axios.patch('/api/user/update-preferences', payload);
+            } catch (error) {
+                toast.error("Failed to update changes");
+            }
+        };
+
+        if (user && (user.preferences.autoPlay !== autoPlay || user.notificationOptions.emailNotifications !== emailNotifications || user.preferences.audioLanguage.language_code !== languageData.language_code)) {
+            handleUpdate();
+        }
+    }, [emailNotifications, autoPlay, languageData]);
 
 
     return (
@@ -41,11 +77,18 @@ const preferencesPage = () => {
                         <h6 className="font-semibold text-[var(--foreground)] mb-2">Preferred Audio Language</h6>
                     </div>
                     <div>
-                        <Select value={languageData.code} onValueChange={e => setLanguageData({ ...languageData, code: e })}>
+                        <Select
+                            value={languageData.language_code}
+                            onValueChange={e => {
+                                const name = languageCodes.find(lang => lang.code === e)?.name;
+                                if (name)
+                                    setLanguageData({ language_name: name, language_code: e })
+                            }}
+                        >
                             <SelectTrigger className={cn(" border-2 w-full !h-12",)}>
                                 <SelectValue className='!bg-[var(--primary)]'>
                                     {(() => {
-                                        const selectedLanguage = languageCodes.find(c => c.code === languageData.code);
+                                        const selectedLanguage = languageCodes.find(c => c.code === languageData.language_code);
                                         return selectedLanguage ? (
                                             <div className="flex items-center gap-2">
                                                 {/* <span className="text-base">{selectedLanguage.code}</span> */}

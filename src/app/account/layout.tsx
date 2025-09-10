@@ -38,9 +38,9 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
             </div>
 
             {/* Main content */}
-            <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
+            <div className="relative z-10 min-h-screen p-4">
 
-                <div className="w-full max-w-md">
+                <div className="w-full flex items-center justify-center ">
                     {children}
                 </div>
             </div>
