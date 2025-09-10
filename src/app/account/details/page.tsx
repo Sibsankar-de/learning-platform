@@ -127,117 +127,119 @@ export default function SocialAuthCompletePage() {
   };
 
   return (
-    <Card className="bg-card/80 backdrop-blur-xl border-border/50 shadow-2xl">
-      <CardHeader className="text-center space-y-4">
-        <div className="flex items-center justify-center space-x-3">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <CheckCircle className="w-6 h-6 text-primary" />
-          </div>
-          {provider !== 'email' && <div className="p-2 bg-muted/50 rounded-lg">
-            {getProviderIcon()}
-          </div>}
-        </div>
-        <div>
-          <CardTitle className="text-2xl text-foreground">Complete Your Profile</CardTitle>
-          <p className="text-muted-foreground mt-2 text-sm">
-            Successfully authenticated with {getProviderName()}. Please provide additional information to complete your account setup.
-          </p>
-        </div>
-      </CardHeader>
-
-      <CardContent>
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
-          {/* Username */}
-          <div className="space-y-2">
-            <Label htmlFor="username" className="text-foreground">Username</Label>
-            <div className="relative">
-              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-2" />
-              <Input
-                id="username"
-                type="text"
-                placeholder="Enter your username"
-                value={formData.userName}
-                onChange={(e) => handleInputChange("userName", e)}
-                className="pl-10"
-                placeHolderClass="ml-10"
-                required
-              />
+    <div className="max-w-md">
+      <Card className="bg-card/80 backdrop-blur-xl border-border/50 shadow-2xl">
+        <CardHeader className="text-center space-y-4">
+          <div className="flex items-center justify-center space-x-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <CheckCircle className="w-6 h-6 text-primary" />
             </div>
+            {provider !== 'email' && <div className="p-2 bg-muted/50 rounded-lg">
+              {getProviderIcon()}
+            </div>}
           </div>
-
-          {/* Gender */}
-          <div className="space-y-2">
-            <Label htmlFor="gender" className="text-foreground">Gender</Label>
-            <GenderSelector gender={formData.gender} onChange={(e) => handleInputChange("gender", e)} className="!h-12" />
+          <div>
+            <CardTitle className="text-2xl text-foreground">Complete Your Profile</CardTitle>
+            <p className="text-muted-foreground mt-2 text-sm">
+              Successfully authenticated with {getProviderName()}. Please provide additional information to complete your account setup.
+            </p>
           </div>
+        </CardHeader>
 
-          {/* Phone Number */}
-          <div className="space-y-2">
-            <Label htmlFor="phone" className="text-foreground">Phone Number</Label>
-            <div className="flex gap-2">
-              <CountryCodeSelector countryCode={formData.countryCode} onChange={(e) => handleInputChange("countryCode", e)} className="!h-12" />
-              <div className="relative flex-1">
-                <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-2" />
+        <CardContent>
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
+            {/* Username */}
+            <div className="space-y-2">
+              <Label htmlFor="username" className="text-foreground">Username</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-2" />
                 <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="(555) 123-4567"
-                  value={formData.phoneNumber}
-                  onChange={(e) => handleInputChange("phoneNumber", e)}
+                  id="username"
+                  type="text"
+                  placeholder="Enter your username"
+                  value={formData.userName}
+                  onChange={(e) => handleInputChange("userName", e)}
                   className="pl-10"
                   placeHolderClass="ml-10"
                   required
                 />
               </div>
             </div>
-          </div>
-          {/* Email notification */}
-          <div className="space-y-2">
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                id="emailNotifications"
-                checked={formData.emailNotifications}
-                onChange={(e) => handleInputChange("emailNotifications", e.target.checked)}
-                className="w-4 h-4 accent-indigo-500 border-gray-300 rounded cursor-pointer focus:ring-2 focus:ring-indigo-500"
-              />
-              <label htmlFor="emailNotifications" className="text-foreground cursor-pointer flex items-center space-x-2">
-                <span>Receive email notifications for more updates</span>
-              </label>
+
+            {/* Gender */}
+            <div className="space-y-2">
+              <Label htmlFor="gender" className="text-foreground">Gender</Label>
+              <GenderSelector gender={formData.gender} onChange={(e) => handleInputChange("gender", e)} className="!h-12" />
             </div>
-            <p className="text-sm text-muted-foreground ml-6">
-              Get notified about new courses, assignments, and important platform updates.
-              You can change this setting anytime in your preferences.
-            </p>
-          </div>
 
-          {/* Submit button */}
-          <Button
-            className="w-full h-12 justify-center"
-            variant="primary"
-            disabled={isLoading || Object.keys(formData).some((e: string) => formData[e] === "")}
-            onClick={handleSubmit}
-          >
-            {isLoading ? (
-              <div className="flex items-center space-x-2">
-                <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                <span>Completing Setup...</span>
+            {/* Phone Number */}
+            <div className="space-y-2">
+              <Label htmlFor="phone" className="text-foreground">Phone Number</Label>
+              <div className="flex gap-2">
+                <CountryCodeSelector countryCode={formData.countryCode} onChange={(e) => handleInputChange("countryCode", e)} className="!h-12" />
+                <div className="relative flex-1">
+                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-2" />
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="(555) 123-4567"
+                    value={formData.phoneNumber}
+                    onChange={(e) => handleInputChange("phoneNumber", e)}
+                    className="pl-10"
+                    placeHolderClass="ml-10"
+                    required
+                  />
+                </div>
               </div>
-            ) : (
-              "Complete Account Setup"
-            )}
-          </Button>
-        </form>
+            </div>
+            {/* Email notification */}
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="emailNotifications"
+                  checked={formData.emailNotifications}
+                  onChange={(e) => handleInputChange("emailNotifications", e.target.checked)}
+                  className="w-4 h-4 accent-indigo-500 border-gray-300 rounded cursor-pointer focus:ring-2 focus:ring-indigo-500"
+                />
+                <label htmlFor="emailNotifications" className="text-foreground cursor-pointer flex items-center space-x-2">
+                  <span>Receive email notifications for more updates</span>
+                </label>
+              </div>
+              <p className="text-sm text-muted-foreground ml-6">
+                Get notified about new courses, assignments, and important platform updates.
+                You can change this setting anytime in your preferences.
+              </p>
+            </div>
 
-        {/* Provider indication */}
-        {provider !== 'email' && <div className="mt-6 pt-6 border-t border-border/50">
-          <div className="flex items-center justify-center space-x-2 text-sm text-muted-foreground">
-            <span>Authenticated via</span>
-            {getProviderIcon()}
-            <span>{getProviderName()}</span>
-          </div>
-        </div>}
-      </CardContent>
-    </Card>
+            {/* Submit button */}
+            <Button
+              className="w-full h-12 justify-center"
+              variant="primary"
+              disabled={isLoading || Object.keys(formData).some((e: string) => formData[e] === "")}
+              onClick={handleSubmit}
+            >
+              {isLoading ? (
+                <div className="flex items-center space-x-2">
+                  <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                  <span>Completing Setup...</span>
+                </div>
+              ) : (
+                "Complete Account Setup"
+              )}
+            </Button>
+          </form>
+
+          {/* Provider indication */}
+          {provider !== 'email' && <div className="mt-6 pt-6 border-t border-border/50">
+            <div className="flex items-center justify-center space-x-2 text-sm text-muted-foreground">
+              <span>Authenticated via</span>
+              {getProviderIcon()}
+              <span>{getProviderName()}</span>
+            </div>
+          </div>}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

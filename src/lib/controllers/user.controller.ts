@@ -320,6 +320,23 @@ export const updateAvatar = asyncHandler(async (req: NextRequest, context: Middl
     return NextResponse.json(new ApiResponse(200, { avatar: user.avatar }, "Avatar updated"));
 });
 
+// update preferences
+export const updatePreferences = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { emailNotifications, autoPlay, audioLanguage } = await req.json();
+    await User.findByIdAndUpdate(userId, {
+        preferences: {
+            audioLanguage,
+            autoPlay
+        },
+        notificationOptions: {
+            emailNotifications
+        },
+    }, { new: true });
+
+    return NextResponse.json(new ApiResponse(200, {}, "Preferences updated"));
+});
+
 // reset password
 export const genearteResetPasswordToken = asyncHandler(async (req: NextRequest) => {
     const { email } = await req.json();
