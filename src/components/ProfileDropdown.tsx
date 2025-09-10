@@ -57,7 +57,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                             <Avatar className="h-12 w-12" />
                         </Button>
                     </div>
-                    <span className="text-lg font-semibold text-[var(--foreground)]">Sign in</span>  {/* name */}
+                    <span className="text-lg font-semibold text-[var(--foreground)]">Sign up</span>  {/* name */}
                 </div>
             }
             {/* profile */}

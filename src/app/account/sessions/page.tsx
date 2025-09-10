@@ -15,46 +15,38 @@ import Image from 'next/image'
 import { LogOut, Smartphone } from 'lucide-react'
 import { PrimaryCard } from '@/components/ui/card'
 
-export default function Sessions() {
-
-
-    const loginDevices = [
-        {
-            deviceInfo: {
-                deviceName: "Motorola edge 50 fusion",
-                osName: "android",
-                browserName: "chrome",
-                browserVersion: "1.11",
-                osVersion: "16",
-                ipAddress: "192.107.48.31"
-            },
-            lastActive: Date.now(),
-            createdAt: Date.now(),
-            isCurrent: true
+const loginDevices = [
+    {
+        deviceInfo: {
+            deviceName: "Motorola edge 50 fusion",
+            osName: "android",
+            browserName: "chrome",
+            browserVersion: "1.11",
+            osVersion: "16",
+            ipAddress: "192.107.48.31"
         },
-        {
-            deviceInfo: {
-                deviceName: "MacBook Pro",
-                osName: "macOS",
-                browserName: "safari",
-                browserVersion: "16.4",
-                osVersion: "13.0",
-                ipAddress: "192.107.48.31"
-            },
-            lastActive: Date.now(),
-            createdAt: Date.now(),
-            isCurrent: false
-        }
-    ];
+        lastActive: Date.now(),
+        createdAt: Date.now(),
+        isCurrent: true
+    },
+    {
+        deviceInfo: {
+            deviceName: "MacBook Pro",
+            osName: "macOS",
+            browserName: "safari",
+            browserVersion: "16.4",
+            osVersion: "13.0",
+            ipAddress: "192.107.48.31"
+        },
+        lastActive: Date.now(),
+        createdAt: Date.now(),
+        isCurrent: false
+    }
+];
 
+export default function Sessions() {
     return (
-        <React.Fragment>
-            <div>
-                <h2 className="text-3xl font-semibold text-[var(--foreground)]">Login Sessions</h2>
-                <p className="text-sm text-[var(--primary)] mb-6">
-                    List of all your active login sessions
-                </p>
-            </div>
+        <div className='max-w-5xl'>
             <PrimaryCard>
                 <div>
                     <h2 className="text-xl text-[var(--foreground)] mb-2">You've reached the maximum number of active sessions</h2>
@@ -75,7 +67,7 @@ export default function Sessions() {
                     )}
                 </div>
             </PrimaryCard>
-        </React.Fragment>
+        </div>
     )
 };
 
