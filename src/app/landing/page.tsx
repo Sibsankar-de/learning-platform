@@ -6,6 +6,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { TextPlugin } from 'gsap/TextPlugin'
 import { Button } from '@/components/ui/Button'
 import { useRouter } from "next/navigation";
+// import dynamic from 'next/dynamic';
+
+// Dynamically import Three.js components to avoid SSR issues
+// const ThreeScene = dynamic(() => import('@/components/ThreeScene'), { 
+//   ssr: false 
+// });
 
 // Register GSAP plugins
 if (typeof window !== 'undefined') {
@@ -47,6 +53,8 @@ const Landing: React.FC = () => {
   const coursesRef = useRef<HTMLElement>(null)
   const ctaRef = useRef<HTMLElement>(null)
   const titleRef = useRef<HTMLSpanElement>(null)
+  const logoRef = useRef<HTMLSpanElement>(null)
+  const navRef = useRef<HTMLElement>(null)
 
   const features: Feature[] = [
     {
@@ -178,6 +186,24 @@ const Landing: React.FC = () => {
     // Initial animations
     const tl = gsap.timeline()
     
+    // Logo animation
+    gsap.from(logoRef.current, {
+      y: -20,
+      opacity: 0,
+      duration: 1,
+      ease: "power3.out"
+    })
+    
+    // Nav items animation
+    gsap.from(".nav-item", {
+      y: -20,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.8,
+      delay: 0.5,
+      ease: "power3.out"
+    })
+    
     // Animated background elements
     gsap.to('.bg-particle-1', {
       x: 100,
@@ -249,6 +275,16 @@ const Landing: React.FC = () => {
       duration: 10,
       repeat: -1,
       ease: 'linear'
+    })
+    
+    // Typewriter effect for hero subtitle
+    gsap.to('.typewriter', {
+      text: {
+        value: "Your personal AI tutor, custom roadmaps, and interactive courses - all in one platform. Start your learning journey today!",
+        speed: 1,
+      },
+      duration: 3,
+      ease: "none"
     })
 
     // Scroll-triggered animations
@@ -348,6 +384,21 @@ const Landing: React.FC = () => {
         ease: 'power3.out'
       })
     })
+    
+    // Navbar scroll effect
+    gsap.to(navRef.current, {
+      scrollTrigger: {
+        trigger: heroRef.current,
+        start: 'top top',
+        end: 'bottom top',
+        toggleActions: 'play none reverse none',
+        scrub: true
+      },
+      backdropFilter: 'blur(10px)',
+      backgroundColor: 'rgba(39, 26, 74, 0.9)',
+      boxShadow: '0 10px 30px rgba(0, 0, 0, 0.1)',
+      duration: 0.5
+    })
 
     return () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill())
@@ -414,6 +465,33 @@ const Landing: React.FC = () => {
             linear-gradient(90deg, rgba(144, 84, 255, 0.1) 1px, transparent 1px);
           background-size: 50px 50px;
         }
+        .nav-glass {
+          background: rgba(39, 26, 74, 0.8);
+          backdrop-filter: blur(10px);
+          border-bottom: 1px solid rgba(184, 166, 255, 0.1);
+        }
+        .logo-3d {
+          text-shadow: 0 4px 8px rgba(144, 84, 255, 0.4),
+                       0 8px 16px rgba(144, 84, 255, 0.2);
+          transform: perspective(500px) rotateX(10deg);
+        }
+        .floating {
+          animation: floating 6s ease-in-out infinite;
+        }
+        @keyframes floating {
+          0% { transform: translate(0, 0px) rotate(0deg); }
+          50% { transform: translate(0, -15px) rotate(5deg); }
+          100% { transform: translate(0, 0px) rotate(0deg); }
+        }
+        .morphing-blob {
+          animation: morph 10s ease-in-out infinite;
+          border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+        }
+        @keyframes morph {
+          0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+          50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+          100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
       `}</style>
 
       {/* Enhanced Background */}
@@ -426,39 +504,39 @@ const Landing: React.FC = () => {
       </div>
 
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 glass-effect">
+      {/* <nav ref={navRef} className="fixed top-0 w-full z-50 nav-glass transition-all duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <span className="text-2xl font-bold text-gradient">EduTrack</span>
+              <span ref={logoRef} className="text-2xl font-bold text-gradient logo-3d">EDUTRACK</span>
             </div>
             
             {/* Desktop Menu */}
-            <div className="hidden md:flex items-center space-x-8">
-              <a href="#features" className="hover:text-primary transition relative group">
+            {/* <div className="hidden md:flex items-center space-x-8">
+              <a href="#features" className="nav-item hover:text-primary transition relative group px-3 py-2 rounded-lg hover:bg-white/5">
                 Features
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>
               </a>
-              <a href="#courses" className="hover:text-primary transition relative group">
+              <a href="#courses" className="nav-item hover:text-primary transition relative group px-3 py-2 rounded-lg hover:bg-white/5">
                 Courses
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>
               </a>
-              <a href="#pricing" className="hover:text-primary transition relative group">
+              <a href="#pricing" className="nav-item hover:text-primary transition relative group px-3 py-2 rounded-lg hover:bg-white/5">
                 Pricing
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>
               </a>
-              <a href="#testimonials" className="hover:text-primary transition relative group">
+              <a href="#testimonials" className="nav-item hover:text-primary transition relative group px-3 py-2 rounded-lg hover:bg-white/5">
                 Reviews
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>
               </a>
-              <Button onClick={()=>Router.push('/auth/signup')} className="px-6 py-2 bg-primary text-white rounded-full hover:bg-primary-dark transition transform hover:scale-105 shadow-lg">
+              <Button onClick={()=>Router.push('/auth/signup')} className="nav-item px-6 py-2 bg-primary text-white rounded-full hover:bg-primary-dark transition transform hover:scale-105 shadow-lg glow-button">
                 Get Started
               </Button>
-            </div>
+            </div> */}
 
             {/* Mobile Menu Button */}
-            <button 
-              className="md:hidden"
+            {/* <button 
+              className="md:hidden nav-item"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -469,67 +547,89 @@ const Landing: React.FC = () => {
                 )}
               </svg>
             </button>
-          </div>
+          </div> */}
 
           {/* Mobile Menu */}
-          {isMenuOpen && (
-            <div className="md:hidden pb-4">
-              <a href="#features" className="block py-2 hover:text-primary transition">Features</a>
-              <a href="#courses" className="block py-2 hover:text-primary transition">Courses</a>
-              <a href="#pricing" className="block py-2 hover:text-primary transition">Pricing</a>
-              <a href="#testimonials" className="block py-2 hover:text-primary transition">Reviews</a>
-              <button className="w-full mt-4 px-6 py-2 bg-primary text-white rounded-full hover:bg-primary-dark transition">
-                Get Started
-              </button>
-            </div>
-          )}
-        </div>
-      </nav>
+      {/* //     {isMenuOpen && ( */}
+      {/* //       <div className="md:hidden pb-4 glass-effect rounded-lg mt-2 p-4">
+      //         <a href="#features" className="block py-3 px-4 hover:text-primary transition rounded-lg hover:bg-white/5">Features</a>
+      //         <a href="#courses" className="block py-3 px-4 hover:text-primary transition rounded-lg hover:bg-white/5">Courses</a>
+      //         <a href="#pricing" className="block py-3 px-4 hover:text-primary transition rounded-lg hover:bg-white/5">Pricing</a>
+      //         <a href="#testimonials" className="block py-3 px-4 hover:text-primary transition rounded-lg hover:bg-white/5">Reviews</a>
+      //         <button className="w-full mt-4 px-6 py-3 bg-primary text-white rounded-full hover:bg-primary-dark transition">
+      //           Get Started
+      //         </button>
+      //       </div>
+      //     )}
+      //   </div> */}
+      {/* // </nav>  */}
 
       {/* Hero Section */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center pt-16">
+        {/* 3D Background Element */}
+        {/* <div className="absolute inset-0 z-0">
+          <ThreeScene />
+        </div> */}
+
         {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden z-1">
           <div className="float-1 absolute top-20 left-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
           <div className="float-2 absolute bottom-20 right-10 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+          
+          {/* Floating 3D-like elements */}
+          <div className="floating absolute top-1/4 left-1/4 w-20 h-20 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 opacity-40"></div>
+          <div className="floating absolute top-1/3 right-1/4 w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 opacity-40" style={{animationDelay: '2s'}}></div>
+          <div className="floating absolute bottom-1/3 left-1/3 w-24 h-24 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 opacity-40" style={{animationDelay: '4s'}}></div>
         </div>
 
         <div className="relative flex items-center justify-center flex-col z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="morphing-blob w-64 h-64 absolute bg-gradient-to-r from-purple-500/10 to-pink-500/10 filter blur-xl opacity-30"></div>
+          
           <h1 className="hero-title text-5xl md:text-7xl font-bold mb-6">
             Learn Smarter with
             <span ref={titleRef} className="animated-text"> AI-Powered</span> Education
           </h1>
-          <p className="hero-subtitle text-xl md:text-2xl mb-8 max-w-3xl mx-auto opacity-90">
-            Your personal AI tutor, custom roadmaps, and interactive courses - all in one platform. 
-            Start your learning journey today!
+          
+          <p className="hero-subtitle text-xl md:text-2xl mb-8 max-w-3xl mx-auto opacity-90 typewriter">
+            {/* Text will be animated by GSAP */}
           </p>
-          <Button 
-          className='pr-8 pl-8 pt-3 pb-3 rounded-4xl hover:scale-105'
-          onClick={()=>Router.push('/auth/signup')}
-          >Sign Up Now</Button>
-       
-          {/* Floating Cards */}
-          {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
-            {['AI Tutor', 'Quizzes', 'Certificates', 'Mobile'].map((item, i) => (
-              <div key={i} className="floating-card glass-effect rounded-xl p-4 card-hover group">
-                <div className="text-3xl mb-2 transform group-hover:scale-110 transition-transform">
-                  {['🤖', '📊', '🎓', '📱'][i]}
+          
+          <div className="hero-buttons flex flex-col sm:flex-row gap-4 items-center">
+            <Button 
+              className='pr-8 pl-8 pt-3 pb-3 rounded-full text-lg font-semibold glow-button transform hover:scale-105 transition-all duration-300'
+              onClick={()=>Router.push('/auth/signup')}
+            >
+              Start Learning Free
+            </Button>
+            <Button 
+              variant="outline"
+              className='pr-8 pl-8 pt-3 pb-3 rounded-full text-lg font-semibold border-primary text-primary hover:bg-primary/10 transform hover:scale-105 transition-all duration-300'
+              onClick={()=>Router.push('/auth/login')}
+            >
+              Explore Courses
+            </Button>
+          </div>
+          
+          {/* Trusted by section */}
+          {/* <div className="mt-12 glass-effect rounded-2xl p-6 max-w-2xl">
+            <p className="text-sm uppercase tracking-wider mb-4 opacity-70">Trusted by learners at</p>
+            <div className="flex flex-wrap justify-center gap-6 opacity-80">
+              {['Google', 'Microsoft', 'Stanford', 'MIT', 'Amazon', 'Netflix'].map((company, i) => (
+                <div key={i} className="flex items-center">
+                  <span className="font-medium">{company}</span>
                 </div>
-                <p className="text-sm font-medium">{item}</p>
-                <div className="w-0 h-0.5 bg-primary mt-2 transition-all duration-300 group-hover:w-full"></div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div> */}
         </div>
 
         {/* Scroll indicator */}
-        <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2">
+        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-10">
           <div className="flex flex-col items-center">
-                        <div className="w-6 h-10 border-2 border-primary/30 rounded-full flex justify-center">
+            <div className="w-6 h-10 border-2 border-primary/30 rounded-full flex justify-center">
               <div className="w-1 h-3 bg-primary/60 rounded-full mt-2 animate-bounce"></div>
             </div>
-
-            <span className="text-sm mb-2">Scroll to explore</span>
+            <span className="text-sm mt-2">Scroll to explore</span>
           </div>
         </div>
       </section>
@@ -544,7 +644,7 @@ const Landing: React.FC = () => {
               { label: 'Certificates Issued', value: 25000 },
               { label: 'Success Rate', value: 95 }
             ].map((stat, i) => (
-              <div key={i} className="text-center">
+              <div key={i} className="text-center glass-effect rounded-2xl p-6 card-hover">
                 <div className="text-4xl md:text-5xl font-bold text-gradient mb-2">
                   <span className="stat-number" data-target={stat.value}>0</span>
                   {stat.label === 'Success Rate' && '%'}
@@ -569,16 +669,17 @@ const Landing: React.FC = () => {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, i) => (
-              <div key={i} className="feature-card glass-effect rounded-2xl p-8 card-hover group">
+              <div key={i} className="feature-card glass-effect rounded-2xl p-8 card-hover group relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-transparent to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div 
-                  className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl mb-4 transform group-hover:scale-110 transition-transform"
+                  className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl mb-4 transform group-hover:scale-110 transition-transform relative z-10"
                   style={{ background: feature.gradient }}
                 >
                   {feature.icon}
                 </div>
-                <h3 className="text-2xl font-bold mb-3">{feature.title}</h3>
-                <p className="opacity-80">{feature.description}</p>
-                <div className="w-0 h-0.5 bg-primary mt-4 transition-all duration-300 group-hover:w-full"></div>
+                <h3 className="text-2xl font-bold mb-3 relative z-10">{feature.title}</h3>
+                <p className="opacity-80 relative z-10">{feature.description}</p>
+                <div className="w-0 h-0.5 bg-primary mt-4 transition-all duration-300 group-hover:w-full relative z-10"></div>
               </div>
             ))}
           </div>
@@ -617,13 +718,13 @@ const Landing: React.FC = () => {
                   ))}
                 </div>
                 <Button 
-                className="mt-8 px-8 py-4 bg-primary text-white rounded-full text-lg font-semibold hover:bg-primary-dark transition transform hover:scale-105 shadow-lg"
+                className="mt-8 px-8 py-4 bg-primary text-white rounded-full text-lg font-semibold hover:bg-primary-dark transition transform hover:scale-105 shadow-lg glow-button"
                 onClick={()=>Router.push('/auth/signup')}>
                   Try AI Course Maker
                 </Button>
               </div>
               <div className="relative">
-                <div className="glass-effect rounded-2xl p-6 transform rotate-3 hover:rotate-0 transition-transform duration-300 shadow-xl">
+                <div className="glass-effect rounded-2xl p-6 transform rotate-3 hover:rotate-0 transition-transform duration-300 shadow-xl floating" style={{animationDuration: '8s'}}>
                   <div className="space-y-4">
                     <div className="h-4 bg-primary/30 rounded w-3/4"></div>
                     <div className="h-4 bg-primary/20 rounded w-full"></div>
@@ -650,60 +751,7 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* Pricing Section */}
-      {/* <section id="pricing" className="py-20 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Choose Your <span className="text-gradient">Learning Plan</span>
-            </h2>
-            <p className="text-xl opacity-80">Flexible pricing for every learner</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {pricingPlans.map((plan, i) => (
-              <div 
-                key={i} 
-                className={`pricing-card relative glass-effect rounded-2xl p-8 ${plan.popular ? 'ring-2 ring-primary transform scale-105' : ''} card-hover`}
-              >
-                {plan.popular && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-primary text-white px-4 py-1 rounded-full text-sm font-semibold shadow-md">
-                      Most Popular
-                    </span>
-                  </div>
-                )}
-                <div className="text-center mb-8">
-                  <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
-                  <div className="flex items-baseline justify-center">
-                    <span className="text-5xl font-bold text-gradient">{plan.price}</span>
-                    <span className="text-gray-400 ml-2">{plan.period}</span>
-                  </div>
-                </div>
-                <ul className="space-y-4 mb-8">
-                  {plan.features.map((feature, j) => (
-                    <li key={j} className="flex items-start gap-3">
-                      <svg className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                      <span className="text-sm">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <button 
-                  className={`w-full py-3 rounded-full font-semibold transition transform hover:scale-105 shadow-md ${
-                    plan.popular 
-                      ? 'bg-primary text-white hover:bg-primary-dark' 
-                      : 'border-2 border-primary text-primary hover:bg-primary hover:text-white'
-                  }`}
-                >
-                  Get Started
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section> */}
+     
 
       {/* Testimonials Section */}
       <section id="testimonials" className="py-20 relative">
