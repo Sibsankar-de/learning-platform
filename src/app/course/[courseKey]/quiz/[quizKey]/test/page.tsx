@@ -180,46 +180,33 @@ export default function QuizPage() {
   const allQuestionsAnswered = answeredQuestions === mockQuiz.questions.length;
 
   return (
-    <div className="min-h-screen bg-background overflow-y-hidden">
-      {/* Header */}
-      <div className="border-b border-border  ">
-        <div className="max-w-4xl mx-auto p-3 mt-8 lg:mt-0">
-          <div className="flex justify-between items-center mb-4 ">
-              
-               <Button
-              variant="ghost"
-              onClick={() => navigateTo("course-detail")}
-              className=""
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Course
-            </Button>
+    <ScrollArea className="h-screen mt-4 w-full ">
+      <div className="min-h-screen bg-background">
+        {/* Header */}
+        <div className=" sticky top-0 z-10 bg-background border-b border-border">
+          <div className="max-w-4xl mx-auto p-3 mt-8 lg:mt-0">
+            <div className="lg:flex justify-between mb-2">
 
-            <div className="flex items-center gap-4  ">
-              <Badge variant="outline" className="flex items-center gap-2">
-                <Clock className="w-4 h-4" />
-                {formatTime(timeLeft)}
-              </Badge>
-
-              <Badge variant="secondary">
-                {answeredQuestions} / {mockQuiz.questions.length} answered
-              </Badge>
+              <h1 className="text-2xl text-foreground mb-3">{mockQuiz.title}</h1>
+              <div className="flex items-center gap-4 mb-4">
+                <Badge variant="outline" className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  {formatTime(timeLeft)}
+                </Badge>
+                <Badge variant="secondary">
+                  {answeredQuestions} / {mockQuiz.questions.length} answered
+                </Badge>
+              </div>
             </div>
-          </div>
-
-          <div>
-            <h1 className="text-2xl  text-foreground mb-3">{mockQuiz.title}</h1>
             <Progress
               value={(answeredQuestions / mockQuiz.questions.length) * 100}
-              className="h-2"
+              className="h-2 mb-2"
             />
           </div>
         </div>
-      </div>
 
-      {/* Quiz Content */}
-      <div className="max-w-4xl mx-auto p-14 lg:pb-18  ">
-        <ScrollArea className="h-[calc(100vh-200px)]">
+        {/* Quiz Content */}
+        <div className="max-w-4xl mx-auto p-14 ">
           <div className="space-y-6 pb-6">
             {mockQuiz.questions.map((question, index) => (
               <Card key={question.id}>
@@ -261,9 +248,9 @@ export default function QuizPage() {
             ))}
 
             {/* Submit Button */}
-            <Card className=" border-primary/20 bg-primary/10 flex flex-col justify-center items-center">
-              <CardContent className="pt-2  flex flex-col justify-center items-center">
-                <div className="text-center space-y-4">
+            <Card className="border-primary/20 bg-primary/10 mb-24 flex flex-col justify-center items-center">
+              <CardContent className="pt-2">
+                <div className="text-center space-y-4  flex flex-col justify-center items-center">
                   <div>
                     <h3 className="text-lg text-foreground mb-1">
                       Ready to Submit?
@@ -273,16 +260,13 @@ export default function QuizPage() {
                       {mockQuiz.questions.length} questions.
                     </p>
                   </div>
-
                   <Button
                     disabled={!allQuestionsAnswered}
-                    className="bg-primary  hover:bg-primary/90  text-primary-foreground ml-16"
-
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground "
                   >
                     <Trophy className="w-5 h-5 mr-2" />
                     Submit Quiz
                   </Button>
-
                   {!allQuestionsAnswered && (
                     <p className="text-sm text-muted-foreground">
                       Please answer all questions before submitting.
@@ -292,8 +276,8 @@ export default function QuizPage() {
               </CardContent>
             </Card>
           </div>
-        </ScrollArea>
+        </div>
       </div>
-    </div>
+    </ScrollArea>
   );
 }
