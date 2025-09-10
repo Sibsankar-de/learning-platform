@@ -15,7 +15,7 @@ import React from 'react'
 import { Activity, BookOpen, Calendar, CalendarDays, ChartColumn, CirclePlay, Dot, Search, ShieldCheck, SkipForward } from 'lucide-react';
 import { cn } from '@/components/ui/utils';
 import clsx from 'clsx';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 
 // import { Tooltip } from 'react-tooltip';
@@ -107,7 +107,7 @@ export default function InsightPage() {
   ];
 
   return (
-    <div className='my-4 container page-container flex flex-col justify-center gap-4'>
+    <div className='my-4 container page-container flex flex-col gap-4'>
 
       {/* Heading (scrolls away) */}
 
@@ -128,10 +128,10 @@ export default function InsightPage() {
       </div>
 
       {/* Course list and Streak */}
-      <div className='flex items-start gap-4'>
+      <div className='flex flex-col justify-between items-center md:flex-row md:items-start gap-4'>
 
         {/* Course List */}
-        <div className='flex flex-col gap-2 justify-center flex-1'>
+        <div className='flex flex-col gap-2 justify-center flex-1 w-full'>
           <div className='flex items-center gap-4 py-2'>
             <span className='text-[var(--primary)]'><BookOpen /></span>
             <h2>Course Insights</h2>
@@ -200,14 +200,14 @@ type Course = {
 
 export const CourseCard = ({ id, title, progress, startDate, className }: Course) => {
 
-  // const router = useRouter()
+  const router = useRouter();
+
   return (
-    // Is there need to pass a key? pr the id will be needed at the time of routing
     <div className={clsx("flex items-center gap-4 p-4 w-full bg-[var(--card)] rounded-md ", "hover: shadow-sm hover:brightness-110", className)}>
-      <div className={clsx("flex flex-col justify-center gap-1 w-full")}>
-        <div className={clsx("flex justify-between items-center")}>
+      <div className={clsx("flex flex-col md:justify-center gap-1 w-full")}>
+        <div className={clsx("flex justify-between items-center gap-1 w-full")}>
           <div>
-            <h3>{title}</h3>
+            <h3 className='sm:text-md'>{title}</h3>
             <div className='flex items-center text-[var(--primary)] '>
               <div className="text-sm  flex gap-2 items-center">
                 <CalendarDays size={"1em"} />
@@ -222,9 +222,10 @@ export const CourseCard = ({ id, title, progress, startDate, className }: Course
           </div>
           {/* Continue Learning or view certificate */}
           <div>
-            <Button>
+            <Button
+            onClick={() => router.push(`/lecture`)}>
               <ChartColumn size={18} />
-              <span >
+              <span className='text-sm whitespace-nowrap'>
                 View Insights
               </span>
             </Button>
