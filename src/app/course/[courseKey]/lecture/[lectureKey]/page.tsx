@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Button } from "../../../../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../../../components/ui/card";
 import { Avatar } from "../../../../../components/ui/avatar";
@@ -18,6 +18,7 @@ import {
 import Toggle from "@/components/ui/toggle";
 import { Player } from "@/components/Player";
 import { cn } from "@/components/ui/utils";
+import { CourseContext } from "../../layout";
 
 
 const mockResources = [
@@ -60,6 +61,9 @@ function lecturePage({ params }: { params: { title: string } }) {
   const { title } = params;
   const decodedTitle = decodeURIComponent(title);
   const [doubtText, setDoubtText] = useState("");
+
+  // contexts
+  const { courseData, currentContent, handleCourseNavigation, navigationDirections } = useContext(CourseContext)!;
 
   // handle player width
   const [playerWidth, setPlayerWidth] = useState(0);
@@ -126,17 +130,17 @@ function lecturePage({ params }: { params: { title: string } }) {
           <div className="max-w-5xl mx-auto">
             <div className="flex items-center justify-between mb-4 max-md:flex-col-reverse max-md:items-start max-md:gap-4">
               <div className="flex-1">
-                <h1 className="text-2xl text-foreground mb-1">{mockCourseDetail.title}</h1>
+                <h1 className="text-2xl text-foreground mb-1">{currentContent?.title}</h1>
                 <p className="text-sm text-muted-foreground line-clamp-2">
-                  {mockCourseDetail.description}
+                  {currentContent?.description}
                 </p>
               </div>
               <div className="flex items-center gap-2 max-md:w-full max-md:justify-end">
-                <Button variant="outline">
+                <Button variant="outline" disabled={!navigationDirections.prev || !currentContent} onClick={() => handleCourseNavigation('prev')}>
                   <ChevronLeft className="w-4 h-4 mr-1" />
                   Previous
                 </Button>
-                <Button variant="outline">
+                <Button variant="outline" disabled={!navigationDirections.next || !currentContent} onClick={() => handleCourseNavigation('next')}>
                   Next
                   <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>

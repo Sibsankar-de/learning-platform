@@ -1,38 +1,20 @@
 "use client";
 
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardContent } from "../../../components/ui/card";
 import { Progress } from "../../../components/ui/progress";
 import { useRouter } from "next/navigation";
 import { Clock, TrendingUp, Video, HelpCircle, FileText, Play, StepForward } from "lucide-react";
+import { CourseContext } from "./layout";
 
-
-// Mock course data
-const courseData = {
-  title: "Complete React Developer Course",
-  description: "Master React from the ground up with hands-on projects, hooks, context, Redux, and modern development practices. Build real-world applications and become job-ready.",
-  instructor: "Sarah Wilson",
-  duration: "40 hours",
-  enrolledStudents: 12547,
-  rating: 4.8,
-  totalLectures: 145,
-  completedLectures: 98,
-  totalQuizzes: 23,
-  attemptedQuizzes: 18,
-  passedQuizzes: 16,
-  completionPercentage: 73,
-  timeSpent: "28.5 hours",
-  certificateEligible: true,
-  lastAccessed: "2 hours ago",
-  thumbnail: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&h=400&fit=crop"
-};
 
 export default function CourseOverviewPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("overview");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // get course
+  const { courseData } = useContext(CourseContext)!
 
 
   return (
@@ -46,8 +28,8 @@ export default function CourseOverviewPage() {
             <CardContent className="p-8 max-sm:p-3">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
                 <div className="flex-1">
-                  <h2 className="text-4xl mb-4 font-semibold text-primary">{courseData.title}</h2>
-                  <p className="text-muted-foreground max-w-6xl leading-relaxed">{courseData.description}</p>
+                  <h2 className="text-4xl mb-4 font-semibold text-primary">{courseData?.title}</h2>
+                  <p className="text-muted-foreground max-w-6xl leading-relaxed">{courseData?.description}</p>
                 </div>
               </div>
             </CardContent>
@@ -60,13 +42,13 @@ export default function CourseOverviewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Overall Progress</p>
-                    <p className="text-2xl text-primary">{courseData.completionPercentage}%</p>
+                    <p className="text-2xl text-primary">{courseData?.percentCompleted}%</p>
                   </div>
                   <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
                     <TrendingUp className="w-6 h-6 text-primary" />
                   </div>
                 </div>
-                <Progress value={courseData.completionPercentage} className="mt-3" />
+                <Progress value={courseData?.percentCompleted} className="mt-3" />
               </CardContent>
             </Card>
 
@@ -75,14 +57,11 @@ export default function CourseOverviewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Total Lectures</p>
-                    <p className="text-2xl text-blue-600">{courseData.totalLectures}</p>
+                    <p className="text-2xl text-blue-600">{courseData?.contentCounts.lectures}</p>
                   </div>
                   <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center">
                     <Video className="w-6 h-6 text-blue-600" />
                   </div>
-                </div>
-                <div className="mt-3 text-xs text-muted-foreground">
-                  {courseData.completedLectures} completed
                 </div>
               </CardContent>
             </Card>
@@ -92,14 +71,11 @@ export default function CourseOverviewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Total Quizzes</p>
-                    <p className="text-2xl text-green-600">{courseData.attemptedQuizzes}</p>
+                    <p className="text-2xl text-green-600">{courseData?.contentCounts.quizzes}</p>
                   </div>
                   <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center">
                     <HelpCircle className="w-6 h-6 text-green-600" />
                   </div>
-                </div>
-                <div className="mt-3 text-xs text-muted-foreground">
-                  {courseData.passedQuizzes} passed
                 </div>
               </CardContent>
             </Card>
@@ -109,14 +85,11 @@ export default function CourseOverviewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Time Invested</p>
-                    <p className="text-2xl text-amber-600">{courseData.timeSpent}</p>
+                    <p className="text-2xl text-amber-600">{courseData?.timeSpent}</p>
                   </div>
                   <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
                     <Clock className="w-6 h-6 text-amber-600" />
                   </div>
-                </div>
-                <div className="mt-3 text-xs text-muted-foreground">
-                  Last accessed {courseData.lastAccessed}
                 </div>
               </CardContent>
             </Card>
@@ -127,26 +100,25 @@ export default function CourseOverviewPage() {
               <Clock size={16} className="mr-2" />
               <span>Next</span>
               <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
-              <span>Next topic title</span>
+              <span>{courseData?.nextContent.label}</span>
             </div>
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-wrap justify-center gap-4">
             <Button
-              onClick={() => router.push("/")}
               className="bg-primary hover:bg-primary/90 px-8 hover:scale-105 transition-all duration-300"
+              onClick={() => router.push(`/course/${courseData?.courseKey}/${courseData?.nextContent.contentType}/${courseData?.nextContent.key}`)}
             >
               <Play className="w-5 h-5 mr-2" />
               Continue Learning
             </Button>
-            <Button
-              variant="outline"
-              className="border-primary/30 hover:bg-primary/5 px-8 hover:scale-105 transition-all duration-300"
-            >
-              <FileText className="w-5 h-5 mr-2" />
-              View Certificate
-            </Button>
+            {courseData?.isCompleted &&
+              <Button variant="outline" className="border-primary/30 hover:bg-primary/5 px-8 hover:scale-105 transition-all duration-300">
+                <FileText className="w-5 h-5 mr-2" />
+                View Certificate
+              </Button>
+            }
           </div>
         </div>
       </div>

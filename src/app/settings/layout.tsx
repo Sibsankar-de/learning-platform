@@ -33,8 +33,8 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
     // redirect to general for large devices
     useEffect(() => {
-        if (window.innerWidth > 768)
-            router.push('/settings/general')
+        // if (window.innerWidth > 768)
+        //     router.push('/settings/general')
     }, []);
 
     return (

@@ -343,7 +343,7 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
         };
 
         // get the next content key (lecture, quiz, or final assessment)
-        let nextContent = { key: "", label: "" };
+        let nextContent = { key: "", label: "", contentType: "" };
         let foundCurrent = false;
 
         for (let w = 0; w < course.courseMap.length; w++) {
@@ -367,6 +367,7 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
                         }
                         nextContent.key = lec.key;
                         nextContent.label = lec.label;
+                        nextContent.contentType = 'lecture';
                         break;
                     }
                     // If no next lecture, look for next quiz in this topic (if multiple quizzes)
@@ -376,6 +377,7 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
                             if (nextQuiz.key !== quizKey && !nextQuiz.isCompleted) {
                                 nextContent.key = nextQuiz.key;
                                 nextContent.label = nextQuiz.label;
+                                nextContent.contentType = 'quiz';
                                 break;
                             }
                         }
@@ -389,17 +391,20 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
         if (nextContent.key.length === 0 && course.finalAssesment && !course.finalAssesment.isCompleted) {
             nextContent.key = course.finalAssesment.key;
             nextContent.label = course.finalAssesment.label;
+            nextContent.contentType = 'assessment';
         };
         // If everything is completed, set to ""
         if (nextContent.key.length === 0) {
             nextContent.key = "";
             nextContent.label = "";
+            nextContent.contentType = "";
         };
 
         // add next content to the course
         course.nextContent = {
             key: nextContent.key,
             label: nextContent.label,
+            contentType: nextContent.contentType
         };
         // add the last completed content
         course.lastCompletedContent = {

@@ -109,6 +109,10 @@ const courseSchema = new Schema(
             },
             label: {
                 type: String
+            },
+            contentType: {
+                type: String,
+                enum: ['lecture', 'quiz', 'assessment']
             }
         },
         isCompleted: {

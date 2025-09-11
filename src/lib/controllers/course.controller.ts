@@ -337,6 +337,14 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     throw new ApiError(400, "Invalid course map provided");
   };
 
+  const courseKey = generateCourseKey(courseMap.course_title);
+
+  // check for existed course
+  const existedCourse = await Course.findOne({ courseKey, studentId: userId });
+  if (existedCourse) {
+    return NextResponse.json(new ApiResponse(200, { courseKey }, "Course fetched"));
+  };
+
   // setting the deadline
   let weekDeadLine = new Date();
   // Setting the time line
@@ -351,7 +359,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
 
   // create course
   const course = await Course.create({
-    courseKey: generateCourseKey(courseMap.course_title),
+    courseKey,
     studentId: userId,
     generatedFrom: messageId,
     title: courseMap.course_title,
@@ -370,7 +378,8 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     totalLectureTime: courseMap.totalLectureTime,
     nextContent: {
       key: firstContent.key,
-      label: firstContent.label
+      label: firstContent.label,
+      contentType: 'lecture',
     }
   });
 
@@ -392,7 +401,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     isMapUsed: true
   }, { new: true });
 
-  return NextResponse.json(new ApiResponse(200, { courseId: course._id }, "Course created successfully!"));
+  return NextResponse.json(new ApiResponse(200, { courseKey: course.courseKey }, "Course created successfully!"));
 });
 
 // update course
@@ -431,4 +440,19 @@ export const updateCourse = asyncHandler(async (req: NextRequest, context: Middl
   }
 
   return NextResponse.json(new ApiResponse(200, course, "Course updated successfully!"));
+});
+
+// get the course
+export const getCourse = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const { userId } = context!;
+  const { searchParams } = new URL(req.url);
+  const courseKey = searchParams.get('courseKey');
+
+  if (!courseKey) throw new ApiError(400, "Coursekey is required");
+
+  const course = await Course.findOne({ courseKey, studentId: userId });
+
+  if (!course) throw new ApiError(404, "Course not found");
+
+  return NextResponse.json(new ApiResponse(200, course, "course fetched"));
 });

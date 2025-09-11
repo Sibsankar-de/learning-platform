@@ -411,8 +411,8 @@ export default function AssistantPage() {
 
       await axios.post('/api/course/create', payLoads)
         .then((res) => {
-          const courseId = res.data.data.courseId;
-          router.push(`/course/${courseId}`)
+          const courseKey = res.data.data.courseKey;
+          router.push(`/course/${courseKey}`)
         });
     } catch (error) {
 

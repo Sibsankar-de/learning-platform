@@ -15,37 +15,85 @@ import FirefoxLogo from "@/assets/svg/firefox-logo.svg"
 import SafariLogo from "@/assets/svg/safari-logo.svg"
 import WindowsLogo from "@/assets/svg/windows-logo.svg"
 import Image from 'next/image'
+import { toast } from 'react-toastify'
+import axios from 'axios'
+import { Loader } from '@/components/ui/loader'
+
+const loginDevices = [
+    {
+        deviceInfo: {
+            deviceName: "Motorola edge 50 fusion",
+            osName: "android",
+            browserName: "chrome",
+            browserVersion: "1.11",
+            osVersion: "16",
+            ipAddress: "192.107.48.31"
+        },
+        lastActive: Date.now(),
+        createdAt: Date.now(),
+        isCurrent: true
+    },
+    {
+        deviceInfo: {
+            deviceName: "MacBook Pro",
+            osName: "macOS",
+            browserName: "safari",
+            browserVersion: "16.4",
+            osVersion: "13.0",
+            ipAddress: "192.107.48.31"
+        },
+        lastActive: Date.now(),
+        createdAt: Date.now(),
+        isCurrent: false
+    }
+];
+
 
 const SecurityPage = () => {
 
-    const loginDevices = [
-        {
-            deviceInfo: {
-                deviceName: "Motorola edge 50 fusion",
-                osName: "android",
-                browserName: "chrome",
-                browserVersion: "1.11",
-                osVersion: "16",
-                ipAddress: "192.107.48.31"
-            },
-            lastActive: Date.now(),
-            createdAt: Date.now(),
-            isCurrent: true
-        },
-        {
-            deviceInfo: {
-                deviceName: "MacBook Pro",
-                osName: "macOS",
-                browserName: "safari",
-                browserVersion: "16.4",
-                osVersion: "13.0",
-                ipAddress: "192.107.48.31"
-            },
-            lastActive: Date.now(),
-            createdAt: Date.now(),
-            isCurrent: false
-        }
-    ];
+    // form data
+    const [formData, setFormData] = useState({
+        currentPassword: '',
+        newPassword: '',
+        confirmNewPassword: ''
+    });
+
+    const [isLoading, setIsLoading] = useState(false);
+    // handle update password
+    const handleUpdatePassword = async () => {
+        // validate 
+        if (formData.newPassword !== formData.confirmNewPassword) {
+            toast.error("New password and confirm new password do not match");
+            return;
+        } else if (formData.newPassword.length < 8) {
+            toast.error("New password must be at least 8 characters long");
+            return;
+        };
+
+        // submit to api
+        try {
+            setIsLoading(true);
+            await axios.patch('/api/user/update-password', formData)
+                .then(() => {
+                    // clear form
+                    setFormData({
+                        currentPassword: '',
+                        newPassword: '',
+                        confirmNewPassword: ''
+                    });
+                    toast.success("Password updated successfully");
+                })
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                console.log(error.response);
+                const status = error.response?.status as number;
+                if (status >= 400 && status < 500) toast.error(error.response?.data.message);
+            }
+        };
+
+        setIsLoading(false);
+
+    };
 
     return (
         <>
@@ -64,6 +112,8 @@ const SecurityPage = () => {
                             type={"password"}
                             placeholder="Enter your current password"
                             required
+                            onChange={(e) => setFormData({ ...formData, currentPassword: e })}
+                            value={formData.currentPassword}
                         />
                     </div>
                 </div>
@@ -76,6 +126,8 @@ const SecurityPage = () => {
                             placeholder="Enter your new password"
                             className=" h-12"
                             required
+                            onChange={(e) => setFormData({ ...formData, newPassword: e })}
+                            value={formData.newPassword}
                         />
                     </div>
                 </div>
@@ -88,13 +140,19 @@ const SecurityPage = () => {
                             placeholder="Confirm your new password"
                             className=" h-12"
                             required
+                            onChange={(e) => setFormData({ ...formData, confirmNewPassword: e })}
+                            value={formData.confirmNewPassword}
                         />
                     </div>
                 </div>
                 {/* Update Changes */}
                 <div className='flex justify-end items-center'>
-                    <Button>
-                        Update Password
+                    <Button
+                        disabled={Object.keys(formData).some((e) => formData[e as keyof typeof formData] === "") || isLoading || formData.confirmNewPassword !== formData.newPassword}
+                        onClick={handleUpdatePassword}
+                    >
+                        {isLoading && <Loader size={15} />}
+                        {isLoading ? "Updating..." : "Update Password"}
                     </Button>
                 </div>
             </PrimaryCard>

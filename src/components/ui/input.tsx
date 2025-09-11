@@ -27,7 +27,7 @@ function Input({ id, name, className, type = "text", placeholder, value, onChang
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (value && value !== input)
+    if (value !== undefined && value !== input)
       setInput(value);
   }, [value]);
 
