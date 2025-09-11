@@ -1,6 +1,6 @@
 import { Button } from "./../../../../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "./../../../../../components/ui/card";
-import { Clock, Play, BookOpen } from "lucide-react";
+import { Clock, Play, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 
 
 export default function QuizPage() {
@@ -8,14 +8,31 @@ export default function QuizPage() {
   const duration = 30;
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 h-full overflow-y-auto mt-6">
-      <Card className="w-full">
-        <CardHeader className="text-start">
-          <CardTitle className="lg:text-4xl text-2xl ">React Fundamentals Assessment</CardTitle>
-          <p className="text-muted-foreground mt-2">
-            Test your knowledge of React basics including components, props, state, and hooks.
-          </p>
-        </CardHeader>
+    <div className="w-full mx-auto h-full">
+         {/* Header */}
+        < div className="p-6 border-b border-border" >
+          <div className="max-w-5xl mx-auto">
+            <div className="flex items-center justify-between mb-4 max-md:flex-col-reverse max-md:items-start max-md:gap-4">
+              <div className="flex-1">
+                <h1 className="text-2xl text-foreground mb-1">React Quiz 1</h1>
+                <p className="text-sm text-muted-foreground line-clamp-2">
+                  This is an example quiz used for demonstration purposes.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 max-md:w-full max-md:justify-end">
+                <Button variant="outline">
+                  <ChevronLeft className="w-4 h-4 mr-1" />
+                  Previous
+                </Button>
+                <Button variant="outline">
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div >
+      <Card className="mx-auto max-w-7xl mt-6 pt-6">
         <CardContent className="space-y-6">
           <div className="grid grid-cols-2 gap-4 text-center">
             <div className="p-8 bg-primary/10 rounded-lg border-1 border-primary/20  ">

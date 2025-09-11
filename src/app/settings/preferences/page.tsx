@@ -14,9 +14,9 @@ import { toast } from 'react-toastify';
 const preferencesPage = () => {
 
     const { user } = useContext(AuthContext)!;
-    const myTutors=[
-        { key: "male", label: "Ryan" },
-        { key: "female", label: "Jenny" }
+    const myTutors = [
+        { key: "ryan", gender: "male", label: "Ryan" },
+        { key: "jenny", gender: "female", label: "Jenny" }
     ]
 
     // State for different toggles
