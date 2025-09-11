@@ -225,40 +225,10 @@ export default function FeedbackPage() {
                     {renderStarRating()}
                   </div>
 
-                  {/* Satisfaction Level */}
-                  <div className="space-y-4 flex items-center justify-center flex-col ">
-                    <Label className="text-lg ">How satisfied are you with EduPlatform?</Label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                      {satisfactionOptions.map((option) => (
-                        <div key={option.value}>
-                          <Label htmlFor={option.value} className="cursor-pointer">
-                            <div className={`p-4 rounded-lg border-2 transition-all text-center hover:bg-primary/5 ${
-                              formData.satisfaction === option.value
-                                ? 'border-primary bg-primary/10'
-                                : 'border-border'
-                            }`}>
-                              <div className="flex justify-center mb-2">
-                                {option.icon}
-                              </div>
-                              <span className="text-xs">{option.label}</span>
-                            </div>
-                          </Label>
-                          <input
-                            type="radio"
-                            id={option.value}
-                            name="satisfaction"
-                            value={option.value}
-                            checked={formData.satisfaction === option.value}
-                            onChange={(e) => handleInputChange('satisfaction', e.target.value)}
-                            className="sr-only"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                 
 
                   {/* Category and Subject */}
-                  <div className="grid md:grid-cols-2 gap-6">
+                  <div className="flex flex-col gap-5">
                     <div className="space-y-2">
                       <Label>Feedback Category *</Label>
                       <Select onValueChange={(value) => handleInputChange('category', value)}>
@@ -305,85 +275,40 @@ export default function FeedbackPage() {
                   </div>
 
                   {/* Recommendation */}
-                  <div className="space-y-4 ">
+                  <div className="space-y-4 gap-2 flex flex-col">
                     <Label>Would you recommend EduPlatform to others?</Label>
                     <RadioGroup
                       value={formData.recommendation}
                       onValueChange={(value) => handleInputChange('recommendation', value)}
-                      className="flex gap-6"
+                      className="flex gap-2 flex-col"
                     >
-                      <div className="flex items-center space-x-2 justify-center">
+                      <div className="flex items-center space-x-2 space-y-2.5">
                         <RadioGroupItem value="definitely" id="definitely" />
                         <Label htmlFor="definitely" className="cursor-pointer">Definitely</Label>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-2 space-y-2.5">
                         <RadioGroupItem value="probably" id="probably" />
                         <Label htmlFor="probably" className="cursor-pointer">Probably</Label>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-2 space-y-2.5 ">
                         <RadioGroupItem value="maybe" id="maybe" />
                         <Label htmlFor="maybe" className="cursor-pointer">Maybe</Label>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-2 space-y-2.5">
                         <RadioGroupItem value="no" id="no" />
                         <Label htmlFor="no" className="cursor-pointer">No</Label>
                       </div>
                     </RadioGroup>
                   </div>
 
-                  {/* Contact Information */}
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email (optional)</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => handleInputChange('email', e.target.value)}
-                        placeholder="your.email@example.com"
-                        className="bg-input-background border-primary/20 focus:border-primary/40"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        We may contact you for clarification or to thank you personally
-                      </p>
-                    </div>
-
-                    <div className="space-y-3">
-                      <div className="flex items-center space-x-3">
-                        <input
-                        id="anonymous"
-                        type="checkbox"
-                        checked={formData.anonymous}
-                        onChange={(e) => handleInputChange("anonymous", e.target.checked)}
-                        className="h-5 w-5 rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)] cursor-pointer"
-                        />
-
-                        <Label htmlFor="anonymous" className="cursor-pointer">
-                          Submit anonymously
-                        </Label>
-                      </div>
-                      
-                      <div className="flex items-center space-x-3">
-                        <input
-                          id="followUp"
-                          type="checkbox"
-                          checked={formData.followUp}
-                          onChange={(e) => handleInputChange("followUp", e.target.checked)}
-                          className="h-5 w-5 rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)] cursor-pointer"
-                        />
-                        <Label htmlFor="followUp" className="cursor-pointer">
-                          I'd like to be contacted about this feedback
-                        </Label>
-                      </div>
-                    </div>
-                  </div>
+                  
 
                   {/* Submit Button */}
-                  <div className="pt-6 flex justify-center items-center ">
+                  <div className="flex justify-center items-center ">
                     <Button 
                       type="submit" 
                       size="lg" 
-                      className=" flex items-center justify-center  w-80 bg-gradient-to-r from-primary to-violet-600 hover:from-primary/90 hover:to-violet-600/90 text-lg py-6"
+                      className=" flex items-center justify-center w-50 bg-gradient-to-r from-primary to-violet-600 hover:from-primary/90 hover:to-violet-600/90 text-md"
                       disabled={isSubmitting || !formData.rating || !formData.category || !formData.subject || !formData.description}
                     >
                       {isSubmitting ? (
@@ -407,7 +332,7 @@ export default function FeedbackPage() {
                     <AlertCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                     <div className="text-sm">
                       <p className="mb-1">
-                        <span className="text-foreground">Privacy Notice:</span> Your feedback helps us improve. 
+                        <span className="text-foreground font-semibold">Privacy Notice:</span> Your feedback helps us improve. 
                         We treat all submissions confidentially and never share personal information.
                       </p>
                       <p className="text-muted-foreground">
