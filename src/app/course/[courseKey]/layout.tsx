@@ -117,8 +117,28 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
     const [openWeek, setOpenWeek] = useState<string | null>(null);
     const [openTopic, setOpenTopic] = useState<string | null>(null);
 
+    // handle auto open
+    useEffect(() => {
+        if (!lectureKey && !quizKey) return;
+        courseMap.forEach(week => {
+            week.topics.forEach((topic: Record<string, any>) => {
+                if (lectureKey) {
+                    const lecture = topic.lectures.find((lec: Record<string, any>) => lec.key === lectureKey);
+                    if (lecture) {
+                        setOpenWeek(week.week_key);
+                        setOpenTopic(topic.topic_key);
+                    }
+                }
+                if (quizKey) {
+                    if (topic.quiz.key === quizKey) {
+                        setOpenWeek(week.week_key);
+                        setOpenTopic(topic.topic_key);
+                    }
+                }
+            })
+        });
+    }, [lectureKey, quizKey, courseMap]);
 
-    // const currentLessonData = mockLessons.find(lesson => lesson.id === currentLesson);
     return (
         <div className="min-h-screen bg-background flex">
             <React.Fragment>

@@ -29,7 +29,14 @@ const Toggle = ({ activeTab, tabList, className, onToggle }: { activeTab: string
         }
     }, [tabList, resizeState]);
 
+    // handle active tab
+    useEffect(()=>{
+        if (tab !== activeTab){
+            setTab(activeTab);
+        }
+    }, [activeTab]);
 
+    // toogle handler
     const handleToogle = (index: number = 0, key: string) => {
         const left = Math.abs(index) * silderWidth;
         setSliderLeft(left);

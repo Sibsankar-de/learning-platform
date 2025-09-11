@@ -21,7 +21,7 @@ export default function CourseOverviewPage() {
     <div className="min-h-screen flex">
       {/* Main Content */}
       <div className="flex-1 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 py-8 h-full overflow-y-auto">
+        <div className="max-w-7xl mx-auto px-6 py-8 h-full">
 
           {/* Course Header Card */}
           <Card className="mb-10 border-primary/40">

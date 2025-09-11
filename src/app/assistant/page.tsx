@@ -608,7 +608,7 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
             <Sparkles className="w-5 h-5 text-yellow-500" />
             <span className="font-medium">Level:</span>
-            <Badge className="bg-gradient-to-r from-purple-400 to-pink-400 text-white shadow">{courseData?.level}</Badge>
+            <Badge className="shadow">{courseData?.level}</Badge>
           </div>
         </div>
       </div>

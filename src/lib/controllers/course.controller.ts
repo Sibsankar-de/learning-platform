@@ -13,6 +13,7 @@ import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableSequence } from "@langchain/core/runnables";
 import { StructuredOutputParser } from "langchain/output_parsers";
 import { ChatMessage, ChatRoom } from "../models/assistant.model";
+import mongoose from "mongoose";
 
 
 // configure langchain with deepseek
@@ -455,4 +456,45 @@ export const getCourse = asyncHandler(async (req: NextRequest, context: Middlewa
   if (!course) throw new ApiError(404, "Course not found");
 
   return NextResponse.json(new ApiResponse(200, course, "course fetched"));
+});
+
+// get course list
+export const getCourseList = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const { userId } = context!;
+  const { searchParams } = new URL(req.url);
+  const filter = searchParams.get('filter');
+
+  // fetch course list based on filter
+  const match = { isCompleted: filter === 'completed' };
+
+  const courseList = await Course.aggregate([
+    {
+      $match: {
+        studentId: new mongoose.Types.ObjectId(userId),
+        ...match
+      }
+    },
+    {
+      $addFields: {
+        sortDate: {
+          $ifNull: ["$lastCompletedContent.date", "$createdAt"]
+        }
+      }
+    },
+    {
+      $sort: { sortDate: -1 }
+    },
+    {
+      $project: {
+        courseMap: 0,
+        pointsBreakDown: 0,
+        consistancy: 0,
+        finalAssessment: 0,
+        contentCounts: 0,
+        completedContentCounts: 0
+      }
+    }
+  ]);
+
+  return NextResponse.json(new ApiResponse(200, courseList, "Course list fetched"));
 });

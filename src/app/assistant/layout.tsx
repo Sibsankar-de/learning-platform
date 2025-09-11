@@ -7,6 +7,7 @@ import { ScrollArea } from "../../components/ui/scroll-area";
 import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/components/ui/utils";
+import { Loader } from "@/components/ui/loader";
 
 interface AssistantRoomContextType {
   currentRoom: Record<string, any> | null;
@@ -81,7 +82,12 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
             <ScrollArea className="flex-1 px-2">
               <div className="space-y-2">
                 <div className="text-[var(--text-light)] ml-2">Activities</div>
-
+                {roomList === null &&
+                  <div className="flex items-center justify-center gap-2 mt-10">
+                    <Loader size={15} />
+                    <span className="text-[var(--text-light)]">Loading activities...</span>
+                  </div>
+                }
                 {roomList?.map((room, index) => (
                   <Card
                     key={index}
@@ -114,7 +120,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
             </Button>
 
             {/* Plus visible only in collapsed */}
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => router.push(`/assistant`)}>
               <Plus className="w-5 h-5" />
             </Button>
           </div>

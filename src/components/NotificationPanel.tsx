@@ -5,20 +5,15 @@ import { Button } from "./ui/Button";
 import { Tooltip } from "react-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { Avatar } from "./ui/avatar";
 import {
   Bell,
   X,
-  Check,
   CheckCheck,
   BookOpen,
   Award,
   MessageCircle,
   Clock,
-  CircleX,
-  Key,
 } from "lucide-react";
-import { ToggleNav } from "./ui/toggleNav";
 import Toggle from "./ui/toggle";
 
 interface Notification {
@@ -300,11 +295,11 @@ const NotificationItem = ({ notification }: { notification: Notification }) => {
     >
       <div className="flex items-start space-x-3">
         <div className="relative">
-          
-            <div className="flex items-center justify-center w-14 h-14 bg-muted rounded-full">
-              {getNotificationIcon(notification.type)}
-            </div>
-          
+
+          <div className="flex items-center justify-center w-14 h-14 bg-muted rounded-full">
+            {getNotificationIcon(notification.type)}
+          </div>
+
           {!notification.isRead && (
             <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-background"></div>
           )}

@@ -65,7 +65,7 @@ export const NavBar = () => {
           <AuthenticatedContainer>
 
             {/* Start New */}
-            <Button className="text-sm px-[20px] py-[10px] max-sm:hidden border-0">
+            <Button className="text-sm px-[20px] py-[10px] max-sm:hidden border-0" onClick={() => router.push('/assistant?tab=course')}>
               Start New
             </Button>
 

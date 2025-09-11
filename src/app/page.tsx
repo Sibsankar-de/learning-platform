@@ -10,6 +10,9 @@ import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
 import AuthContext from "@/contexts/authcontext";
 import { useEffect } from "react";
+import axios from "axios";
+import { Loader } from "@/components/ui/loader";
+import { useRouter } from "next/navigation";
 
 // Mock course data
 const mockCourses = [
@@ -66,28 +69,24 @@ const mockCourses = [
 const courseNavOpts = [
   {
     key: "ongoing",
-    value: "Ongoing",
-    count: mockCourses.filter(course => !course.isCompleted).length,
+    value: "Ongoing"
   },
   {
     key: "completed",
-    value: "Completed",
-    count: mockCourses.filter(course => course.isCompleted).length,
+    value: "Completed"
   }
 ]
 
 
 export default function Home() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<string>("ongoing");
   //greeting update
   const [greeting, setGreeting] = useState("");
   const [greetingMessage, setGreetingMessage] = useState("");
 
-
-
-
   // user context
-  const { user } = useContext(AuthContext)!;
+  const { user, isAuthenticated } = useContext(AuthContext)!;
 
   // Setting Greetings
   useEffect(() => {
@@ -113,14 +112,32 @@ export default function Home() {
     activeTab === "ongoing" ? !course.isCompleted : course.isCompleted
   );
 
-  const ongoingCount = mockCourses.filter((c) => !c.isCompleted).length;
-  const completedCount = mockCourses.filter((c) => c.isCompleted).length;
+  // fetch courses
+  const [courseList, setCourseList] = useState<Record<string, any>[] | null>(null);
+  useEffect(() => {
+    if (!user || !isAuthenticated) return;
+    (async () => {
+      try {
+        setCourseList(null);
+        await axios.get(`/api/course/get-list?filter=${activeTab}`)
+          .then(res => {
+            const list = res.data.data;
+            setCourseList(list);
+          })
+      } catch (error) {
+
+      }
+    })();
+
+  }, [activeTab, user, isAuthenticated]);
+
+
 
 
   return (
 
     <div className="page-container container mx-auto flex flex-col gap-6 my-6">
-      
+
       {/* Header */}
       <div className="rounded-lg p-10 w-full primary-grad  max-sm:p-5">
         <div className="mb-7 max-md:mb-10">
@@ -146,9 +163,9 @@ export default function Home() {
       {/* Your courses and add new btn */}
       <div className="flex items-center justify-between ">
         <h3 className="text-xl">Your Courses</h3>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => router.push('/assistant?tab=course')}>
           <Plus size={15} />
-          <span > Add new course</span>
+          <span > Start new course</span>
         </Button>
       </div>
       <div>
@@ -157,10 +174,33 @@ export default function Home() {
           <Toggle tabList={courseNavOpts} activeTab="ongoing" onToggle={(done) => (setActiveTab(done))} />
         </div>
 
+        {/* Blank and loader */}
+        {courseList === null &&
+          <div className="flex items-center justify-center gap-5">
+            <Loader />
+            <span className="text-[var(--text-light)]">Loading courses...</span>
+          </div>
+        }
+
+        {courseList?.length === 0 &&
+          <div className="flex flex-col items-center justify-center gap-4 mt-10">
+            <div>
+              {activeTab === 'completed'
+                ? "You have no completed courses!"
+                : "You have not any ongoing courses!"
+              }
+            </div>
+            <Button className="h-15 w-[30em] justify-center text-lg" onClick={() => router.push('/assistant?tab=course')}>
+              <Plus size={18} />
+              Create new course
+            </Button>
+          </div>
+        }
+
         {/* Course Cards */}
         <div className="flex flex-col w-100%  gap-4">
-          {filteredCourses.map((course) => (
-            <CourseCard key={course.id} {...course} />
+          {courseList?.map((course, index) => (
+            <CourseCard key={index} course={course} />
           ))}
         </div>
       </div>
