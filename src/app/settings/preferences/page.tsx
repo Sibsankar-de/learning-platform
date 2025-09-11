@@ -15,8 +15,8 @@ const preferencesPage = () => {
 
     const { user } = useContext(AuthContext)!;
     const myTutors=[
-        { key: "male", label: "Raffy" },
-        { key: "female", label: "Evily" }
+        { key: "male", label: "Ryan" },
+        { key: "female", label: "Jenny" }
     ]
 
     // State for different toggles
