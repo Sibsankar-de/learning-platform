@@ -794,10 +794,10 @@ const Landing: React.FC = () => {
                 Join thousands of learners already using EduTrack to achieve their goals
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button onClick={()=>Router.push('/auth/login')} className="px-10 py-4 text-center bg-white text-primary rounded-full text-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-lg">
+                <Button onClick={()=>Router.push('/auth/login')} className="px-10 py-4 items-center flex justify-center text-center bg-white text-primary rounded-full text-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-lg">
                   Login 
                 </Button>
-                <Button onClick={()=>Router.push('/auth/signup')} className="px-8 py-4 border-2 text-center text-white rounded-full text-lg font-semibold hover:scale-105 transition transform">
+                <Button onClick={()=>Router.push('/auth/signup')} className="px-8 py-4 border-2 items-center flex justify-center text-center text-white rounded-full text-lg font-semibold hover:scale-105 transition transform">
                  Get Started
                 </Button>
               </div>
