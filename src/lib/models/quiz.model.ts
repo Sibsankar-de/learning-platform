@@ -107,6 +107,9 @@ const quizSchema = new Schema({
         type: [solutionSchema],
         default: []
     },
+    questionsCounts: {
+        type: Number
+    },
     maxScore: {
         type: Number, // score within 100
         required: true,

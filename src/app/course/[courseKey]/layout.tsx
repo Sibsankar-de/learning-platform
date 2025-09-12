@@ -70,8 +70,10 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
         let list: Record<string, any>[] = [];
         courseMap.forEach(week => {
             week.topics.forEach((topic: Record<string, any>) => {
-                list.push(...topic.lectures);
-                list.push({ ...topic.quiz, type: 'quiz' });
+                topic.lectures.forEach((lec: Record<string, any>) => {
+                    list.push({ ...lec, deadLine: week.completion_deadline })
+                });
+                list.push({ ...topic.quiz, deadLine: week.completion_deadline, type: 'quiz' });
             });
         });
 

@@ -146,15 +146,17 @@ function formatPrompt(obj: any) {
 export const createQuiz = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
     const { quizKey, courseId, quizDetails } = await req.json();
-    // quizDetails: title, description, completionDate, level
+    // quizDetails: title, description, completionTime, completionDate, level
     // Validate the input
     if (!quizKey || !courseId || !quizDetails) throw new ApiError(400, "Some fields are missing");
 
     const course = await Course.findById(courseId);
     if (!course) throw new ApiError(404, "Course not found");
-    // find the quiz if already generated
-    let quiz = await Quiz.findOne({ quizKey, studentId: userId, courseId });
-    if (quiz && quiz.isAllQuestionsGenerated) throw new ApiError(402, "Quiz already generated");
+    // find and return the quiz if already generated
+    let quiz = await Quiz.findOne({ quizKey, studentId: userId, courseId }).select("-solutions -attempts");
+    if (quiz && quiz.isAllQuestionsGenerated) {
+        return NextResponse.json(new ApiResponse(200, quiz, "Quiz generated successfully"));
+    }
 
     // if quiz not found, create a new one
     if (!quiz) {
@@ -165,6 +167,7 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
             title: quizDetails.title,
             description: quizDetails.description,
             maxScore: 100,
+            completionTime: quizDetails.completionTime,
             completionDate: {
                 estimated: quizDetails.completionDate,
             },
@@ -242,11 +245,14 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
     // save to the quiz model
     quiz.questions = questions;
     quiz.solutions = solutions;
+    quiz.questionsCounts = questions.length;
     quiz.isAllQuestionsGenerated = true;
 
     await quiz.save({ validateBeforeSave: false });
 
-    return NextResponse.json(new ApiResponse(200, questions, "Quiz generated successfully"));
+    const fetchedQuiz = await Quiz.findOne({ quizKey, studentId: userId, courseId }).select("-solutions -attempts");
+
+    return NextResponse.json(new ApiResponse(200, fetchedQuiz, "Quiz generated successfully"));
 });
 
 // check quiz answers
