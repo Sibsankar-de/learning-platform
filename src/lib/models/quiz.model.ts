@@ -82,10 +82,17 @@ const quizSchema = new Schema({
         type: String,
         required: true
     },
-    courseId: {
+    generatedFor: {
+        type: String,
+        required: true
+    },
+    parentId: {
         type: mongoose.Types.ObjectId,
         ref: "Course",
         required: true
+    },
+    parentKey: {
+        type: String,
     },
     studentId: {
         type: mongoose.Types.ObjectId,

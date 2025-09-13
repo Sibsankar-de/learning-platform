@@ -1,158 +1,62 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { Button } from "./../../../../../../components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "./../../../../../../components/ui/card";
 import { Progress } from "./../../../../../../components/ui/progress";
 import { Badge } from "./../../../../../../components/ui/badge";
 import { Label } from "./../../../../../../components/ui/label";
-import { ScrollArea } from "./../../../../../../components/ui/scroll-area";
-import { ArrowLeft, Clock, Trophy } from "lucide-react";
-import { useRouter } from "@/components/Router";
+import { Check, CheckCheck, ChevronRight, Clock, FileQuestionMark, Trophy, X } from "lucide-react";
+import { RadioInput } from "@/components/ui/radio";
+import { Markdown } from "@/components/ui/markdown";
+import { QuizContext } from "../layout";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { cn } from "@/components/ui/utils";
+import { Loader } from "@/components/ui/loader";
+import { CourseContext } from "../../../layout";
 
-// Mock quiz data 
-const mockQuiz = {
-  id: 1,
-  title: "React Fundamentals Assessment",
-  description: "Test your knowledge of React basics including components, props, state, and hooks.",
-  duration: 30, // minutes
-  totalQuestions: 10,
-  passingScore: 70,
-  questions: [
-    {
-      id: 1,
-      question: "What is the primary purpose of React?",
-      options: [
-        "To create server-side applications",
-        "To build user interfaces",
-        "To manage databases",
-        "To handle network requests"
-      ],
-      correctAnswer: 1,
-      explanation: "React is a JavaScript library primarily designed for building user interfaces, especially for web applications. It helps create interactive and dynamic UI components."
-    },
-    {
-      id: 2,
-      question: "Which of the following is the correct way to create a functional component in React?",
-      options: [
-        "function MyComponent() { return <div>Hello</div>; }",
-        "const MyComponent = () => { return <div>Hello</div>; }",
-        "Both A and B are correct",
-        "class MyComponent extends Component { render() { return <div>Hello</div>; } }"
-      ],
-      correctAnswer: 2,
-      explanation: "Both function declarations and arrow functions are valid ways to create functional components in React. Option D shows a class component, which is also valid but not a functional component."
-    },
-    {
-      id: 3,
-      question: "What is JSX?",
-      options: [
-        "A new programming language",
-        "A syntax extension for JavaScript",
-        "A database query language",
-        "A CSS framework"
-      ],
-      correctAnswer: 1,
-      explanation: "JSX (JavaScript XML) is a syntax extension for JavaScript that allows you to write HTML-like code within JavaScript. It makes writing React components more intuitive and readable."
-    },
-    {
-      id: 4,
-      question: "Which hook is used to manage state in functional components?",
-      options: [
-        "useEffect",
-        "useState",
-        "useContext",
-        "useReducer"
-      ],
-      correctAnswer: 1,
-      explanation: "useState is the primary hook used to add state to functional components. It returns an array with the current state value and a function to update it."
-    },
-    {
-      id: 5,
-      question: "What is the purpose of the useEffect hook?",
-      options: [
-        "To manage component state",
-        "To handle side effects in functional components",
-        "To create context providers",
-        "To optimize component rendering"
-      ],
-      correctAnswer: 1,
-      explanation: "useEffect is used to perform side effects in functional components, such as data fetching, setting up subscriptions, or manually changing the DOM."
-    },
-    {
-      id: 6,
-      question: "How do you pass data from parent to child component in React?",
-      options: [
-        "Through state",
-        "Through props",
-        "Through context",
-        "Through refs"
-      ],
-      correctAnswer: 1,
-      explanation: "Props (properties) are the primary way to pass data from parent components to child components in React. They are read-only and help maintain the unidirectional data flow."
-    },
-    {
-      id: 7,
-      question: "What is the virtual DOM?",
-      options: [
-        "A copy of the real DOM kept in memory",
-        "A new browser API",
-        "A CSS framework",
-        "A database management system"
-      ],
-      correctAnswer: 0,
-      explanation: "The virtual DOM is a JavaScript representation of the real DOM kept in memory. React uses it to optimize updates by comparing the virtual DOM with the real DOM and only updating what has changed."
-    },
-    {
-      id: 8,
-      question: "Which of the following is NOT a valid way to handle events in React?",
-      options: [
-        "onClick={() => handleClick()}",
-        "onClick={handleClick}",
-        "onclick=\"handleClick()\"",
-        "onClick={(e) => handleClick(e)}"
-      ],
-      correctAnswer: 2,
-      explanation: "In React, event handlers use camelCase (onClick) and accept functions, not strings. Option C uses lowercase 'onclick' and a string, which is HTML syntax, not React."
-    },
-    {
-      id: 9,
-      question: "What is the key prop used for in React lists?",
-      options: [
-        "To style list items",
-        "To help React identify which items have changed",
-        "To sort the list",
-        "To filter the list"
-      ],
-      correctAnswer: 1,
-      explanation: "The key prop helps React identify which items in a list have changed, been added, or removed. This enables React to efficiently update the DOM when the list changes."
-    },
-    {
-      id: 10,
-      question: "What happens when you call setState in a React component?",
-      options: [
-        "The component re-renders immediately",
-        "The component re-renders asynchronously",
-        "Nothing happens",
-        "The component unmounts"
-      ],
-      correctAnswer: 1,
-      explanation: "When setState is called, React schedules a re-render of the component. This happens asynchronously, meaning React may batch multiple setState calls for performance optimization."
-    }
-  ]
-};
 
 
 export default function QuizPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pageTab = searchParams.get('tab');
+  const pathname = usePathname();
 
-  const { navigateTo } = useRouter();
+  const [tab, setTab] = useState('');
+  useEffect(() => {
+    if (pageTab)
+      setTab(pageTab)
+  }, [pageTab]);
 
-  const [questions, setQuestions] = useState<Record<string,any>|null>(null);
-  const [timeLeft, setTimeLeft] = useState(mockQuiz.duration * 60);
-  const [answers, setAnswers] = useState<{ [key: number]: number }>({});
+  // quiz context
+  const { quizData } = useContext(QuizContext)!;
+  // course context
+  const { handleCourseNavigation, setCourseMap, setProgress } = useContext(CourseContext)!;
+
+  const [questions, setQuestions] = useState<Record<string, any> | null>(null);
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, any>[]>([]);
+  const [report, setReport] = useState<Record<string, any> | null>(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (tab && ((!isSubmitted && tab !== 'attempt') || (isSubmitted && tab !== 'result'))) router.push('/not-found');
+  }, [tab]);
+
+  // update states
+  useEffect(() => {
+    if (!quizData) return;
+    setQuestions(quizData.questions);
+    setTimeLeft(quizData.completionTime);
+  }, [quizData]);
 
   // Timer effect
   useEffect(() => {
+    if (!quizData || tab !== 'attempt') return;
+
     if (timeLeft > 0) {
       const timer = setInterval(() => {
         setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
@@ -169,85 +73,225 @@ export default function QuizPage() {
       .padStart(2, "0")}`;
   };
 
-  const handleAnswerSelect = (questionId: number, answerIndex: number) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: answerIndex,
-    }));
+  // answer selector
+  const handleAnswerSelect = (questionId: number, optionId: number) => {
+    let answersList = answers;
+    const existedAnswerIndex = answersList.findIndex((e: any) => e.questionId === questionId);
+    if (existedAnswerIndex === -1) {
+      answersList.push({
+        questionId,
+        optionId
+      })
+    } else {
+      answersList[existedAnswerIndex] = {
+        questionId,
+        optionId
+      }
+    }
+
+    setAnswers(answersList);
   };
 
+  // track for focus change times
+  const [focusChangeTimes, setFocusChangeTimes] = useState(0);
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setFocusChangeTimes(prev => prev + 1);
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
+
+  // track answer progress
   const answeredQuestions = Object.keys(answers).length;
-  const allQuestionsAnswered = answeredQuestions === mockQuiz.questions.length;
+  const allQuestionsAnswered = answeredQuestions === questions?.length;
+
+  // handle submit quiz
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!quizData || !questions) return;
+    try {
+      setIsSubmitting(true);
+      const payLoad = {
+        quizKey: quizData.quizKey,
+        courseId: quizData.parentId,
+        attempt: {
+          answers,
+          timeTaken: (quizData.completionTime - timeLeft),
+          attemptDate: Date.now(),
+          focusChangeTimes
+        }
+      }
+      await axios.post('/api/content/quiz/check-answer', payLoad)
+        .then((res) => {
+          const data = res.data.data;
+          const results = data.result;
+          setReport(data);
+          setProgress(data.progress);
+          // update the course if passed
+          if (data.isPassed) {
+            setCourseMap(data.courseMap);
+          }
+          // update the questions object with solutions
+          let questionsObject = questions;
+          questionsObject = questionsObject.map((q: any) => {
+            const result = results.find((sol: any) => sol.questionId === q.id);
+            return ({
+              ...q,
+              result
+            })
+          });
+          setQuestions(questionsObject);
+          setIsSubmitted(true);
+          // change tab to result
+          router.replace(`${pathname}?tab=result`);
+          setTab('result');
+        });
+    } catch (error) {
+      toast.error("Failed to submit answers");
+    }
+    setIsSubmitting(false);
+  };
+
+  // retake handler
+  const handleRetake = () => {
+    if (!quizData || !questions) return;
+    // cahnge tab
+    router.replace(`${pathname}?tab=attempt`);
+    setIsSubmitted(false);
+    setIsSubmitting(false);
+    setTab('attempt');
+    // reset all states
+    setReport(null);
+    setAnswers([]);
+    setFocusChangeTimes(0);
+    setTimeLeft(quizData.completionTime);
+    setQuestions(quizData.questions);
+  }
 
   return (
-  
-      <div className="min-h-screen bg-background">
-        {/* Header */}
-        <div className=" sticky top-[62px] z-10 bg-background border-b border-border">
-          <div className="max-w-4xl mx-auto p-3 mt-8 lg:mt-0">
-            <div className="lg:flex justify-between mb-2">
 
-              <h1 className="text-2xl text-foreground mb-3">{mockQuiz.title}</h1>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className=" sticky top-[62px] z-10 bg-background border-b border-border">
+        <div className="max-w-4xl mx-auto p-3 mt-8 lg:mt-0">
+          <div className="lg:flex justify-between mb-2">
+            <h1 className="text-2xl text-foreground mb-3">{quizData?.title}</h1>
+            {(tab === 'attempt') &&
               <div className="flex items-center gap-4 mb-4">
-                <Badge variant="outline" className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
+                <Badge variant="outline" className="flex items-center gap-2 text-md">
+                  <Clock className="w-7 h-7" />
                   {formatTime(timeLeft)}
                 </Badge>
-                <Badge variant="secondary">
-                  {answeredQuestions} / {mockQuiz.questions.length} answered
+                <Badge variant="secondary" className="text-md">
+                  {answers.length} / {questions?.length} answered
                 </Badge>
               </div>
-            </div>
+            }
+            {(tab === 'result' && report) &&
+              <div className="flex items-center gap-4 mb-4">
+                <Badge className="text-md" variant={'outline'}>
+                  Status: <span className={report.isPassed ? "text-green-400" : "text-red-400"}>{report.isPassed ? "Passed" : "Failed"}</span>
+                </Badge>
+                <Badge variant="secondary" className="text-md">
+                  Marks: {report.score}
+                </Badge>
+              </div>
+            }
+          </div>
+          {tab === 'attempt' &&
             <Progress
-              value={(answeredQuestions / mockQuiz.questions.length) * 100}
+              value={(answers.length / questions?.length) * 100}
               className="h-2 mb-2"
             />
-          </div>
+          }
+          {(tab === 'result' && report) &&
+            <div className="flex items-center gap-2 justify-between">
+              <div className="text-green-400">
+                {report.correctCount} corrects
+              </div>
+              {report.isPassed
+                ?
+                <Button variant="outline" onClick={() => handleCourseNavigation('next')}>
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+                :
+                <Button onClick={handleRetake}>
+                  <FileQuestionMark className="w-4 h-4 ml-1" />
+                  Retake
+                </Button>
+              }
+            </div>
+          }
         </div>
+      </div>
 
-        {/* Quiz Content */}
-        <div className="max-w-4xl mx-auto p-14 ">
-          <div className="space-y-6 pb-6">
-            {mockQuiz.questions.map((question, index) => (
-              <Card key={question.id}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3">
-                    <Badge variant="outline">{index + 1}</Badge>
-                    {question.question}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <RadioGroup
-                    value={answers[question.id]?.toString() || ""}
-                    onValueChange={(value) =>
-                      handleAnswerSelect(question.id, parseInt(value))
-                    }
-                    className="space-y-3"
-                  >
-                    {question.options.map((option, optionIndex) => (
-                      <div
-                        key={optionIndex}
-                        className="flex items-start space-x-3 p-3 rounded-lg border hover:bg-muted/50 cursor-pointer"
+      {/* Quiz Content */}
+      <div className="max-w-4xl mx-auto p-14 ">
+        <div className="space-y-6 pb-6">
+          {questions?.map((question: Record<string, any>, index: number) => (
+            <Card key={question.id}>
+              <CardHeader>
+                {/* Check badge */}
+                {question?.result &&
+                  <Badge variant={'outline'} className={cn("flex items-center gap-2 mb-2", question.result.isAnswerCorrect ? "text-green-400" : "text-red-400")}>
+                    {question.result.isAnswerCorrect ? <CheckCheck size={15} /> : <X size={15} />}
+                    <span>{question.result.isAnswerCorrect ? "Correct" : "Incorrect"}</span>
+                  </Badge>
+                }
+                {/* Question title */}
+                <CardTitle className="flex items-start gap-3 text-lg font-semibold">
+                  <Badge variant="outline" className="text-lg">{index + 1}</Badge>
+                  <div>
+                    <Markdown text={question.question} />
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {question.options.map((option: Record<string, any>, optionIndex: number) => (
+                    <label key={option.id} htmlFor={`q${question.id}-option-${option.id}`} className="flex items-start space-x-3 p-3 rounded-lg border hover:bg-muted/50 cursor-pointer" >
+                      <RadioInput
+                        id={`q${question.id}-option-${option.id}`}
+                        name={`q${question.id}`}
+                        value={option.id}
+                        onChange={e => handleAnswerSelect(question.id, Number(e.target.value))}
+                        disabled={tab !== 'attempt' || isSubmitting}
+                        checked={question?.result?.optionId === option.id || answers.find((e: any) => e.questionId === question.id)?.optionId === option.id}
+                      />
+                      <Label
+                        htmlFor={`q${question.id}-option-${option.id}`}
+                        className="flex-1 cursor-pointer leading-relaxed mb-0"
                       >
-                        <RadioGroupItem
-                          value={optionIndex.toString()}
-                          id={`q${question.id}-option-${optionIndex}`}
-                          className="mt-1"
-                        />
-                        <Label
-                          htmlFor={`q${question.id}-option-${optionIndex}`}
-                          className="flex-1 cursor-pointer leading-relaxed"
-                        >
-                          {option}
-                        </Label>
-                      </div>
-                    ))}
-                  </RadioGroup>
-                </CardContent>
-              </Card>
-            ))}
+                        <div>
+                          <Markdown text={option.value} />
+                        </div>
+                      </Label>
+                    </label>
+                  ))}
+                </div>
+                {/* Explaination box  */}
+                {question?.result?.isAnswerCorrect &&
+                  <div className="p-3 mt-6 border-1 border-border rounded-lg">
+                    <h5 className="text-sm mb-3 text-green-300">Explaination</h5>
+                    <div>
+                      <Markdown text={question?.result?.explaination} />
+                    </div>
+                  </div>
+                }
+              </CardContent>
+            </Card>
+          ))}
 
-            {/* Submit Button */}
+          {/* Submit Button */}
+          {(quizData && tab === 'attempt') &&
             <Card className="border-primary/20 bg-primary/10 mb-4 flex flex-col justify-center items-center">
               <CardContent className="pt-2">
                 <div className="text-center space-y-4  flex flex-col justify-center items-center">
@@ -256,16 +300,17 @@ export default function QuizPage() {
                       Ready to Submit?
                     </h3>
                     <p className="text-muted-foreground">
-                      You have answered {answeredQuestions} out of{" "}
-                      {mockQuiz.questions.length} questions.
+                      You have answered {answers.length} out of{" "}
+                      {questions?.length} questions.
                     </p>
                   </div>
                   <Button
-                    disabled={!allQuestionsAnswered}
+                    disabled={!allQuestionsAnswered || isSubmitting}
                     className="bg-primary hover:bg-primary/90 text-primary-foreground "
+                    onClick={handleSubmit}
                   >
-                    <Trophy className="w-5 h-5 mr-2" />
-                    Submit Quiz
+                    {isSubmitting ? <Loader /> : <Trophy className="w-5 h-5 mr-2" />}
+                    {isSubmitting ? "Evaluating answers..." : "Submit Answers"}
                   </Button>
                   {!allQuestionsAnswered && (
                     <p className="text-sm text-muted-foreground">
@@ -275,9 +320,10 @@ export default function QuizPage() {
                 </div>
               </CardContent>
             </Card>
-          </div>
+          }
         </div>
       </div>
-   
+    </div>
+
   );
 }

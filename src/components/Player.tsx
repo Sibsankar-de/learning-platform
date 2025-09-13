@@ -10,7 +10,6 @@ import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { atomDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
 import "katex/dist/katex.min.css";
-
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { Bar, BarChart, Line, LineChart, Pie, PieChart, Rectangle, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis } from 'recharts';

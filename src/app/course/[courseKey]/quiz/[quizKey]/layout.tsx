@@ -25,7 +25,7 @@ export default function QuizLayout({ children }: { children: React.ReactNode }) 
     const [quizData, setQuizData] = useState<Record<string, any> | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     useEffect(() => {
-        if (!currentContent || !quizKey) return;
+        if (!currentContent || !quizKey || currentContent?.key !== quizKey) return;
         (async () => {
             try {
                 setIsLoading(true);

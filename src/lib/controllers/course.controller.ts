@@ -247,9 +247,10 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
         ...lecture,
         label: lecture.title.trim(),
         key: generateCourseKey(lecture.title.trim()),
-        isCompleted: false
+        isCompleted: false,
+        completedOn: null
       }));
-      const updatedQuiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()) };
+      const updatedQuiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()), isCompleted: false, completedOn: null };
       totalLectures += updatedLectures.length;
       totalQuizzes += 1;
       totalLectureTime += updatedLectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
@@ -260,7 +261,7 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
       };
     });
   });
-  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()) };
+  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()), isCompleted: false, completedOn: null };
 
   // add additional properties to courseMap
   courseMap.course_title = courseMap.course_title.trim();

@@ -6,12 +6,20 @@ const pointsBreakdownSchema = new Schema({
         type: String,
         enum: ["lecture", "quiz", "assessment", "exercise"]
     },
+    contentDetails: {
+        key: {
+            type: String
+        },
+        title: {
+            type: String
+        }
+    },
     points: {
         type: Number
     },
     date: {
         type: Date,
-        default: Date.now
+        default: Date.now()
     }
 }, { _id: false });
 
@@ -30,6 +38,10 @@ const contentCounts = {
         default: 0
     },
     exercises: {
+        type: Number,
+        default: 0
+    },
+    total: {
         type: Number,
         default: 0
     }

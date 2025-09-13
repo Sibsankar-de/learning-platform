@@ -7,12 +7,9 @@ import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { Label } from '../../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-// import { Badge } from '../../components/ui/badge';
-import { RadioGroup, RadioGroupItem } from '../../components/ui/radio-group';
 import { useRouter } from 'next/navigation';
 // import { toast } from 'react-toastify';
 import {
-  Heart,
   Star,
   Send,
   MessageSquare,
@@ -25,10 +22,8 @@ import {
   Frown,
   ThumbsUp,
   ThumbsDown,
-  CheckCircle,
   AlertCircle,
   Sparkles,
-  ArrowRight
 } from 'lucide-react';
 
 export default function FeedbackPage() {
@@ -51,15 +46,15 @@ export default function FeedbackPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     // Simulate form submission
     await new Promise(resolve => setTimeout(resolve, 1500));
-    
+
     // toast.success('Thank you for your feedback! We appreciate your input.', {
     //   description: 'We\'ll review your feedback and get back to you if needed.',
     //   duration: 5000,
     // });
-    
+
     setIsSubmitting(false);
     setFormData({
       rating: '',
@@ -108,20 +103,19 @@ export default function FeedbackPage() {
             onClick={() => handleInputChange('rating', rating.toString())}
           >
             <Star
-              className={`w-8 h-8 transition-colors ${
-                rating <= (hoveredRating || parseInt(formData.rating))
+              className={`w-8 h-8 transition-colors ${rating <= (hoveredRating || parseInt(formData.rating))
                   ? 'fill-yellow-400 text-yellow-400'
                   : 'text-muted-foreground hover:text-yellow-300'
-              }`}
+                }`}
             />
           </button>
         ))}
         {formData.rating && (
           <span className="ml-3 text-sm text-muted-foreground">
-            {formData.rating === '5' ? 'Excellent!' : 
-             formData.rating === '4' ? 'Very Good' :
-             formData.rating === '3' ? 'Good' :
-             formData.rating === '2' ? 'Fair' : 'Poor'}
+            {formData.rating === '5' ? 'Excellent!' :
+              formData.rating === '4' ? 'Very Good' :
+                formData.rating === '3' ? 'Good' :
+                  formData.rating === '2' ? 'Fair' : 'Poor'}
           </span>
         )}
       </div>
@@ -148,63 +142,18 @@ export default function FeedbackPage() {
             <Heart className="w-4 h-4 mr-2" />
             Your Feedback Matters
           </Badge> */}
-          
+
           <h1 className="mb-6 text-4xl font-semibold lg:text-5xl bg-gradient-to-r from-primary via-violet-600 to-purple-600 bg-clip-text text-transparent">
             Help Us Improve EduPlatform
           </h1>
-          
+
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Your thoughts and suggestions drive our innovation. Share your experience 
+            Your thoughts and suggestions drive our innovation. Share your experience
             and help us create an even better learning platform.
           </p>
         </div>
 
         <div className="flex ">
-          {/* Feedback Stats Sidebar */}
-          {/* <div className="lg:col-span-1 space-y-6">
-            <Card className="bg-card/60 backdrop-blur-sm border-primary/10">
-              <CardHeader>
-                <h3 className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-primary" />
-                  Feedback Impact
-                </h3>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg">
-                  <span className="text-sm">Ideas Implemented</span>
-                  <Badge className="bg-primary/20 text-primary">127</Badge>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg">
-                  <span className="text-sm">Bugs Fixed</span>
-                  <Badge className="bg-green-500/20 text-green-600">89</Badge>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-blue-500/10 rounded-lg">
-                  <span className="text-sm">Features Added</span>
-                  <Badge className="bg-blue-500/20 text-blue-600">45</Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-              <CardContent className="pt-6">
-                <div className="text-center">
-                  <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary" />
-                  <h3 className="mb-2">Recognition Program</h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Top contributors get featured in our monthly newsletter and receive special badges!
-                  </p>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => navigateTo('profile')}
-                  >
-                    View My Contributions
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div> */}
 
           {/* Main Feedback Form */}
           <div className="lg:col-span-2">
@@ -216,7 +165,7 @@ export default function FeedbackPage() {
                 </p>
               </CardHeader>
               <div className='border mb-4'></div>
-              
+
               <CardContent className="space-y-8">
                 <form onSubmit={handleSubmit} className="space-y-8">
                   {/* Overall Rating */}
@@ -225,7 +174,7 @@ export default function FeedbackPage() {
                     {renderStarRating()}
                   </div>
 
-                 
+
 
                   {/* Category and Subject */}
                   <div className="flex flex-col gap-5">
@@ -247,13 +196,13 @@ export default function FeedbackPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                    
+
                     <div className="space-y-2">
                       <Label htmlFor="subject">Subject *</Label>
                       <Input
                         id="subject"
                         value={formData.subject}
-                        onChange={(e) => handleInputChange('subject', e.target.value)}
+                        onChange={(e) => handleInputChange('subject', e)}
                         placeholder="Brief summary of your feedback"
                         className="bg-input-background border-primary/20 focus:border-primary/40"
                         required
@@ -274,40 +223,11 @@ export default function FeedbackPage() {
                     />
                   </div>
 
-                  {/* Recommendation */}
-                  <div className="space-y-4 gap-2 flex flex-col">
-                    <Label>Would you recommend EduPlatform to others?</Label>
-                    <RadioGroup
-                      value={formData.recommendation}
-                      onValueChange={(value) => handleInputChange('recommendation', value)}
-                      className="flex gap-2 flex-col"
-                    >
-                      <div className="flex items-center space-x-2 space-y-2.5">
-                        <RadioGroupItem value="definitely" id="definitely" />
-                        <Label htmlFor="definitely" className="cursor-pointer">Definitely</Label>
-                      </div>
-                      <div className="flex items-center space-x-2 space-y-2.5">
-                        <RadioGroupItem value="probably" id="probably" />
-                        <Label htmlFor="probably" className="cursor-pointer">Probably</Label>
-                      </div>
-                      <div className="flex items-center space-x-2 space-y-2.5 ">
-                        <RadioGroupItem value="maybe" id="maybe" />
-                        <Label htmlFor="maybe" className="cursor-pointer">Maybe</Label>
-                      </div>
-                      <div className="flex items-center space-x-2 space-y-2.5">
-                        <RadioGroupItem value="no" id="no" />
-                        <Label htmlFor="no" className="cursor-pointer">No</Label>
-                      </div>
-                    </RadioGroup>
-                  </div>
 
-                  
 
                   {/* Submit Button */}
                   <div className="flex justify-center items-center ">
-                    <Button 
-                      type="submit" 
-                      size="lg" 
+                    <Button
                       className=" flex items-center justify-center w-50 bg-gradient-to-r from-primary to-violet-600 hover:from-primary/90 hover:to-violet-600/90 text-md"
                       disabled={isSubmitting || !formData.rating || !formData.category || !formData.subject || !formData.description}
                     >
@@ -332,7 +252,7 @@ export default function FeedbackPage() {
                     <AlertCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                     <div className="text-sm">
                       <p className="mb-1">
-                        <span className="text-foreground font-semibold">Privacy Notice:</span> Your feedback helps us improve. 
+                        <span className="text-foreground font-semibold">Privacy Notice:</span> Your feedback helps us improve.
                         We treat all submissions confidentially and never share personal information.
                       </p>
                       <p className="text-muted-foreground">

@@ -13,7 +13,8 @@ import {
     GraduationCap,
     BookOpenText,
     NotebookText,
-    Logs
+    Logs,
+    BadgeCheck
 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import axios from "axios";
@@ -24,6 +25,8 @@ interface CourseContextInterface {
     contentList: Record<string, any>[];
     handleCourseNavigation: (type: string) => void;
     navigationDirections: { prev: boolean, next: boolean };
+    setCourseMap: (map: Record<string, any>[]) => void;
+    setProgress: (p: number) => void;
 }
 
 const CourseContext = createContext<CourseContextInterface | undefined>(undefined)
@@ -44,6 +47,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
     // retrieve data
     const [courseDetails, setCourseDetails] = useState<Record<string, any> | null>(null);
     const [courseMap, setCourseMap] = useState<Record<string, any>[]>([]);
+    const [progress, setProgress] = useState(0);
 
 
     // fetch course
@@ -56,6 +60,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                         const course = res.data.data;
                         setCourseDetails(course);
                         setCourseMap(course.courseMap);
+                        setProgress(course.percentCompleted);
                     });
             } catch (error) {
                 router.push('not-found');
@@ -174,10 +179,10 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                     <div className="flex items-center justify-between mb-3">
                                         <h3 className="text-sm text-foreground">Progress</h3>
                                         <Badge variant="secondary" className="text-xs">
-                                            {courseDetails?.percentCompleted}%
+                                            {progress}%
                                         </Badge>
                                     </div>
-                                    <Progress value={courseDetails?.percentCompleted} className="mb-2" />
+                                    <Progress value={progress} className="mb-2" />
                                 </div>
                             </div>
 
@@ -215,7 +220,10 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                                                 onClick={() => router.push(`/course/${courseKey}/lecture/${lecture.key}`)}
                                                             >
                                                                 <span className="flex items-center justify-center w-6 h-6">
-                                                                    <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                                                                    {lecture?.isCompleted
+                                                                        ? <BadgeCheck className="w-5 h-5 text-green-400" strokeWidth={2} />
+                                                                        : <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                                                                    }
                                                                 </span>
                                                                 <div>
                                                                     <h5 className="line-clamp-2">{lecture.label}</h5>
@@ -263,7 +271,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
             </React.Fragment>
 
             <div className="flex-1 ">
-                <CourseContext.Provider value={{ courseData: courseDetails, currentContent, contentList, handleCourseNavigation, navigationDirections }}>
+                <CourseContext.Provider value={{ courseData: courseDetails, currentContent, contentList, handleCourseNavigation, navigationDirections, setCourseMap, setProgress }}>
                     {children}
                 </CourseContext.Provider>
             </div>

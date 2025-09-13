@@ -7,8 +7,11 @@ import { Clock, Play, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { CourseContext } from "../../layout";
 import { Loader } from "@/components/ui/loader";
 import { QuizContext } from "./layout";
+import { usePathname, useRouter } from "next/navigation";
 
 export default function QuizPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   // course contexts
   const { currentContent, handleCourseNavigation, navigationDirections } = useContext(CourseContext)!;
 
@@ -64,7 +67,7 @@ export default function QuizPage() {
                     <Clock className="w-6 h-6 text-primary" />
                   </div>
                   <p className="text-sm text-muted-foreground">Duration</p>
-                  <p className="text-xl">{quizData.completionTime/60} min</p>
+                  <p className="text-xl">{quizData.completionTime / 60} min</p>
                 </div>
               </div>
               <div className="p-6 bg-primary/5 rounded-lg border border-primary/20">
@@ -74,10 +77,13 @@ export default function QuizPage() {
                   <li>• You can answer questions in any order</li>
                   <li>• Submit when you've answered all questions</li>
                   <li>• Passing score: 100%</li>
-                  <li>• Time limit: {quizData.completionTime/60} minutes</li>
+                  <li>• Time limit: {quizData.completionTime / 60} minutes</li>
                 </ul>
               </div>
-              <Button className="lg:w-[30vw] min-h-16 mx-auto w-full bg-primary hover:bg-primary/90 text-primary-foreground flex  justify-center">
+              <Button
+                className="lg:w-[30vw] min-h-16 mx-auto w-full bg-primary hover:bg-primary/90 text-primary-foreground flex  justify-center"
+                onClick={() => router.push(pathname + '/test?tab=attempt')}
+              >
                 <Play className="w-5 h-5 " />
                 Start Quiz
               </Button>

@@ -60,6 +60,7 @@ Your output must always be a JSON object. This object will contain a single key,
     -   Ensure each question has one and only one correct answer.
     -   Vary the question types (e.g., direct recall, application of concepts, problem-solving, theoretical understanding).
     -   Format each question using appropriate Markdown. For example, use Markdown code blocks for programming snippets (\`\`\`python ... \`\`\`), and use LaTeX for mathematical expressions ($E=mc^2$).
+    -   Always randomize the options. All questions answer option should be randomized.
 
 3.  JSON OUTPUT REQUIREMENTS:
     -   Construct a single, well-formed JSON object.
@@ -74,12 +75,12 @@ Your output must always be a JSON object. This object will contain a single key,
       "id": 1,
       "question": "What is the primary purpose of CSS Flexbox?",
       "options": [
-        "To create responsive layouts",
         "To style text",
+        "To create responsive layouts",
         "To add animations",
         "To manage browser history"
       ],
-      "answer_index": 0,
+      "answer_index": 1,
       "answer_explanation": "CSS Flexbox is primarily used to create responsive layouts by allowing items in a container to be aligned and distributed efficiently."
     }},
     {{
@@ -152,17 +153,39 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
 
     const course = await Course.findById(courseId);
     if (!course) throw new ApiError(404, "Course not found");
+
+    // find valid quiz key
+    let isQuizFound = false;
+    course.courseMap?.forEach((w: any) => {
+        w.topics.forEach((t: any) => {
+            if (t.quiz.key === quizKey) {
+                isQuizFound = true;
+            }
+            return;
+        });
+        if (isQuizFound) return;
+    });
+
+    if (!isQuizFound) throw new ApiError(405, "Invalid quiz key");
+
     // find and return the quiz if already generated
     let quiz = await Quiz.findOne({ quizKey, studentId: userId, courseId }).select("-solutions -attempts");
-    if (quiz && quiz.isAllQuestionsGenerated) {
-        return NextResponse.json(new ApiResponse(200, quiz, "Quiz generated successfully"));
+    if (quiz) {
+        if (quiz.isAllQuestionsGenerated)
+            return NextResponse.json(new ApiResponse(200, quiz, "Quiz generated successfully"));
+        // delete and re generate if not there
+        else {
+            await Quiz.findOneAndDelete({ quizKey, studentId: userId, parentId: courseId });
+        }
     }
 
     // if quiz not found, create a new one
     if (!quiz) {
         quiz = await Quiz.create({
             quizKey,
-            courseId,
+            generatedFor: 'course',
+            parentId: courseId,
+            parentKey: course.courseKey,
             studentId: userId,
             title: quizDetails.title,
             description: quizDetails.description,
@@ -215,6 +238,11 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
         quiz_title: formatPrompt(quiztitle),
         quiz_description: formatPrompt(quizDescription),
     });
+
+    if (!output || output.quiz_questions.length === 0) {
+        throw new ApiError(406, "Failed to generate quiz");
+    }
+
     // parse the output
     const generatedContent = output.quiz_questions;
 
@@ -246,11 +274,13 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
     quiz.questions = questions;
     quiz.solutions = solutions;
     quiz.questionsCounts = questions.length;
-    quiz.isAllQuestionsGenerated = true;
+
+    if (output.quiz_questions.length > 0)
+        quiz.isAllQuestionsGenerated = true;
 
     await quiz.save({ validateBeforeSave: false });
 
-    const fetchedQuiz = await Quiz.findOne({ quizKey, studentId: userId, courseId }).select("-solutions -attempts");
+    const fetchedQuiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: courseId }).select("-solutions -attempts");
 
     return NextResponse.json(new ApiResponse(200, fetchedQuiz, "Quiz generated successfully"));
 });
@@ -260,37 +290,44 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
     const { userId } = context!;
     const { quizKey, courseId, attempt } = await req.json();
     // Validate the input
-    if (!quizKey || !courseId || !attempt) throw new ApiError(400, "Some fields are missing");
+    if (!quizKey || !courseId || !attempt || !attempt.answers) throw new ApiError(400, "Some fields are missing");
+    // attempt: answers, focusChangeTimes, timeTaken, attemptDate
 
     // find the course
     const course = await Course.findOne({ _id: courseId, studentId: userId });
     if (!course) throw new ApiError(404, "Course not found");
 
     // find the quiz
-    const quiz = await Quiz.findOne({ quizKey, studentId: userId, courseId });
+    const quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: courseId });
     if (!quiz) throw new ApiError(404, "Quiz not found");
 
     // check the answers from the quiz solutions
     const userAnswers = attempt.answers; // attempt.answers is a list with {questionId, optionId}
     const solutions = quiz.solutions;
+    const questions = quiz.questions;
 
     if (userAnswers.length !== solutions.length) throw new ApiError(402, "Answer all the questions");
 
     // collect the results
     let result: Record<string, any>[] = [], correctCount = 0;
 
-    userAnswers.forEach((answer: Record<string, any>) => {
+    userAnswers.forEach((answer: any) => {
         // find the answer from the solutions list
-        const checkedAnswer = solutions.find((e: Record<string, any>) => e.questionId === answer.questionId);
+        const checkedAnswer = solutions.find((e: any) => e.questionId === answer.questionId);
         let isAnswerCorrect = false;
         if (checkedAnswer.answer.optionId === answer.optionId) {
             isAnswerCorrect = true;
             // increament the correct answer count
+            console.log("running");
+
             correctCount++;
         };
+        console.log(isAnswerCorrect, checkedAnswer.answer.optionId, answer.optionId);
+
         result.push({
             questionId: answer.questionId,
             optionId: answer.optionId,
+            optionValue: questions.find((q: any) => q.id === answer.questionId)?.options.find((o: any) => o.id === answer.optionId)?.value || "",
             isAnswerCorrect,
             explaination: isAnswerCorrect ? checkedAnswer.answer.explaination : ""
         });
@@ -331,12 +368,26 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
             { attempts: 0.25, time: 0.25, attention: 0.25, deadline: 0.25 }
         );
 
+        // update content counts
+        course.completedContentCounts = {
+            ...course.completedContentCounts,
+            quiz: course.completedContentCounts.quiz + 1,
+            total: course.completedContentCounts.total + 1
+        };
+
         // update the course points
         course.totalPionts += points;
         course.pointsBreakdown.push({
             label: 'quiz',
+            contentDetails: {
+                key: quizKey,
+                title: quiz.title
+            },
             points
         });
+
+        // update progress percent
+        course.percentCompleted = Math.round((course.completedContentCounts.total / course.contentCounts.total) * 100)
 
         // mark in the coursemap
         for (const week of course.courseMap) {
@@ -424,7 +475,16 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
     await quiz.save({ validateBeforeSave: false });
     await course.save({ validateBeforeSave: false });
 
-    return NextResponse.json(new ApiResponse(200, result, "Quiz attempt updated successfully"));
+    const report = {
+        result,
+        correctCount,
+        isPassed: correctCount === questions.length,
+        score,
+        courseMap: course.courseMap,
+        progress: course.percentCompleted
+    }
+
+    return NextResponse.json(new ApiResponse(200, report, "Quiz attempt updated successfully"));
 });
 
 // scoring algorithms
@@ -437,7 +497,7 @@ const MAX_SCORE = 50;
 function getAttentionScore(focusChangeTimes: number): number {
     const raw = Math.exp(-0.3 * focusChangeTimes);
     //scaled: attentionScore = 1 + 9 * attentionScoreRaw
-    return 1 + 9 * raw; // ensures value between 1 and 10
+    return Number((1 + 9 * raw).toFixed(2)); // ensures value between 1 and 10, rounded to 2 decimals
 };
 
 /**
