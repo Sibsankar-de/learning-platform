@@ -23,27 +23,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
-
-    // check for authentication
-    useEffect(() => {
-        const checkAuth = async () => {
-            try {
-                await axios.get('/api/user/check-auth')
-                    .then(res => {
-                        setIsAuthenticated(res.data.data.isAuthenticated);
-                    })
-            } catch (error) {
-                if (axios.isAxiosError(error)) {
-                    const status = error.response?.status as number;
-                }
-
-                setIsAuthenticated(false);
-            }
-        };
-        if (user)
-            checkAuth();
-    }, [user]);
-
     // fetch user
     const fetchUser = async () => {
         try {
@@ -56,10 +35,34 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         }
     };
+
+    // check for authentication
+    useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                await axios.get('/api/user/check-auth')
+                    .then(res => {
+                        setIsAuthenticated(res.data.data.isAuthenticated);
+                    })
+            } catch (error) {
+                if (axios.isAxiosError(error)) {
+                    const status = error.response?.status as number;
+                    if (status === 403) {
+                        fetchUser();
+                    }
+                }
+
+                setIsAuthenticated(false);
+            }
+        };
+        checkAuth();
+    }, [user]);
+
     // fetch user after authentication check
     useEffect(() => {
-        fetchUser();
-    }, []);
+        if (isAuthenticated)
+            fetchUser();
+    }, [isAuthenticated]);
 
     // handle login
     const useLogin = async (userData: Record<string, any>, redirectUri: string) => {

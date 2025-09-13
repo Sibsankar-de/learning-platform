@@ -24,7 +24,7 @@ export const CourseCard = ({ course }: { course: Record<string, any> }) => {
             <div className={clsx("flex flex-col justify-center gap-1 w-full")}>
                 <div className={clsx("flex justify-between items-center max-sm:flex-col max-sm:items-start gap-2")}>
                     <div>
-                        <h3 className='text-lg font-semibold line-clamp-2'>{course?.title}</h3>
+                        <h3 className='text-lg font-semibold line-clamp-2 cursor-pointer' onClick={() => router.push(`/course/${course?.courseKey}`)}>{course?.title}</h3>
                         <div className='flex items-center text-gray-400'>
                             <div className="text-sm text-gray-400 flex gap-2 items-center">
                                 <CalendarDays size={"1em"} />

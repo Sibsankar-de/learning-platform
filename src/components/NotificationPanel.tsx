@@ -127,6 +127,20 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
 
   const unreadNotifications = notifications.filter(n => !n.isRead);
 
+  const notificationTabs = [
+    {
+      key: "all",
+      value: "All",
+      count: notifications.length,
+    },
+    {
+      key: "unread",
+      value: "Unread",
+      count: unreadCount,
+    }
+  ];
+  const [notificationTab, setNotificationTab] = useState("all")
+
   useEffect(() => {
     const panel = panelRef.current;
     const overlay = overlayRef.current;
@@ -165,35 +179,18 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
 
 
-
-
-
-  const notificationTabs = [
-    {
-      key: "all",
-      value: "All",
-      count: notifications.length,
-    },
-    {
-      key: "unread",
-      value: "Unread",
-      count: unreadCount,
-    }
-  ];
-  const [notificationTab, setNotificationTab] = useState<string>("all")
-
   return (
     <>
       <div
         ref={overlayRef}
-        className="fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 opacity-0"
+        className="fixed inset-0 bg-black/50 z-60 transition-opacity duration-300 opacity-0"
         style={{ display: 'none' }}
         onClick={onClose}
       />
 
       <div
         ref={panelRef}
-        className="fixed top-0 right-0 h-full w-full sm:w-[80%] md:w-[70%] lg:max-w-md bg-background border-l border-border z-50 shadow-2xl transition-all duration-300 ease-out opacity-0"
+        className="fixed top-0 right-0 h-full w-full sm:w-[80%] md:w-[70%] lg:max-w-md bg-background border-l border-border z-70 shadow-2xl transition-all duration-300 ease-out opacity-0"
         style={{ display: 'none', transform: 'translateX(100%)' }}
       >
         <Card className="h-full rounded-none border-0">
