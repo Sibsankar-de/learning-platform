@@ -13,7 +13,7 @@ import {
   Github,
   Linkedin,
 } from "lucide-react";
-import { CountryCodeSelector } from "@/components/countryCodeSelector";
+import { CountryCodeSelector, getDialCodeAndCountryName } from "@/components/countryCodeSelector";
 import { GenderSelector } from "@/components/genderSelector";
 import axios from "axios";
 import { useDeviceDetails } from "@/hooks/device-details";
@@ -103,7 +103,12 @@ export default function SocialAuthCompletePage() {
     // Simulate API call
     try {
       setIsLoading(true);
-      await axios.patch('/api/user/add-details', { ...formData, countryName: countryDetails?.countryName || "" })
+      const payLoad = {
+        ...formData,
+        dialCode: getDialCodeAndCountryName(formData.countryCode).dialCode,
+        countryName: getDialCodeAndCountryName(formData.countryCode).dialCode
+      };
+      await axios.patch('/api/user/add-details', payLoad)
         .then(res => {
           window.location.href = `${window.location.origin}/${redirectUri}`;
         })

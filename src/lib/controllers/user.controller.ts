@@ -64,9 +64,9 @@ export const registerUserByEmail = asyncHandler(async (req: NextRequest) => {
 // add phone number and username
 export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { phoneNumber, countryCode, userName, gender, countryName, emailNotifications } = await req.json();
+    const { phoneNumber, countryCode, userName, gender, countryName, emailNotifications, dialCode } = await req.json();
 
-    if ([phoneNumber, countryCode, gender, userName].some(e => e === '')) throw new ApiError(400, "All fields are required");
+    if ([phoneNumber, countryCode, gender, userName, dialCode].some(e => e === '')) throw new ApiError(400, "All fields are required");
 
     const user = await User.findById(userId);
     if (!user) throw new ApiError(402, "User not found");
@@ -76,6 +76,7 @@ export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context
     if (userByNewUserName && user?.userName !== userName) throw new ApiError(402, "Username is already in use");
 
     user.phoneNumber = phoneNumber;
+    user.dialCode = dialCode;
     user.countryCode = countryCode;
     user.country = countryName;
     user.gender = gender;
@@ -245,8 +246,8 @@ export const checkAuth = asyncHandler(async (req: NextRequest, context: Middlewa
 // update user
 export const updateUser = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { email, userName, firstName, lastName, phoneNumber, countryCode, gender } = await req.json();
-    if ([email, userName, firstName, lastName, phoneNumber, countryCode, gender].some(e => e == '')) throw new ApiError(402, "All fields are required");
+    const { email, userName, firstName, lastName, phoneNumber, countryCode, dialCode, countryName, gender } = await req.json();
+    if ([email, userName, firstName, lastName, phoneNumber, countryCode, dialCode, countryName, gender].some(e => e == '')) throw new ApiError(402, "All fields are required");
 
     // check for new email 
     const user = await User.findById(userId);
@@ -268,6 +269,8 @@ export const updateUser = asyncHandler(async (req: NextRequest, context: Middlew
         userName,
         phoneNumber,
         countryCode,
+        dialCode,
+        countryName,
         gender
     }, { new: true }).select("-password -sessions");
 

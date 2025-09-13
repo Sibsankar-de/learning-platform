@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./../../../../../../co
 import { Progress } from "./../../../../../../components/ui/progress";
 import { Badge } from "./../../../../../../components/ui/badge";
 import { Label } from "./../../../../../../components/ui/label";
-import { Check, CheckCheck, ChevronRight, Clock, FileQuestionMark, Trophy, X } from "lucide-react";
+import { CheckCheck, ChevronRight, Clock, FileQuestionMark, Trophy, X } from "lucide-react";
 import { RadioInput } from "@/components/ui/radio";
 import { Markdown } from "@/components/ui/markdown";
 import { QuizContext } from "../layout";

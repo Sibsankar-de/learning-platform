@@ -166,7 +166,7 @@ export default function ProfilePage() {
                 <Avatar className="relative h-32 w-32" />
                 <button
                   onClick={() => router.push("/settings/general")}
-                  className="absolute -bottom-1 -right-1 w-10 h-10 bg-primary border-4 border-card rounded-full flex items-center justify-center hover:bg-primary/90 transition-all duration-200 hover:scale-110 group cursor-pointer"
+                  className="absolute -bottom-1 -right-1 w-10 h-10 bg-primary border-4 border-background rounded-full flex items-center justify-center hover:bg-primary/90 transition-all duration-200 hover:scale-110 group cursor-pointer"
                 >
                   <Edit className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
                 </button>
@@ -188,7 +188,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
                   <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  {user?.phoneNumber}
+                  {user?.dialCode} {user?.phoneNumber}
                 </div>
                 {user?.address &&
                   <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">

@@ -5,6 +5,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import countryCodes from '@/json/country-code.json';
 import { cn } from './ui/utils';
 
+export function getDialCodeAndCountryName(code: string) {
+    const selectedCountry = countryCodes.find(c => c.code === code);
+    return { dialCode: selectedCountry?.dial_code, countryName: selectedCountry?.name }
+}
+
 export const CountryCodeSelector = ({ countryCode, onChange, className }: { countryCode: string, onChange: (e: string) => void, className?: string }) => {
     return (
         <div>

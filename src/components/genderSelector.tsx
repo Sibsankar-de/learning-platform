@@ -15,10 +15,20 @@ export function GenderSelector({ gender, onChange, className }: { gender: string
     return (
         <Select value={gender} onValueChange={(value) => onChange(value)}>
             <SelectTrigger className={cn("h-12 bg-input-background border-border focus:border-primary", className)}>
-                <div className='flex items-center gap-3'>
-                    <VenusAndMars className='w-4 h-4'/>
-                    <SelectValue placeholder="Select your gender" />
-                </div>
+                {gender
+                    ? <SelectValue className='!bg-[var(--primary)]'>
+                        {(() => {
+                            const selectedGender = genderOptions.find(c => c.value === gender);
+                            return selectedGender ? (
+                                <div>{selectedGender.label}</div>
+                            ) : null;
+                        })()}
+                    </SelectValue>
+                    : <div className='flex items-center gap-3'>
+                        <VenusAndMars className='w-4 h-4' />
+                        <SelectValue placeholder="Select your gender" />
+                    </div>
+                }
             </SelectTrigger>
             <SelectContent>
                 {genderOptions.map((option) => (

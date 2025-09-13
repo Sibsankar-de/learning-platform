@@ -104,6 +104,9 @@ const userSchema = new Schema({
     countryName: {
         type: String
     },
+    dialCode: {
+        type: String
+    },
     countryCode: {
         type: String
     },

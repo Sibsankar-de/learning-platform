@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Camera } from 'lucide-react';
 import React, { useCallback, useContext, useEffect, useState } from 'react'
-import { CountryCodeSelector } from '@/components/countryCodeSelector';
+import { CountryCodeSelector, getDialCodeAndCountryName } from '@/components/countryCodeSelector';
 import { PrimaryCard } from '@/components/ui/card';
 import { GenderSelector } from '@/components/genderSelector';
 import Cropper, { Area } from 'react-easy-crop';
@@ -104,7 +104,12 @@ const General = () => {
 
         try {
             setIsLoading(true);
-            await axios.patch('/api/user/update-user', formData)
+            const payLoad = {
+                ...formData,
+                dialCode: getDialCodeAndCountryName(formData.countryCode).dialCode,
+                countryName: getDialCodeAndCountryName(formData.countryCode).dialCode
+            };
+            await axios.patch('/api/user/update-user', payLoad)
                 .then((res) => {
                     const data = res.data.data;
                     setUser(data);
