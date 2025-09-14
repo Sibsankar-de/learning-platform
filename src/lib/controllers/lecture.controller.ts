@@ -344,7 +344,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   const course = await Course.findById(courseId);
   if (!course) throw new ApiError(404, "Course not found");
 
-  let lecture = await Lecture.findOne({ lectureKey, courseId });
+  let lecture = await Lecture.findOne({ lectureKey, parentId: courseId });
 
   // validate if the user is authorized to create a lecture for this course
   if (course.studentId.toString() !== userId.toString()) throw new ApiError(403, "You are not authorized to create a lecture for this course");
@@ -353,8 +353,10 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   if (!lecture) {
     lecture = await Lecture.create({
       lectureKey,
+      parentType: 'course',
+      parentId: courseId,
+      parentKey: course.courseKey,
       studentId: userId,
-      courseId,
       title: lectureDetails.lecture_title,
       description: lectureDetails?.lecture_description || "",
       completionTime: {
@@ -825,3 +827,16 @@ function calculateCoursePoints(
 
   return Math.max(0, Math.round(lectureScore));
 };
+
+// fetch lecture details
+export const fetchLectureDetails = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+  const { userId } = context!;
+  const { searchParams } = new URL(req.url);
+  const lectureKey = searchParams.get('lectureKey');
+
+  if (!lectureKey) throw new ApiError(400, "Lecture id is required");
+  const lecture = await Lecture.findOne({ lectureKey, studentId: userId });
+  if (!lecture) throw new ApiError(402, "Lecture not found");
+
+  return NextResponse.json(new ApiResponse(200, lecture, "Lecture details fetched"));
+});

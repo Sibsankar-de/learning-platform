@@ -31,10 +31,16 @@ const lectureSchema = new Schema({
         type: String,
         required: true
     },
-    courseId: {
+    parentType: {
+        type: String,
+        reqiured: true
+    },
+    parentId: {
         type: mongoose.Types.ObjectId,
-        ref: "Course",
         required: true
+    },
+    parentKey: {
+        type: String,
     },
     studentId: {
         type: mongoose.Types.ObjectId,

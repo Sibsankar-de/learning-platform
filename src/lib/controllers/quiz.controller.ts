@@ -183,7 +183,7 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
     if (!quiz) {
         quiz = await Quiz.create({
             quizKey,
-            generatedFor: 'course',
+            parentType: 'course',
             parentId: courseId,
             parentKey: course.courseKey,
             studentId: userId,
