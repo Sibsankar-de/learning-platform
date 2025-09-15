@@ -164,6 +164,9 @@ const userSchema = new Schema({
                 default: "English"
             }
         },
+        lectureTutor: {
+            type: String,
+        },
         playbackSpeed: {
             type: Number,
             default: 1.0

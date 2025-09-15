@@ -8,11 +8,15 @@ cloudinary.config({
 
 const CLOUD_FOLDER = process.env.CLOUDINARY_FOLDER
 
-export const uploadToCloudinary = async (buffer: Buffer, filename: string): Promise<{ url: string; public_id: string }> => {
+export const uploadToCloudinary = async (
+    buffer: Buffer,
+    filename: string,
+    folder: string
+): Promise<{ url: string; public_id: string }> => {
     return new Promise((resolve, reject) => {
         cloudinary.uploader.upload_stream(
             {
-                folder: CLOUD_FOLDER,
+                folder: `${CLOUD_FOLDER}/${folder}`, // nested folder path
                 public_id: filename.split('.').slice(0, -1).join(''),
                 resource_type: 'auto',
             },
@@ -25,25 +29,26 @@ export const uploadToCloudinary = async (buffer: Buffer, filename: string): Prom
                     });
                 }
             }
-        )
-            .end(buffer);
+        ).end(buffer);
     });
 };
 
-const getPublicIdFromLUrl = (url: string) => {
-    const regex = /\/(?:v\d+\/)?([^\/]+)\.[a-zA-Z]+$/;
-    const match = url?.match(regex);
+// Extracts full public_id (including folder path) from a Cloudinary URL
+const getPublicIdFromUrl = (url: string): string | null => {
+    const regex = /\/upload\/(?:v\d+\/)?(.+?)(\.[a-zA-Z0-9]+)?$/;
+    const match = url.match(regex);
     return match ? match[1] : null;
-}
+};
 
-export const deleteFromCloudinary = async (fileUrl: string) => {
-    const publicId = getPublicIdFromLUrl(fileUrl)
-    if (!publicId) return null
+export const deleteFromCloudinary = async (fileUrl: string): Promise<boolean> => {
+    const publicId = getPublicIdFromUrl(fileUrl);
+    if (!publicId) return false;
+
     try {
-        await cloudinary.uploader.destroy(publicId)
-
+        const result = await cloudinary.uploader.destroy(publicId);
+        return result.result === "ok"; // Cloudinary returns { result: "ok" } on success
     } catch (error) {
-        console.error(400, "Failed deletion from Cloudinary")
+        console.error("Failed deletion from Cloudinary:", error);
+        return false;
     }
-
-}
+};

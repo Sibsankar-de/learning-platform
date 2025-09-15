@@ -310,7 +310,7 @@ export const updateAvatar = asyncHandler(async (req: NextRequest, context: Middl
 
     const buffer = Buffer.from(await image.arrayBuffer());
 
-    const uploadData = await uploadToCloudinary(buffer, image.name);
+    const uploadData = await uploadToCloudinary(buffer, image.name, process.env.CLOUDINARY_USER_FOLDER);
     if (!uploadData) throw new ApiError(402, "Failed to upload avatar");
 
     if (user.avatar) {

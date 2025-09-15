@@ -63,7 +63,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                         setProgress(course.percentCompleted);
                     });
             } catch (error) {
-                router.push('not-found');
+                router.push('/not-found');
             }
         })();
     }, [courseKey]);
@@ -88,13 +88,26 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
     // set current content
     // selected content
     const [currentContent, setCurrentContent] = useState<Record<string, any> | null>(null);
+    const [currentTopic, setCurrentTopic] = useState('');
     const [navigationDirections, setNavigationDirections] = useState({ prev: false, next: false });
 
     useEffect(() => {
         if (!contentList || contentList.length === 0 || (!lectureKey && !quizKey)) return;
         const contentIndex = contentList.findIndex(e => (e.key === lectureKey || e.key === quizKey));
         if (contentIndex !== -1) {
-            setCurrentContent(contentList[contentIndex]);
+            let content = { ...contentList[contentIndex] };
+            // set the topic and deadline
+            courseMap.forEach((w: any) => {
+                w.topics.forEach((t: any) => {
+                    const lecInd = t.lectures.findIndex((lec: any) => lec.key === content.key)
+                    if (lecInd || t.quiz.key === content.key) {
+                        content.contentTopic = t.topic_title;
+                        content.deadLine = w.completion_deadline;
+                    }
+                })
+            })
+
+            setCurrentContent(content);
             setNavigationDirections({ prev: contentIndex !== 0, next: contentIndex !== contentList.length - 1 });
         }
     }, [contentList, lectureKey, quizKey]);

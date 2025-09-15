@@ -14,7 +14,7 @@ import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { Bar, BarChart, Line, LineChart, Pie, PieChart, Rectangle, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis } from 'recharts';
 import { cn } from './ui/utils';
-import { Dot, Maximize, Minimize, Music, Play, RotateCcw, RotateCw, Settings } from 'lucide-react';
+import { Dot, Maximize, Minimize, Music, Pause, Play, RotateCcw, RotateCw, Settings, Volume2, VolumeX } from 'lucide-react';
 import { Button } from './ui/Button';
 import { FaClosedCaptioning } from 'react-icons/fa';
 import { DropDown } from './ui/dropDown';
@@ -123,7 +123,18 @@ const tableData = `
 | Cara  | 22  | Berlin    |
 `;
 
-export const Player = ({ width, height }: { width: number, height: number }) => {
+export const Player = ({ width, height, frames }: { width: number, height: number, frames: Record<string, any> }) => {
+    // retrive lecture content
+    const [visualFrames, setVisualFrames] = useState<Record<string, any>[]>([]);
+    const [audioFrames, setAudioFrames] = useState<Record<string, any>[]>([]);
+
+    useEffect(() => {
+        if (!frames) return;
+        setVisualFrames(frames.visualFrames);
+        setAudioFrames(frames.audioFrames);
+    }, [frames]);
+
+    // hover controll
     const [isHover, setIsHover] = useState(false);
 
     // handle hover timeout
@@ -135,8 +146,11 @@ export const Player = ({ width, height }: { width: number, height: number }) => 
     }, [isHover]);
 
     // handle bottom controll buttons
+    const [isPaused, setIsPaused] = useState(true);
     const [isCaptionOpen, setIsCaptionOpen] = useState(false);
     const [isAudioOpen, setIsAudioOpen] = useState(false);
+    const [isMuted, setIsMuted] = useState(false);
+    const [isBuffering, setIsBuffering] = useState(false);
 
     // handle canvas fullscreen
     const [canvasProps, setCanvasProps] = useState({ width, height });
@@ -186,6 +200,16 @@ export const Player = ({ width, height }: { width: number, height: number }) => 
         })
     });
 
+    // handle content sync
+    const [screenContent, setScreenContent] = useState<Record<string, any>[]>([]);
+    useEffect(() => {
+        visualFrames.forEach((frame, index)=>{
+            const content = {
+                
+            }
+        })
+    })
+
     return (
         <div
             className={cn('w-fit relative',
@@ -221,8 +245,11 @@ export const Player = ({ width, height }: { width: number, height: number }) => 
                     <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame backward'>
                         <RotateCcw size={20} color='var(--text-light)' />
                     </Button>
-                    <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center'>
-                        <Play size={30} fill='var(--text-light)' color='var(--text-light)' />
+                    <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={() => setIsPaused(!isPaused)}>
+                        {isPaused
+                            ? <Play size={30} fill='var(--text-light)' color='var(--text-light)' />
+                            : <Pause size={30} fill='var(--text-light)' color='var(--text-light)' />
+                        }
                     </Button>
                     <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame forward'>
                         <RotateCw size={20} color='var(--text-light)' />
@@ -250,6 +277,13 @@ export const Player = ({ width, height }: { width: number, height: number }) => 
                                 <Music size={20} color='var(--text-light)' />
                             </Button>
                         </div>
+
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isMuted ? 'Unmute' : 'Mute'} onClick={() => setIsMuted(!isMuted)}>
+                            {isMuted ?
+                                <VolumeX size={20} color='var(--text-light)' />
+                                : <Volume2 size={20} color='var(--text-light)' />
+                            }
+                        </Button>
 
                         <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isFullScreen ? 'Minimize' : 'Maximize'} onClick={isFullScreen ? handleMinimize : handleMaximize}>
                             {isFullScreen ?

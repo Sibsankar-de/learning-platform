@@ -261,7 +261,7 @@ LANGUAGE: {language}
 // Create a prompt template for generating lectures
 const lecturePromptTemplate = ChatPromptTemplate.fromMessages([
   ["system", JSON.stringify(LECTURE_SYSTEM_PROMPT)],
-  ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning."],
+  ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning. Generate only two frames. INTRO and SUMMARY"],
 ]);
 
 // Create a prompt template for generating lecture audio
@@ -332,7 +332,7 @@ function formatPrompt(obj: any) {
 // Function to generate a lecture frames
 export const createLecture = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
   const userId = context?.userId!;
-  const { lectureKey, courseId, generatedContent, lectureDetails } = await req.json();
+  const { lectureKey, courseId, generatedContent, lectureDetails, audioLanguage } = await req.json();
 
   // lectureDeatils: {lecture_title, topic_title, lecture_description, timeLimit, completionDate}
 
@@ -345,6 +345,8 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   if (!course) throw new ApiError(404, "Course not found");
 
   let lecture = await Lecture.findOne({ lectureKey, parentId: courseId });
+
+  if (lecture && lecture.isFullGenerated) throw new ApiError(405, "Lecture already created");
 
   // validate if the user is authorized to create a lecture for this course
   if (course.studentId.toString() !== userId.toString()) throw new ApiError(403, "You are not authorized to create a lecture for this course");
@@ -408,8 +410,8 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
   }
 
   // Audio frames initialization
-  const audioLanguage = user.preferences.audioLanguage.language_code
-  const audioObjectIndex = lecture.audioArray.findIndex((obj: Record<string, any>) => obj.language_code === audioLanguage);
+  const currentAudioLanguage = audioLanguage || user.preferences.audioLanguage.language_code
+  const audioObjectIndex = lecture.audioArray.findIndex((obj: Record<string, any>) => obj.language_code === currentAudioLanguage);
   let audioFrames = [];
   if (audioObjectIndex !== -1) {
     audioFrames = lecture.audioArray[audioObjectIndex].audioFrames;
@@ -436,7 +438,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
 
   // set the audio generation chain
   const audioPartialedPrompt = await lectureAudioPromptTemplate.partial({
-    language: audioLanguage || 'en-IN'
+    language: currentAudioLanguage || 'en-IN'
   });
   // set the audio sequence
   const audioChain = RunnableSequence.from([
@@ -445,6 +447,9 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       response_format: { type: "json_object" } // Force JSON output
     })
   ]).pipe(lectureAudioParser);
+
+  // initialize the encoder
+  const encoder = new TextEncoder();
 
   // Run the chain with the required input props
   // Loop the stages till getting SUMMARY stage
@@ -481,10 +486,14 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
           // Calculate the completed time
           frame.positionTimeline.forEach(item => completedTime += item.time);
         });
+
+        // setup the new frame
+        const newFrame = {
+          ...output?.newFrame,
+          id: `frame_${displayedFrames.length + 1}`
+        }
         // add the new frame
-        displayedFrames.push(output?.newFrame);
-        // Add the correct id
-        displayedFrames[displayedFrames.length - 1].id = `frame_${displayedFrames.length}`;
+        displayedFrames.push(newFrame);
         // calculate completed time for new frame
         completedTime += output.newFrame.positionTimeline[0]?.time;
         // update onscreen frames
@@ -492,16 +501,18 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
         // update frame stage
         frameStage = output.newFrame.stage;
 
+        // generate audio from ssml
+        
+
+
+        // setup the audio frame
+        const newAudioFrame = {
+          id: audioFrames.length + 1,
+          ssml: audio_output.ssml
+        }
 
         // add the audio frames
-        audioFrames.push({
-          id: audioFrames.length,
-          ssml: audio_output.ssml
-        });
-
-        // console.log(onScreenFrames);
-        // console.log("Completed time: ", completedTime);
-
+        audioFrames.push(newAudioFrame);
 
         // create client sharing object
         const sharingObject = {
@@ -512,34 +523,40 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
 
         // chunk with an end point
         const chunk = JSON.stringify(sharingObject) + "//__chunk_end__//";
-        controller.enqueue(chunk);
+        controller.enqueue(encoder.encode(chunk));
       };
+
+      // store the content to the lecture
+      lecture.contentArray = displayedFrames;
+
+      // store the audio
+      let updatedAudioObject = {};
+      if (audioObjectIndex !== -1) {
+        updatedAudioObject = {
+          ...lecture.audioArray,
+          audioFrames
+        };
+        lecture.audioArray[audioObjectIndex] = updatedAudioObject;
+      } else {
+        updatedAudioObject = {
+          language_code: currentAudioLanguage,
+          language_name: user.preferences.audioLanguage.language_name,
+          audioFrames
+        }
+        lecture.audioArray.push(updatedAudioObject);
+      }
+
+      lecture.isFullGenerated = true;
+
+      await lecture.save({ validateBeforeSave: false });
+
+
       // End the controller
       controller.close();
     }
   });
 
-  // store the content to the lecture
-  lecture.contentArray = displayedFrames;
 
-  // store the audio
-  let updatedAudioObject = {};
-  if (audioObjectIndex !== -1) {
-    updatedAudioObject = {
-      ...lecture.audioArray,
-      audioFrames
-    };
-    lecture.audioArray[audioObjectIndex] = updatedAudioObject;
-  } else {
-    updatedAudioObject = {
-      language_code: audioLanguage,
-      language_name: user.preferences.audioLanguage.language_name,
-      audioFrames
-    }
-    lecture.audioArray.push(updatedAudioObject);
-  }
-
-  await lecture.save({ validateBeforeSave: false });
 
   return new NextResponse(stream, {
     headers: {
@@ -835,7 +852,7 @@ export const fetchLectureDetails = asyncHandler(async (req: NextRequest, context
   const lectureKey = searchParams.get('lectureKey');
 
   if (!lectureKey) throw new ApiError(400, "Lecture id is required");
-  const lecture = await Lecture.findOne({ lectureKey, studentId: userId });
+  const lecture = await Lecture.findOne({ lectureKey, studentId: userId }).select("contentArray audioArray transcript resources");
   if (!lecture) throw new ApiError(402, "Lecture not found");
 
   return NextResponse.json(new ApiResponse(200, lecture, "Lecture details fetched"));

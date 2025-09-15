@@ -19,6 +19,8 @@ import Toggle from "@/components/ui/toggle";
 import { Player } from "@/components/Player";
 import { cn } from "@/components/ui/utils";
 import { CourseContext } from "../../layout";
+import axios from "axios";
+import { useParams, useSearchParams } from "next/navigation";
 
 
 const mockResources = [
@@ -57,9 +59,10 @@ const mockCourseDetail = {
   duration: "3h 45m"
 };
 
-function lecturePage({ params }: { params: { title: string } }) {
-  const { title } = params;
-  const decodedTitle = decodeURIComponent(title);
+function LecturePage() {
+  const params = useParams();
+  const lectureKey = params.lectureKey;
+
   const [doubtText, setDoubtText] = useState("");
 
   // contexts
@@ -122,6 +125,90 @@ function lecturePage({ params }: { params: { title: string } }) {
     }
   ];
   const [activeLectureNav, setActiveLectureNav] = useState(lectureNavOptions[0].key);
+
+  // fetch lecture content
+  const [visualFrames, setVisualFrames] = useState<Record<string, any>[]>([]);
+  const [audioFrames, setAudioFrames] = useState<Record<string, any>[]>([]);
+
+  // check if content already generated or not
+  const [isLectureGenerated, setIsLectureGenerated] = useState(false);
+
+  useEffect(() => {
+    const fetchNewFrames = async () => {
+      if (!currentContent || (currentContent.key !== lectureKey) && isLectureGenerated) return;
+      try {
+        const payLoad = {
+          lectureKey,
+          courseId: courseData?._id,
+          lectureDetails: {
+            lecture_title: currentContent.title,
+            topic_title: currentContent.currentTopic,
+            lecture_description: currentContent.description,
+            timeLimit: currentContent.time_estimate,
+            completionDate: currentContent.deadLine
+          }
+        }
+        const res = await fetch('/api/content/lecture/create', {
+          method: 'post',
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payLoad)
+        });
+
+        if (!res.body) return;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+        // read the data
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const decodedValue = decoder.decode(value, { stream: true });
+          if (!decodedValue) break;
+
+          const parts = decodedValue.split('//__chunk_end__//');
+          const frame = JSON.parse(parts[0]);
+
+          if (frame) {
+            setVisualFrames(frame.displayedFrames);
+            setAudioFrames(frame.audioFrames);
+          }
+        }
+
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          const status = error.status;
+          if (status === 405) {
+            setIsLectureGenerated(true);
+          }
+        }
+
+      }
+    }
+
+    fetchNewFrames();
+  }, [currentContent, lectureKey]);
+
+  // fetch the lecture if already generated
+  useEffect(() => {
+    (async () => {
+      if (!isLectureGenerated) return;
+      try {
+        await axios.get(`/api/content/lecture/fetch-lecture?lectureKey=${lectureKey}`)
+          .then(res => {
+            const data = res.data.data;
+            setVisualFrames(data.contentArray);
+            setAudioFrames(data.audioArray);
+          })
+      } catch (error) {
+
+      }
+    })();
+  });
+
   return (
     <div className="w-full">
       <div>
@@ -153,8 +240,13 @@ function lecturePage({ params }: { params: { title: string } }) {
         < div className="flex-1 py-6" ref={playerContainerRef} id="player-container">
           {playerWidth !== 0 &&
             <div className={cn("mx-auto space-y-6")} style={{ maxWidth: `${playerWidth}px` }}>
-
-              <Player width={playerWidth} height={Math.ceil(playerWidth * (5 / 9))} /> {/* Player ratio 16:9 */}
+              
+              {/* Player ratio 16:9 */}
+              <Player
+                width={playerWidth}
+                height={Math.ceil(playerWidth * (5 / 9))}
+                frames={{ visualFrames, audioFrames }}
+              />
 
               {/* Course Info Tabs */}
               <div className="w-full">
@@ -278,4 +370,4 @@ function lecturePage({ params }: { params: { title: string } }) {
   )
 }
 
-export default lecturePage
+export default LecturePage;
