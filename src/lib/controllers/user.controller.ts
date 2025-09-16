@@ -84,6 +84,8 @@ export const addPhoneAndUserName = asyncHandler(async (req: NextRequest, context
     if (userName)
         user.userName = userName;
 
+    user.isAllDetailsFilled = true;
+
     await user.save({ validateBeforeSave: false });
 
     return NextResponse.json(new ApiResponse(200, {}, "User details updated"));
@@ -419,7 +421,7 @@ export const getUserById = asyncHandler(async (req: NextRequest, context: Middle
 // fetch current user
 export const getCurrentUser = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const user = await User.findById(userId).select("-password -refreshToken");
+    const user = await User.findById(userId).select("-password -sessions");
 
     if (!user) if (!user) throw new ApiError(402, "User not authorised");
 
@@ -508,4 +510,4 @@ export const getUsersList = asyncHandler(async (req: NextRequest, context: Middl
 
 
     return NextResponse.json(new ApiResponse(200, userList, "User fetched"));
-});
+}); 

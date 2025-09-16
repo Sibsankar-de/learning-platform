@@ -14,11 +14,12 @@ import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { Bar, BarChart, Line, LineChart, Pie, PieChart, Rectangle, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis } from 'recharts';
 import { cn } from './ui/utils';
-import { Dot, Maximize, Minimize, Music, Pause, Play, RotateCcw, RotateCw, Settings, Volume2, VolumeX } from 'lucide-react';
+import { Dot, Maximize, Minimize, Music, Pause, Play, Repeat, RotateCcw, RotateCw, Settings, Volume2, VolumeX } from 'lucide-react';
 import { Button } from './ui/Button';
 import { FaClosedCaptioning } from 'react-icons/fa';
 import { DropDown } from './ui/dropDown';
 import languageData from "@/json/language-code.json"
+import { Loader } from './ui/loader';
 
 
 // mock data s
@@ -125,8 +126,8 @@ const tableData = `
 
 export const Player = ({ width, height, frames }: { width: number, height: number, frames: Record<string, any> }) => {
     // retrive lecture content
-    const [visualFrames, setVisualFrames] = useState<Record<string, any>[]>([]);
-    const [audioFrames, setAudioFrames] = useState<Record<string, any>[]>([]);
+    const [visualFrames, setVisualFrames] = useState<Record<string, any>[] | null>(null);
+    const [audioFrames, setAudioFrames] = useState<Record<string, any>[] | null>(null);
 
     useEffect(() => {
         if (!frames) return;
@@ -147,6 +148,8 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
 
     // handle bottom controll buttons
     const [isPaused, setIsPaused] = useState(true);
+    const [isReplay, setIsReplay] = useState(false);
+    const [frameSkipDirection, setFrameSkipDirection] = useState({ left: false, right: false });
     const [isCaptionOpen, setIsCaptionOpen] = useState(false);
     const [isAudioOpen, setIsAudioOpen] = useState(false);
     const [isMuted, setIsMuted] = useState(false);
@@ -201,14 +204,101 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
     });
 
     // handle content sync
-    const [screenContent, setScreenContent] = useState<Record<string, any>[]>([]);
+    const [currentScreenContent, setCurrentScreenContent] = useState<Record<string, any> | null>(null);
+    const [currentVisualFrameIndex, setCurrentVisualFrameIndex] = useState(0);
+    const [currentFrameTime, setCurrentFrameTime] = useState<number>(-1);
+    const [currentFramePosition, setCurrentFramePosition] = useState({ x: 0, y: 0 });
+    const [isLectureEnded, setIsLectureEnded] = useState(false);
+
     useEffect(() => {
-        visualFrames.forEach((frame, index)=>{
-            const content = {
-                
+        // player controlls
+        // set minimum number of frames to start play 2
+        if (!visualFrames || visualFrames.length < 1) {
+            setIsBuffering(true);
+            return;
+        }
+        if (isPaused || isBuffering) return;
+
+        // give a showing interval
+        if (currentFrameTime > 0) {
+            // hide frame before end of the time
+            if (currentFrameTime === 5) {
+                setCurrentFramePosition({ x: -1, y: -1 });
             }
+            const interval = setInterval(() => {
+                setCurrentFrameTime((prev) => (prev > 0 ? prev - 1 : 0));
+            }, 1000);
+            return () => clearInterval(interval);
+        }
+
+        // Buffer check
+        if (visualFrames.length === currentVisualFrameIndex && (visualFrames[currentVisualFrameIndex - 1]?.stage !== "")) {
+            setIsBuffering(true);
+            return;
+        }
+
+        // setting up the scrren frame
+        const index = currentVisualFrameIndex + 1;
+        const content = visualFrames[index];
+        // stop the buffering if true
+        setIsBuffering(false);
+        setCurrentFrameTime(content.positionTimeline[0].time);
+        setCurrentFramePosition({ x: 0, y: 0 });
+        setCurrentScreenContent(content);
+        setCurrentVisualFrameIndex(index)
+
+        // update skip direction
+        setFrameSkipDirection({
+            left: index > 0,
+            right: index < visualFrames.length - 1
         })
-    })
+
+
+    }, [visualFrames, currentFrameTime, isPaused, currentVisualFrameIndex]);
+
+    // auto pause after end
+    useEffect(() => {
+        if (!currentScreenContent) return;
+        if (currentScreenContent.stage === 'SUMMARY' && currentFrameTime === 0) {
+            setIsPaused(true);
+        }
+    }, [currentScreenContent, currentFrameTime]);
+
+    // setup the screen timer
+    const [screenTimer, setScreenTimer] = useState(0);
+    useEffect(() => {
+        if (isPaused || isBuffering) return;
+        const timer = setInterval(() => {
+            setScreenTimer(prev => prev + 1);
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [screenTimer]);
+
+    // format time to min:sec
+    const formatTime = (seconds: number) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, "0")}:${secs
+            .toString()
+            .padStart(2, "0")}`;
+    };
+
+    const handleReplay = () => {
+        setCurrentScreenContent(null);
+        setCurrentVisualFrameIndex(-1);
+        setCurrentFramePosition({ x: 0, y: 0 })
+    }
+
+    // frame skip handler
+    const handleFrameSkip = (direction: string) => {
+        if (direction === 'left' && frameSkipDirection.left) {
+            setCurrentVisualFrameIndex(prev => prev > 0 ? prev - 2 : 0);
+            setCurrentFrameTime(0);
+        }
+        if (direction === 'right' && frameSkipDirection.right) {
+            setCurrentFrameTime(0);
+        }
+    }
 
     return (
         <div
@@ -221,6 +311,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
             onMouseLeave={() => setIsHover(false)}
             onMouseMove={() => setIsHover(true)}
             onContextMenu={(e) => e.preventDefault()}
+            onClick={() => setIsHover(true)}
         >
 
             {/* player canvas */}
@@ -230,69 +321,114 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                 draggable={false}
                 className={cn('bg-gray-800 text-white pointer-events-none select-none', !isFullScreen && 'rounded-lg')}
             >
-                <Layer>
-                    <TextContainer frame={{ text: markdown }} />
-                    {/* <ImageContainer frame={{ image: "https://konvajs.org/assets/yoda.jpg", text: "Hello this is a testing image which you can use easily" }} /> */}
-                    {/* <CodeContainer frame={{ text: code, language: 'ts' }} /> */}
-                    {/* <ChartContainer frame={{ data, chartType: 'pie' }} /> */}
-                    {/* <TextContainer frame={{ text: tableData }} /> */}
-                </Layer>
+                {currentScreenContent &&
+                    <Layer
+                        x={canvasProps.width * 0.05}
+                        y={0}
+                        width={canvasProps.width}
+                        height={canvasProps.height}
+                    >
+                        <Html>
+                            <div
+                                style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    overflowY: "auto",
+                                    overflowX: "hidden",
+                                    transition: "transform 0.5s cubic-bezier(0.4,0,0.2,1)",
+                                    transform: currentFramePosition.x === -1 && currentFramePosition.y === -1
+                                        ? "translateY(-110%)"
+                                        : "translateY(0)"
+                                }}
+                            >
+                                {currentScreenContent?.type === 'text' &&
+                                    <TextContainer frame={currentScreenContent.content} />
+                                }
+                                {currentScreenContent?.type === 'image' &&
+                                    <ImageContainer frame={currentScreenContent.content} />
+                                }
+                                {currentScreenContent?.type === 'code' &&
+                                    <CodeContainer frame={currentScreenContent.content} />
+                                }
+                                {currentScreenContent?.type === 'chart' &&
+                                    <ChartContainer frame={currentScreenContent.content} />
+                                }
+                                {currentScreenContent?.type === 'table' &&
+                                    <TextContainer frame={currentScreenContent.content} />
+                                }
+                            </div>
+                        </Html>
+                    </Layer>
+                }
             </Stage>
 
             {/* player controller */}
-            <div className={cn('player-hover-backdrop absolute z-35 top-0 left-0 w-full h-full rounded-lg transition-all duration-300', isHover ? 'opacity-100' : 'opacity-0')}>
-                <div className='flex justify-center items-center w-full h-full gap-3'>
-                    <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame backward'>
-                        <RotateCcw size={20} color='var(--text-light)' />
-                    </Button>
-                    <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={() => setIsPaused(!isPaused)}>
-                        {isPaused
-                            ? <Play size={30} fill='var(--text-light)' color='var(--text-light)' />
-                            : <Pause size={30} fill='var(--text-light)' color='var(--text-light)' />
+            <div className={cn('player-hover-backdrop absolute z-35 top-0 left-0 w-full h-full rounded-lg transition-all duration-300', (isHover || isBuffering) ? 'opacity-100' : 'opacity-0')}>
+                {!isBuffering &&
+                    <div className='flex justify-center items-center w-full h-full gap-3'>
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame backward' disabled={frameSkipDirection.left} onClick={() => handleFrameSkip('left')}>
+                            <RotateCcw size={20} color='var(--text-light)' />
+                        </Button>
+                        {isLectureEnded
+                            ? <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={handleReplay}>
+                                <Repeat size={30} fill='var(--text-light)' color='var(--text-light)' />
+                            </Button>
+                            : <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={() => setIsPaused(!isPaused)}>
+                                {isPaused
+                                    ? <Play size={30} fill='var(--text-light)' color='var(--text-light)' />
+                                    : <Pause size={30} fill='var(--text-light)' color='var(--text-light)' />
+                                }
+                            </Button>
                         }
-                    </Button>
-                    <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame forward'>
-                        <RotateCw size={20} color='var(--text-light)' />
-                    </Button>
-                </div>
-                <div className='absolute bottom-0 flex items-center justify-between gap-3 w-full px-6 pb-4'>
-                    <div className='flex items-center backdrop-blur-xl bg-[#b7b7b72a] pr-3 rounded-md'>
-                        <span><Dot size={30} className='text-red-400' /></span>
-                        <span>8:30</span>
-                    </div>
-                    <div className='flex items-center gap-1'>
-                        <div>
-                            <div className='flex items-end justify-center'>
-                                <LanguageSelectorDropdown openState={isCaptionOpen} onClose={() => setIsCaptionOpen(false)} />
-                            </div>
-                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Caption' onClick={() => setIsCaptionOpen(!isCaptionOpen)}>
-                                <FaClosedCaptioning size={20} color='var(--text-light)' />
-                            </Button>
-                        </div>
-                        <div>
-                            <div className='flex items-end justify-end'>
-                                <LanguageSelectorDropdown openState={isAudioOpen} onClose={() => setIsAudioOpen(false)} />
-                            </div>
-                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Audio language' onClick={() => setIsAudioOpen(!isAudioOpen)}>
-                                <Music size={20} color='var(--text-light)' />
-                            </Button>
-                        </div>
-
-                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isMuted ? 'Unmute' : 'Mute'} onClick={() => setIsMuted(!isMuted)}>
-                            {isMuted ?
-                                <VolumeX size={20} color='var(--text-light)' />
-                                : <Volume2 size={20} color='var(--text-light)' />
-                            }
-                        </Button>
-
-                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isFullScreen ? 'Minimize' : 'Maximize'} onClick={isFullScreen ? handleMinimize : handleMaximize}>
-                            {isFullScreen ?
-                                <Minimize size={20} color='var(--text-light)' />
-                                : <Maximize size={20} color='var(--text-light)' />
-                            }
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame forward' disabled={frameSkipDirection.right} onClick={() => handleFrameSkip('right')}>
+                            <RotateCw size={20} color='var(--text-light)' />
                         </Button>
                     </div>
-                </div>
+                }
+                {!isBuffering &&
+                    <div className='absolute bottom-0 flex items-center justify-between gap-3 w-full px-6 pb-4'>
+                        <div className='flex items-center backdrop-blur-xl bg-[#b7b7b72a] pr-3 rounded-md'>
+                            <span><Dot size={30} className='text-red-400' /></span>
+                            <span>{formatTime(screenTimer)}</span>
+                        </div>
+                        <div className='flex items-center gap-1'>
+                            <div>
+                                <div className='flex items-end justify-center'>
+                                    <LanguageSelectorDropdown openState={isCaptionOpen} onClose={() => setIsCaptionOpen(false)} />
+                                </div>
+                                <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Caption' onClick={() => setIsCaptionOpen(!isCaptionOpen)}>
+                                    <FaClosedCaptioning size={20} color='var(--text-light)' />
+                                </Button>
+                            </div>
+                            <div>
+                                <div className='flex items-end justify-end'>
+                                    <LanguageSelectorDropdown openState={isAudioOpen} onClose={() => setIsAudioOpen(false)} />
+                                </div>
+                                <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Audio language' onClick={() => setIsAudioOpen(!isAudioOpen)}>
+                                    <Music size={20} color='var(--text-light)' />
+                                </Button>
+                            </div>
+
+                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isMuted ? 'Unmute' : 'Mute'} onClick={() => setIsMuted(!isMuted)}>
+                                {isMuted ?
+                                    <VolumeX size={20} color='var(--text-light)' />
+                                    : <Volume2 size={20} color='var(--text-light)' />
+                                }
+                            </Button>
+
+                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isFullScreen ? 'Minimize' : 'Maximize'} onClick={isFullScreen ? handleMinimize : handleMaximize}>
+                                {isFullScreen ?
+                                    <Minimize size={20} color='var(--text-light)' />
+                                    : <Maximize size={20} color='var(--text-light)' />
+                                }
+                            </Button>
+                        </div>
+                    </div>
+                }
+                {isBuffering && <div className='flex justify-center items-center h-full'><Loader size={50} /></div>}
             </div>
         </div>
     )
@@ -400,7 +536,7 @@ const TextContainer = ({ frame }: { frame: Record<string, any> }) => {
     return (
         <Html>
             <div className='max-w-80%'>
-                <TextWriter text={frame.text} />
+                <TextWriter text={frame.data} />
             </div>
         </Html>
     )
@@ -411,8 +547,8 @@ const ImageContainer = ({ frame }: { frame: Record<string, any> }) => {
     return (
         <Html>
             <div className='max-w-[80%] max-h[60%] min-w-[60%] '>
-                {frame?.text && <div className='mb-3'>
-                    <TextWriter text={frame.text} />
+                {frame?.data && <div className='mb-3'>
+                    <TextWriter text={frame.data} />
                 </div>}
                 <img src={frame.image} alt='Loading image' className='w-full max-h-full'></img>
             </div>
@@ -423,7 +559,7 @@ const ImageContainer = ({ frame }: { frame: Record<string, any> }) => {
 // code block
 const CodeContainer = ({ frame }: { frame: Record<string, any> }) => {
     // process chunks and create a writing effect
-    const chunks = createChunks(frame.text, 300);
+    const chunks = createChunks(frame.data, 300);
     const [displayedText, setDisplayedText] = useState("");
     const [chunkIndex, setChunkIndex] = useState(0);
     const [charIndex, setCharIndex] = useState(0);
@@ -489,7 +625,7 @@ const ChartContainer = ({ frame }: { frame: Record<string, any> }) => {
         <Html>
             <div>
                 <div className='mb-3'>
-                    <TextWriter text={'Some text'} />
+                    <TextWriter text={frame.data} />
                 </div>
                 <div>
                     {chartType === 'line' &&

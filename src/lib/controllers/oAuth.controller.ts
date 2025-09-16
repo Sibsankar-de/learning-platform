@@ -3,6 +3,41 @@ import { asyncHandler } from "../utils/asynchandler";
 import { User } from "../models/user.model";
 import { createUser, loginUser } from "./user.controller";
 
+/**
+ * Generates a very strong randomized password.
+ * @param length Number of characters in the password (default: 32)
+ */
+export function generateStrongPassword(length: number = 32): string {
+    const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lower = 'abcdefghijklmnopqrstuvwxyz';
+    const digits = '0123456789';
+    const symbols = '!@#$%^&*()-_=+[]{}|;:,.<>?/~`';
+    const all = upper + lower + digits + symbols;
+
+    if (length < 12) throw new Error('Password length should be at least 12 characters for strong security.');
+
+    // Ensure at least one character from each set
+    let password = [
+        upper[Math.floor(Math.random() * upper.length)],
+        lower[Math.floor(Math.random() * lower.length)],
+        digits[Math.floor(Math.random() * digits.length)],
+        symbols[Math.floor(Math.random() * symbols.length)],
+    ];
+
+    // Fill the rest with random characters
+    for (let i = password.length; i < length; i++) {
+        password.push(all[Math.floor(Math.random() * all.length)]);
+    }
+
+    // Shuffle the password to avoid predictable positions
+    for (let i = password.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [password[i], password[j]] = [password[j], password[i]];
+    }
+
+    return password.join('');
+}
+
 // common function to authenticate using oauth
 const authenticateUsingOauth = async (
     {
@@ -26,12 +61,15 @@ const authenticateUsingOauth = async (
         isSocialLogin?: boolean,
         profile_url?: string
     }) => {
+    let isRedirectAllowed = false;
     // find user for login or create
     const existedUser = await User.findOne({ email });
     if (existedUser) {
         await loginUser({ userId: existedUser._id, deviceId, deviceDetails });
+        if (existedUser.isAllDetailsFilled) isRedirectAllowed = true;
     } else {
-        await createUser({ firstName, lastName, email, authBy });
+        const password = generateStrongPassword(32);
+        await createUser({ firstName, lastName, email, authBy, password });
         const user = await User.findOne({ email });
         // set the social link
         if (isSocialLogin && profile_url) {
@@ -47,7 +85,7 @@ const authenticateUsingOauth = async (
         // login after user registration
         await loginUser({ userId: user._id, deviceId, deviceDetails });
     };
-    return;
+    return { isRedirectAllowed };
 };
 
 // GitHub OAuth handlers
@@ -92,10 +130,10 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
     const primaryEmail = primaryEmailObj?.email;
 
     // create or login user
-    const { deviceId, deviceDetails } = JSON.parse(decodeURI(browserData || ""));
+    const { deviceId, deviceDetails, redirectTo } = JSON.parse(decodeURI(browserData || ""));
 
     // authenticate using oauth
-    await authenticateUsingOauth({
+    const { isRedirectAllowed } = await authenticateUsingOauth({
         oauthUserId: githubUser.id,
         email: primaryEmail,
         firstName,
@@ -107,7 +145,8 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
         profile_url: `https://github.com/${githubUser.id}`
     });
 
-    return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}?source=github`);
+    const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=github&redirect=${redirectTo}`}`;
+    return NextResponse.redirect(redirect_uri);
 });
 
 // Linkedin OAuth handlers
@@ -155,9 +194,9 @@ export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
     const email = emailData.elements?.[0]?.['handle~']?.emailAddress || '';
 
     // extract browser data
-    const { deviceId, deviceDetails } = JSON.parse(decodeURI(browserData || ""));
+    const { deviceId, deviceDetails, redirectTo } = JSON.parse(decodeURI(browserData || ""));
     // authenticate using oauth
-    await authenticateUsingOauth({
+    const { isRedirectAllowed } = await authenticateUsingOauth({
         oauthUserId: profile.id,
         email,
         firstName,
@@ -168,7 +207,9 @@ export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
         isSocialLogin: true,
         profile_url: `https://www.linkedin.com/in/${profile.id}`
     });
-    return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}?source=linkedin`);
+
+    const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=linkedin&redirect=${redirectTo}`}`;
+    return NextResponse.redirect(redirect_uri);
 });
 
 // Google OAuth handlers
@@ -203,10 +244,10 @@ export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
     const lastName = profile.family_name;
 
     // extract browser data
-    const { deviceId, deviceDetails } = JSON.parse(decodeURI(browserData || ""));
+    const { deviceId, deviceDetails, redirectTo } = JSON.parse(decodeURI(browserData || ""));
 
     // authenticate using oauth
-    await authenticateUsingOauth({
+    const { isRedirectAllowed } = await authenticateUsingOauth({
         oauthUserId: profile?.sub || "",
         email,
         firstName,
@@ -216,5 +257,7 @@ export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
         deviceDetails,
         isSocialLogin: false
     });
-    return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}?source=google`);
+
+    const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=google&redirect=${redirectTo}`}`;
+    return NextResponse.redirect(redirect_uri);
 });

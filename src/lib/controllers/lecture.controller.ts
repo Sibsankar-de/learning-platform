@@ -14,21 +14,21 @@ import { Lecture } from "../models/lecture.model";
 import { User } from "../models/user.model";
 
 // configure langchain with openAi
-const lectureModel = new ChatOpenAI({
-  configuration: {
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey: process.env.OPENROUTER_API_KEY,
-  },
-  model: "deepseek/deepseek-chat-v3-0324:free",
-  temperature: 0.7,
-});
+// const lectureModel = new ChatOpenAI({
+//   configuration: {
+//     baseURL: "https://openrouter.ai/api/v1",
+//     apiKey: process.env.OPENROUTER_API_KEY,
+//   },
+//   model: "deepseek/deepseek-chat-v3-0324:free",
+//   temperature: 0.7,
+// });
 
 // openAI lecture model
-// const lectureModel = new ChatOpenAI({
-//   apiKey: process.env.OPENAI_API_KEY,
-//   model: "gpt-4.1-mini",
-//   temperature: 0.6,
-// });
+const lectureModel = new ChatOpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+  model: "gpt-4.1-nano",
+  temperature: 0.6,
+});
 
 // Define the system prompt for the lecture generation
 const LECTURE_SYSTEM_PROMPT = `
@@ -74,25 +74,9 @@ JSON Format:
   - **image**: Must include a "description" and "images" array of 1–2 scraped image URLs. description should be in Markdown format.
   - **chart**: Must include "chartType" and "data" array
   - **table**: Markdown table
-- **positionTimeline**: Timeline of frame’s canvas positions over time. Add entries instead of replacing. Each entry must include "x", "y", "width", "height", "scale", and "time". "x", "y", "width", "height" must be within 0 to 100 depending on the CURRENT_VISIBLE_FRAME. To hide a frame, use {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": 0 }}. This is the end of this frame's timeline. Each slide should get hidden.
+- **positionTimeline**: Timeline of frame’s canvas positions over time. Add entries instead of replacing. Each entry must include "x", "y", "width", "height", "scale", and "time". "x", "y", "width", "height" must be within 0 to 100 depending on the CURRENT_VISIBLE_FRAME.
 - In a **positionTimeline**, the "time" parameter is in seconds and it indicates the duration for which the current position will be maintained.
 - **highlights**: Optional. You may return multiple highlight objects to draw attention to parts of the content using shapes like underlines, boxes, or arrows. This is not important so use highlights only if there is needed otherwise leave it.
-
-## FRAME UPDATES
-Return a separate list: frameUpdates[], where each object updates one visible frame’s position:
-- time in positionTimeline is in seconds. And if it indicates the duration for which the preceding position in the list is maintained.
-- The second object's time will be the time till which the frame will be visible.
-- If a frame is no longer visible, set its position to {{ "x": -1, "y": -1, "width": 0, "height": 0, "scale": 0, "time": t }} to hide it.
-Example of a frame update:
-JSON Format:
-{{
-  "id": "frame_2",
-  "positionTimeline": [
-    {{ "x": 60, "y": 20, "width": 30, "height": 20, "scale": 0.8, "time": 60 }}
-  ]
-}}
-
-Only update frames listed in **CURRENT_VISIBLE_FRAME**. Ensure a maximum of 2 frames are visible at once.
 
 ## INPUT CONTEXT
 You are provided the following:
@@ -106,7 +90,6 @@ You are provided the following:
   - **COMPLETED_TIME**: The time till which the course completed in seconds
   - **COVERED_TOPICS**: Topics already completed
   - **UPCOMING_TOPICS**: Remaining topics to cover
-  - **CURRENT_VISIBLE_FRAME**: List with objects of currently visible frames
   - **DISPLAYED_FRAMES**: List of all frames generated so far
   - **LEVEL**: One of "beginner", "intermediate", or "advanced" (default to "beginner")
 
@@ -129,9 +112,8 @@ You are provided the following:
 - Generate More and more frames for longer timelimit instead of using a large duration for a single frame.
 
 ## OUTPUT FORMAT
-Return a single JSON object with two keys:
+Return a single JSON object with keys:
   - "newFrame": The new frame you are generating
-  - "frameUpdates": An array of updates to existing frames
 
 ## JSON CONTENT STRUCTURE FOR DIFFERENT TYPE OF FRAMES
 1. TYPE : text
@@ -172,7 +154,7 @@ JSON Format:
       "data": "### Understanding If-Else Statements\\n\\nThe \`if-else\` statement allows your program to make decisions based on conditions.\\n\\n**Syntax:**\\n \`\`\`python\\nif condition:\\n    # code block\\nelse:\\n    # alternative code block\\n \`\`\` \\n\\n- Use \`if\` to check a condition.\\n- Use \`else\` to provide an alternative when the condition is false."
     }},
     "positionTimeline": [
-      {{ "x": 50, "y": 30, "width": 70, "height": 35, "scale": 1, "time": 120 }}
+      {{ "x": 50, "y": 30, "width": 70, "height": 35, "scale": 1, "time": 80 }}
     ],
     "highlights": [
       {{
@@ -183,21 +165,12 @@ JSON Format:
         "startTime": 20
       }}
     ]
-  }},
-  "frameUpdates": [
-    {{
-      "id": "frame_5",
-      "positionTimeline": [
-        {{ "x": 80, "y": 10, "width": 30, "height": 20, "scale": 0.8, "time": 100 }}
-      ]
-    }}
-  ]
+  }}
 }}
 
 ## INSTRUCTIONS
 Now generate:
 - A single newFrame object with relevant content and positioning
-- A frameUpdates[] list for currently visible frames
 
 **Strictly Provide the Output in a valid JSON format
 **Don't use real new lines. instead use \\n for new lines.
@@ -213,7 +186,6 @@ TIME_LIMIT : {timeLimit},
 COMPLETED_TIME : {completedTime},
 COVERED_TOPICS : {coveredTopics},
 UPCOMING_TOPICS : {upcomingTopics},
-CURRENT_VISIBLE_FRAME : {currentVisibleFrame},
 DISPLAYED_FRAMES : {allFrames},
 LEVEL : {level}
 
@@ -261,7 +233,7 @@ LANGUAGE: {language}
 // Create a prompt template for generating lectures
 const lecturePromptTemplate = ChatPromptTemplate.fromMessages([
   ["system", JSON.stringify(LECTURE_SYSTEM_PROMPT)],
-  ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning. Generate only two frames. INTRO and SUMMARY"],
+  ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning."],
 ]);
 
 // Create a prompt template for generating lecture audio
@@ -284,7 +256,8 @@ const HighlightSchema = z.object({
   style: z.object({
     color: z.string(),
     thickness: z.number().default(2)
-  }) // Optional color for the highlight
+  }), // Optional color for the highlight
+  startTime: z.number()
 });
 
 const PositionSchema = z.object({
@@ -312,7 +285,7 @@ const FrameSchema = z.object({
 
 const OutputSchema = z.object({
   newFrame: FrameSchema,
-  frameUpdates: z.array(FramePositionSchema),
+  // frameUpdates: z.array(FramePositionSchema),
 });
 
 // Zod schema for lecture audio generation request output
@@ -460,7 +433,7 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
       while (frameStage !== "SUMMARY") {
         // generate the frame
         const output = await lectureChain.invoke({
-          currentVisibleFrame: formatPrompt(onScreenFrames),
+          // currentVisibleFrame: formatPrompt(onScreenFrames),
           allFrames: formatPrompt(displayedFrames),
           currentStage: displayedFrames.length === 0 ? "INTRO" : "",
           previousFrameStage: frameStage,
@@ -481,11 +454,11 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
         });
 
         // Update displayed frames object
-        output?.frameUpdates?.map(frame => {
-          displayedFrames.find(dFrame => dFrame.id === frame.id)?.positionTimeline.push(frame.positionTimeline[0]);
-          // Calculate the completed time
-          frame.positionTimeline.forEach(item => completedTime += item.time);
-        });
+        // output?.frameUpdates?.map(frame => {
+        //   displayedFrames.find(dFrame => dFrame.id === frame.id)?.positionTimeline.push(frame.positionTimeline[0]);
+        //   // Calculate the completed time
+        //   frame.positionTimeline.forEach(item => completedTime += item.time);
+        // });
 
         // setup the new frame
         const newFrame = {
@@ -497,12 +470,12 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
         // calculate completed time for new frame
         completedTime += output.newFrame.positionTimeline[0]?.time;
         // update onscreen frames
-        onScreenFrames = displayedFrames.filter(frame => frame.positionTimeline[frame.positionTimeline.length - 1].x !== -1) || [];
+        // onScreenFrames = displayedFrames.filter(frame => frame.positionTimeline[frame.positionTimeline.length - 1].x !== -1) || [];
         // update frame stage
         frameStage = output.newFrame.stage;
 
         // generate audio from ssml
-        
+
 
 
         // setup the audio frame
@@ -517,7 +490,6 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
         // create client sharing object
         const sharingObject = {
           displayedFrames,
-          onScreenFrames,
           audioFrames
         };
 
@@ -525,6 +497,9 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
         const chunk = JSON.stringify(sharingObject) + "//__chunk_end__//";
         controller.enqueue(encoder.encode(chunk));
       };
+
+      console.log("Streaming ended");
+
 
       // store the content to the lecture
       lecture.contentArray = displayedFrames;

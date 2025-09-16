@@ -135,7 +135,7 @@ function LecturePage() {
 
   useEffect(() => {
     const fetchNewFrames = async () => {
-      if (!currentContent || (currentContent.key !== lectureKey) && isLectureGenerated) return;
+      if (!currentContent || (currentContent.key !== lectureKey) || isLectureGenerated) return;
       try {
         const payLoad = {
           lectureKey,
@@ -240,7 +240,7 @@ function LecturePage() {
         < div className="flex-1 py-6" ref={playerContainerRef} id="player-container">
           {playerWidth !== 0 &&
             <div className={cn("mx-auto space-y-6")} style={{ maxWidth: `${playerWidth}px` }}>
-              
+
               {/* Player ratio 16:9 */}
               <Player
                 width={playerWidth}

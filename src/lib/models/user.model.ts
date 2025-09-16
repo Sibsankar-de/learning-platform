@@ -139,19 +139,9 @@ const userSchema = new Schema({
         type: String,
         default: "student"
     },
-    courseIds: {
-        enrolled: {
-            type: [mongoose.Types.ObjectId],
-            default: []
-        },
-        completed: {
-            type: [mongoose.Types.ObjectId],
-            default: []
-        },
-        onGoing: {
-            type: [mongoose.Types.ObjectId],
-            default: []
-        }
+    isAllDetailsFilled: {
+        type: Boolean,
+        default: false
     },
     preferences: {
         audioLanguage: {

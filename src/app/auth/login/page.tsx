@@ -58,6 +58,18 @@ function page() {
     return;
   };
 
+  // handle Oauth
+  const handleSocialAuth = (authBy: string) => {
+    const state = {
+      deviceId,
+      deviceDetails,
+      redirectTo: redirectUri
+    }
+    if (authBy === 'google') {
+      router.push(`/api/oauth/authenticate?source=google&state=${JSON.stringify(state)}`);
+    }
+  }
+
   return (
     <Card className="shadow-2xl border-0 bg-card/80 backdrop-blur-sm">
       <CardHeader className="text-center space-y-2">
@@ -71,7 +83,7 @@ function page() {
           <Button
             variant="outline"
             className="bg-transparent justify-center hover:border-fuchsia-500 transition-all"
-            // onClick={() => handleSocialAuth("google")}
+            onClick={() => handleSocialAuth("google")}
             disabled={isLoading}
           >
             <FaGoogle className="w-5 h-5" />
