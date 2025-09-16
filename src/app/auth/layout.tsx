@@ -43,7 +43,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
           <div className="space-y-6">
             <h1 className="text-4xl text-foreground/90">
-              AI-Powered Learning
+              Quronest
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
               Experience the future of education with personalized learning paths, intelligent assessments, and adaptive content delivery.

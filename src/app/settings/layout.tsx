@@ -37,6 +37,11 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         //     router.push('/settings/general')
     }, []);
 
+    // set the page title
+    useEffect(() => {
+        document.title = "Settings | Quronest"
+    }, []);
+
     return (
         <div className="page-container container max-lg:!max-w-[95%]">
             {/* Heading (scrolls away) */}

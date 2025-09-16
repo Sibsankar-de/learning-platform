@@ -159,6 +159,11 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
         });
     }, [lectureKey, quizKey, courseMap]);
 
+    // set the page title
+    useEffect(() => {
+        document.title = currentContent ? `${currentContent.title} | Quronest` : "Loading..."
+    }, [currentContent]);
+
     return (
         <div className="min-h-screen bg-background flex">
             <React.Fragment>

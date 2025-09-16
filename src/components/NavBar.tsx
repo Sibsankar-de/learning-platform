@@ -54,7 +54,7 @@ export const NavBar = () => {
             <div>
               <NotebookPen />
             </div>
-            <div>TeachMe!!</div>
+            <div>Quronest</div>
           </div>
         </Link>
 

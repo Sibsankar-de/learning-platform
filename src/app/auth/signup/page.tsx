@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
@@ -68,11 +68,16 @@ function page() {
     return;
   };
 
+  // set the page title
+  useEffect(() => {
+    document.title = "Signup | Quronest"
+  }, []);
+
   return (
     <Card className="shadow-2xl border-0 bg-card/80 backdrop-blur-sm">
       <CardHeader className="text-center space-y-2">
         <CardTitle className="text-2xl">Create Account</CardTitle>
-        <CardDescription>Join thousands of learners worldwide</CardDescription>
+        <CardDescription>Create your learning path today</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-6">

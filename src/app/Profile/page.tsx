@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { Heatmap } from "@/components/Heatmap";
 import Toggle from "@/components/ui/toggle";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import AuthContext from "@/contexts/authcontext";
 
 
@@ -153,6 +153,11 @@ export default function ProfilePage() {
   ];
   // handle toogle
   const [activeTab, setActiveTab] = useState(toogleOpts[0].key);
+
+  // set the page title
+  useEffect(() => {
+    document.title = user ? `${user.fullName} | Quronest` : "Loading..."
+  }, [user]);
 
   return (
     <div className="page-container container min-h-screen max-w-7xl mx-auto py-3 sm:px-10">

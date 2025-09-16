@@ -49,6 +49,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
   // set current room
   const searchParams = useSearchParams();
   const roomId = searchParams.get('room');
+  const tabParam = searchParams.get('tab');
 
   useEffect(() => {
     if (roomId && roomList) {
@@ -58,6 +59,12 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
       }
     }
   }, [roomId, roomList]);
+
+
+  // set the page title
+  useEffect(() => {
+    document.title = `${tabParam === 'course' ? "Create your new learning path" : "Solve your doubts"} | Assistant - Quronest`;
+  }, [tabParam]);
 
   return (
     <div className={`min-h-screen bg-background flex transition-all duration-300`}>

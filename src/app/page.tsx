@@ -132,6 +132,10 @@ export default function Home() {
   }, [activeTab, user, isAuthenticated]);
 
 
+  // set the page title
+  useEffect(() => {
+    document.title = "Quronest | Home";
+  }, []);
 
 
   return (

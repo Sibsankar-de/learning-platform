@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardContent } from "../../../components/ui/card";
 import { Progress } from "../../../components/ui/progress";
@@ -16,6 +16,10 @@ export default function CourseOverviewPage() {
   // get course
   const { courseData } = useContext(CourseContext)!
 
+  // set the page title
+  useEffect(() => {
+    document.title = courseData ? `${courseData.title} | Quronest` : "Loading..."
+  }, [courseData]);
 
   return (
     <div className="min-h-screen flex">
