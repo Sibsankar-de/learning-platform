@@ -432,7 +432,7 @@ export default function AssistantPage() {
                 <div className="flex gap-3 w-full max-w-[95%] sm:max-w-[80%]">
                   <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[8vh] sm:mt-[12vh] lg:mt-[14vh]">
                     <p className="whitespace-pre-wrap text-[2.9rem] sm:text-5xl lg:text-7xl font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text text-center sm:text-left leading-snug">
-                      Hello {user?.firstName} !
+                      Hello {user?.firstName}!
                     </p>
                     <p className="whitespace-pre-wrap text-[1.315rem] sm:text-xl lg:text-2xl mt-3 text-center sm:text-left text-muted-foreground">
                       I'm your AI Assistant!

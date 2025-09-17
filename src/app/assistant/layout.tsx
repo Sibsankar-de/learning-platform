@@ -22,8 +22,35 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // fetch data from context
-  const { currentRoom, roomFetchState, roomList, setCurrentRoom, setRoomFetchState, setRoomList } = useContext(AssistantRoomContext)!;
+  // fetch rooms
+  const [roomList, setRoomList] = useState<Record<string, any>[] | null>(null);
+  const [currentRoom, setCurrentRoom] = useState<Record<string, any> | null>(null);
+  const [roomFetchState, setRoomFetchState] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        await axios.get('/api/assistant/get-rooms')
+          .then(res => {
+            const list = res.data.data;
+            setRoomList(list);
+          })
+      } catch (error) {
+
+      }
+    })();
+  }, [roomFetchState]);
+
+  // set current room
+
+  useEffect(() => {
+    if (roomId && roomList) {
+      const findRoom = roomList.find(e => e._id === roomId);
+      if (findRoom) {
+        setCurrentRoom(findRoom);
+      }
+    }
+  }, [roomId, roomList]);
 
 
   // set the page title
