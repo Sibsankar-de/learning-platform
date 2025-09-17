@@ -854,15 +854,15 @@ const Landing: React.FC = () => {
               </div>
             </div>
 
-            <div>
+            {/* <div>
               <h4 className="font-semibold mb-4">Product</h4>
               <ul className="space-y-2 text-sm opacity-80">
-                <li><a href="#" className="hover:text-primary transition">Features</a></li>
-                <li><a href="#" className="hover:text-primary transition">AI Tutor</a></li>
-                <li><a href="#" className="hover:text-primary transition">Course Maker</a></li>
-                <li><a href="#" className="hover:text-primary transition">Pricing</a></li>
+                <li><a href="#" className="hover:text-primary transition">Features</a></li> */}
+            {/* <li><a href="#" className="hover:text-primary transition">AI Tutor</a></li>
+                <li><a href="#" className="hover:text-primary transition">Course Maker</a></li> */}
+            {/* <li><a href="#" className="hover:text-primary transition">Pricing</a></li>
               </ul>
-            </div>
+            </div> */}
 
             <div>
               <h4 className="font-semibold mb-4">Company</h4>
