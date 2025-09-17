@@ -13,6 +13,7 @@ import { useEffect } from "react";
 import axios from "axios";
 import { Loader } from "@/components/ui/loader";
 import { useRouter } from "next/navigation";
+import { HomeAuthRoute } from "@/components/RouteMiddlewares";
 
 // Mock course data
 const mockCourses = [
@@ -139,75 +140,76 @@ export default function Home() {
 
 
   return (
+    <HomeAuthRoute>
+      <div className="page-container container mx-auto flex flex-col gap-6 my-6">
 
-    <div className="page-container container mx-auto flex flex-col gap-6 my-6">
-
-      {/* Header */}
-      <div className="rounded-lg p-10 w-full primary-grad  max-sm:p-5">
-        <div className="mb-7 max-md:mb-10">
-          <h1 className="text-4xl font-medium mb-2"> {greeting}<span className="text-[var(--primary)]">{user?.fullName?.split(" ")[0]}</span> </h1>
-          <h4 className="text-[var(--primary)] text-xl">{greetingMessage}</h4>
-        </div>
-        {/* previous Course continuation */}
-        <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
-          <Button><span><CirclePlay /></span><span>Continue Learning</span></Button>
-          <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200 max-md:text-sm">
-            <Clock size={16} className="mr-2" />
-            <div className="flex items-center">
-              <span>Next</span>
-              <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
-              <span>Next topic title</span>
+        {/* Header */}
+        <div className="rounded-lg p-10 w-full primary-grad  max-sm:p-5">
+          <div className="mb-7 max-md:mb-10">
+            <h1 className="text-4xl font-medium mb-2"> {greeting}<span className="text-[var(--primary)]">{user?.fullName?.split(" ")[0]}</span> </h1>
+            <h4 className="text-[var(--primary)] text-xl">{greetingMessage}</h4>
+          </div>
+          {/* previous Course continuation */}
+          <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
+            <Button><span><CirclePlay /></span><span>Continue Learning</span></Button>
+            <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200 max-md:text-sm">
+              <Clock size={16} className="mr-2" />
+              <div className="flex items-center">
+                <span>Next</span>
+                <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
+                <span>Next topic title</span>
+              </div>
+              <Dot />
+              <span>65% Complete</span>
             </div>
-            <Dot />
-            <span>65% Complete</span>
+
+          </div>
+        </div>
+        {/* Your courses and add new btn */}
+        <div className="flex items-center justify-between ">
+          <h3 className="text-xl">Your Courses</h3>
+          <Button variant="outline" onClick={() => router.push('/assistant?tab=course')}>
+            <Plus size={15} />
+            <span > Start new course</span>
+          </Button>
+        </div>
+        <div>
+          {/* Toggle Pills */}
+          <div className="flex  mb-6">
+            <Toggle tabList={courseNavOpts} activeTab="ongoing" onToggle={(done) => (setActiveTab(done))} />
           </div>
 
-        </div>
-      </div>
-      {/* Your courses and add new btn */}
-      <div className="flex items-center justify-between ">
-        <h3 className="text-xl">Your Courses</h3>
-        <Button variant="outline" onClick={() => router.push('/assistant?tab=course')}>
-          <Plus size={15} />
-          <span > Start new course</span>
-        </Button>
-      </div>
-      <div>
-        {/* Toggle Pills */}
-        <div className="flex  mb-6">
-          <Toggle tabList={courseNavOpts} activeTab="ongoing" onToggle={(done) => (setActiveTab(done))} />
-        </div>
-
-        {/* Blank and loader */}
-        {courseList === null &&
-          <div className="flex items-center justify-center gap-5">
-            <Loader />
-            <span className="text-[var(--text-light)]">Loading courses...</span>
-          </div>
-        }
-
-        {courseList?.length === 0 &&
-          <div className="flex flex-col items-center justify-center gap-4 mt-10">
-            <div>
-              {activeTab === 'completed'
-                ? "You have no completed courses!"
-                : "You have not any ongoing courses!"
-              }
+          {/* Blank and loader */}
+          {courseList === null &&
+            <div className="flex items-center justify-center gap-5">
+              <Loader />
+              <span className="text-[var(--text-light)]">Loading courses...</span>
             </div>
-            <Button className="h-15 w-[30em] justify-center text-lg" onClick={() => router.push('/assistant?tab=course')}>
-              <Plus size={18} />
-              Create new course
-            </Button>
-          </div>
-        }
+          }
 
-        {/* Course Cards */}
-        <div className="flex flex-col w-100%  gap-4">
-          {courseList?.map((course, index) => (
-            <CourseCard key={index} course={course} />
-          ))}
+          {courseList?.length === 0 &&
+            <div className="flex flex-col items-center justify-center gap-4 mt-10">
+              <div>
+                {activeTab === 'completed'
+                  ? "You have no completed courses!"
+                  : "You have not any ongoing courses!"
+                }
+              </div>
+              <Button className="h-15 w-[30em] justify-center text-lg" onClick={() => router.push('/assistant?tab=course')}>
+                <Plus size={18} />
+                Create new course
+              </Button>
+            </div>
+          }
+
+          {/* Course Cards */}
+          <div className="flex flex-col w-100%  gap-4">
+            {courseList?.map((course, index) => (
+              <CourseCard key={index} course={course} />
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </HomeAuthRoute>
   );
 }
