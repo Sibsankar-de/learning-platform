@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { Plus, Menu } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/card";
@@ -9,57 +9,21 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/components/ui/utils";
 import { Loader } from "@/components/ui/loader";
 import { ProtectedRoute } from "@/components/RouteMiddlewares";
+import AssistantRoomContext, { AssistantRoomProvider } from "@/contexts/assistantRoomContext";
 
-interface AssistantRoomContextType {
-  currentRoom: Record<string, any> | null;
-  setCurrentRoom: (room: Record<string, any> | null) => void;
-  roomList: Record<string, any>[] | null;
-  setRoomList: (roomList: Record<string, any>[] | null) => void;
-  roomFetchState: boolean;
-  setRoomFetchState: (val: boolean) => void;
-}
-
-const AssistantRoomContext = createContext<AssistantRoomContextType | undefined>(undefined);
 
 export default function AssistantLayout({ children }: { children: React.ReactNode }) {
 
   const router = useRouter();
-
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-
-  // fetch rooms
-  const [roomList, setRoomList] = useState<Record<string, any>[] | null>(null);
-  const [currentRoom, setCurrentRoom] = useState<Record<string, any> | null>(null);
-  const [roomFetchState, setRoomFetchState] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        await axios.get('/api/assistant/get-rooms')
-          .then(res => {
-            const list = res.data.data;
-            setRoomList(list);
-          })
-      } catch (error) {
-
-      }
-    })();
-  }, [roomFetchState]);
-
-  // set current room
   const searchParams = useSearchParams();
   const roomId = searchParams.get('room');
   const tabParam = searchParams.get('tab');
 
-  useEffect(() => {
-    if (roomId && roomList) {
-      const findRoom = roomList.find(e => e._id === roomId);
-      if (findRoom) {
-        setCurrentRoom(findRoom);
-      }
-    }
-  }, [roomId, roomList]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // fetch data from context
+  const { currentRoom, roomFetchState, roomList, setCurrentRoom, setRoomFetchState, setRoomList } = useContext(AssistantRoomContext)!;
 
 
   // set the page title
@@ -144,15 +108,13 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
           )}
 
           {/* Main Content */}
-          <AssistantRoomContext.Provider value={{ setRoomList, currentRoom, setCurrentRoom, roomList, roomFetchState, setRoomFetchState }}>
-            <div className="flex-1">
+          <div className="flex-1">
+            <AssistantRoomProvider>
               {children}
-            </div>
-          </AssistantRoomContext.Provider>
+            </AssistantRoomProvider>
+          </div>
         </div>
       </div>
     </ProtectedRoute>
   );
 };
-
-export { AssistantRoomContext };

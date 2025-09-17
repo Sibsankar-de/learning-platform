@@ -18,9 +18,9 @@ import {
 import Toggle from "@/components/ui/toggle";
 import { Player } from "@/components/Player";
 import { cn } from "@/components/ui/utils";
-import { CourseContext } from "../../layout";
 import axios from "axios";
 import { useParams, useSearchParams } from "next/navigation";
+import CourseContext from "@/contexts/courseContext";
 
 
 const mockResources = [

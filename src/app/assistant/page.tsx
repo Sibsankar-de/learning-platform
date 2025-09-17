@@ -10,8 +10,8 @@ import { cn } from "@/components/ui/utils";
 import { Badge } from "@/components/ui/badge";
 import axios from "axios";
 import AuthContext from "@/contexts/authcontext";
-import { AssistantRoomContext } from "./layout";
 import { Loader } from "@/components/ui/loader";
+import AssistantRoomContext from "@/contexts/assistantRoomContext";
 
 const mockData = {
   "course_title": "Machine Learning for Absolute Beginners",
