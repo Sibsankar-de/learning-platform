@@ -6,6 +6,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { TextPlugin } from 'gsap/TextPlugin'
 import { Button } from '@/components/ui/Button'
 import { useRouter } from "next/navigation";
+import CountUp from 'react-countup';
+import { useInView } from "react-intersection-observer";
+import { FaFacebook, FaInstagram, FaLinkedin, FaTwitter } from 'react-icons/fa'
+
 
 // Register GSAP plugins
 if (typeof window !== 'undefined') {
@@ -91,7 +95,7 @@ const Landing: React.FC = () => {
     {
       name: 'Sarah Chen',
       role: 'Software Developer',
-      content: 'EduTrack transformed my learning journey. The AI tutor is like having a personal mentor available 24/7!',
+      content: 'QuroNest transformed my learning journey. The AI tutor is like having a personal mentor available 24/7!',
       avatar: '👩‍💻',
       rating: 5
     },
@@ -170,7 +174,7 @@ const Landing: React.FC = () => {
     },
     {
       question: 'Is it really mobile-friendly?',
-      answer: 'Absolutely! EduTrack is built mobile-first. Every feature works seamlessly on smartphones, tablets, and desktops. Learn anywhere, anytime!'
+      answer: 'Absolutely! QuroNest is built mobile-first. Every feature works seamlessly on smartphones, tablets, and desktops. Learn anywhere, anytime!'
     }
   ]
 
@@ -353,8 +357,19 @@ const Landing: React.FC = () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill())
     }
   }, [])
+const { ref, inView } = useInView({
+    triggerOnce: true, // animation triggers only once
+    threshold: 0.2,    // 20% visible
+  });
 
+  const stats = [
+    { label: "Active Learners", start: 0, value: 50, suffix: "+" },
+    { label: "Courses Created", start: 0, value: 100, suffix: "+" },
+    { label: "Certificates Issued", start: 0, value: 25, suffix: "" },
+    { label: "Success Rate", start: 0, value: 100, suffix: "%" },
+  ];
   return (
+    
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <style jsx>{`
         .hero-gradient {
@@ -430,7 +445,7 @@ const Landing: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <span className="text-2xl font-bold text-gradient">EduTrack</span>
+              <span className="text-2xl font-bold text-gradient">QuroNest</span>
             </div>
             
             {/* Desktop Menu */}
@@ -534,28 +549,31 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section ref={statsRef} className="py-20 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { label: 'Active Learners', value: 50000 },
-              { label: 'Courses Created', value: 10000 },
-              { label: 'Certificates Issued', value: 25000 },
-              { label: 'Success Rate', value: 95 }
-            ].map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="text-4xl md:text-5xl font-bold text-gradient mb-2">
-                  <span className="stat-number" data-target={stat.value}>0</span>
-                  {stat.label === 'Success Rate' && '%'}
-                  {stat.label === 'Active Learners' && '+'}
-                </div>
-                <p className="text-gray-400 font-medium">{stat.label}</p>
+     {/* Stats Section */}
+<section ref={ref} className="py-20 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {stats.map((stat, i) => (
+            <div key={i} className="text-center">
+              <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-500 to-cyan-400 bg-clip-text text-transparent mb-2">
+                {inView ? (
+                  <CountUp
+                    start={stat.start}
+                    end={stat.value}
+                    duration={2.5}
+                    separator=","
+                  />
+                ) : (
+                  stat.start
+                )}
+                {stat.suffix}
               </div>
-            ))}
-          </div>
+              <p className="text-gray-400 font-medium">{stat.label}</p>
+            </div>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
 
       {/* Features Section */}
       <section ref={featuresRef} id="features" className="py-20 relative">
@@ -712,7 +730,7 @@ const Landing: React.FC = () => {
             <h2 className="text-4xl md:text-5xl font-bold mb-4">
               Loved by <span className="text-gradient">Learners Worldwide</span>
             </h2>
-            <p className="text-xl opacity-80">See what our community says about EduTrack</p>
+            <p className="text-xl opacity-80">See what our community says about QuroNest</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -791,7 +809,7 @@ const Landing: React.FC = () => {
                 Ready to Transform Your Learning?
               </h2>
               <p className="text-xl mb-8 text-white/90">
-                Join thousands of learners already using EduTrack to achieve their goals
+                Join thousands of learners already using QuroNest to achieve their goals
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button onClick={()=>Router.push('/auth/login')} className="px-10 py-4 items-center flex justify-center text-center bg-white text-primary rounded-full text-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-lg">
@@ -812,52 +830,63 @@ const Landing: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <h3 className="text-2xl font-bold text-gradient mb-4">EduTrack</h3>
+              <h3 className="text-2xl font-bold text-gradient mb-4">QuroNest</h3>
               <p className="opacity-80 text-sm">
                 Empowering learners worldwide with AI-powered education
               </p>
               <div className="flex gap-4 mt-4">
-                {['📧', '🐦', '💼', '📷'].map((icon, i) => (
-                  <button key={i} className="w-10 h-10 glass-effect rounded-full flex items-center justify-center hover:bg-primary/20 transition transform hover:scale-110">
-                    <span>{icon}</span>
-                  </button>
-                ))}
-              </div>
+  {[
+    { icon: <FaLinkedin size={18} />, url: "https://www.linkedin.com" },
+    { icon: <FaFacebook size={18} />, url: "https://www.facebook.com" },
+    { icon: <FaInstagram size={18} />, url: "https://www.instagram.com" },
+    { icon: <FaTwitter size={18} />, url: "https://www.twitter.com" },
+  ].map((item, i) => (
+    <a
+      key={i}
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="w-10 h-10 glass-effect rounded-full flex items-center justify-center hover:bg-primary/20 transition transform hover:scale-110"
+    >
+      {item.icon}
+    </a>
+  ))}
+</div>
             </div>
             
-            <div>
+            {/* <div>
               <h4 className="font-semibold mb-4">Product</h4>
               <ul className="space-y-2 text-sm opacity-80">
-                <li><a href="#" className="hover:text-primary transition">Features</a></li>
+                <li><a href="#" className="hover:text-primary transition">Features</a></li> */}
                 {/* <li><a href="#" className="hover:text-primary transition">AI Tutor</a></li>
                 <li><a href="#" className="hover:text-primary transition">Course Maker</a></li> */}
-                <li><a href="#" className="hover:text-primary transition">Pricing</a></li>
+                {/* <li><a href="#" className="hover:text-primary transition">Pricing</a></li>
               </ul>
-            </div>
+            </div> */}
             
             <div>
               <h4 className="font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-sm opacity-80">
-                <li><a href="#" className="hover:text-primary transition">About Us</a></li>
-                <li><a href="#" className="hover:text-primary transition">Careers</a></li>
+                <li><a href="/about" className="hover:text-primary transition">About Us</a></li>
+                {/* <li><a href="#" className="hover:text-primary transition">Careers</a></li>
                 <li><a href="#" className="hover:text-primary transition">Blog</a></li>
-                <li><a href="#" className="hover:text-primary transition">Press</a></li>
+                <li><a href="#" className="hover:text-primary transition">Press</a></li> */}
               </ul>
             </div>
             
             <div>
               <h4 className="font-semibold mb-4">Support</h4>
               <ul className="space-y-2 text-sm opacity-80">
-                <li><a href="#" className="hover:text-primary transition">Help Center</a></li>
-                <li><a href="#" className="hover:text-primary transition">Contact Us</a></li>
-                <li><a href="#" className="hover:text-primary transition">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-primary transition">Terms of Service</a></li>
+                <li><a href="/support" className="hover:text-primary transition">Help Center</a></li>
+                <li><a href="/support" className="hover:text-primary transition">Contact Us</a></li>
+                <li><a href="/privacy-policy" className="hover:text-primary transition">Privacy Policy</a></li>
+                <li><a href="/termsandconditions" className="hover:text-primary transition">Terms of Service</a></li>
               </ul>
             </div>
           </div>
           
           <div className="border-t border-primary/20 pt-8 text-center text-sm opacity-80">
-            <p>&copy; 2024 EduTrack. All rights reserved. Made with 💜 for learners everywhere.</p>
+            <p>&copy; 2024 QuroNest. All rights reserved. Made with 💜 for learners everywhere.</p>
           </div>
         </div>
       </footer>
