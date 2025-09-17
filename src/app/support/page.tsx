@@ -112,9 +112,9 @@ export default function Contact() {
           <h1 className="mb-6 text-5xl font-semibold lg:text-6xl bg-gradient-to-r from-primary via-violet-600 to-purple-600 bg-clip-text text-transparent animate-fade-in-up">
             We're Here to Help
           </h1>
-          
+
           <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto animate-slide-in-left">
-            Have a question or need assistance? Our support team is ready to help you succeed 
+            Have a question or need assistance? Our support team is ready to help you succeed
             on your learning journey.
           </p>
 
@@ -132,7 +132,7 @@ export default function Contact() {
           {/* Contact Info Cards */}
           <div className="lg:col-span-1 space-y-6">
             <h2 className="text-2xl text-semibold mb-6">Get in Touch</h2>
-            
+
             {contactInfo.map((info, index) => (
               <Card key={index} className="bg-card/60 backdrop-blur-sm border-primary/10 hover:border-primary/20 transition-all duration-300 hover:scale-105 group">
                 <CardContent className="p-6">
@@ -171,8 +171,8 @@ export default function Contact() {
                 </h3>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   className="w-full justify-start text-left h-auto p-3"
                   onClick={() => router.push('/')}
                 >
@@ -182,8 +182,8 @@ export default function Contact() {
                   </div>
                   <ArrowRight className="w-4 h-4 ml-auto" />
                 </Button>
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   className="w-full justify-start text-left h-auto p-3"
                   onClick={() => router.push('/assistant')}
                 >
@@ -193,8 +193,8 @@ export default function Contact() {
                   </div>
                   <ArrowRight className="w-4 h-4 ml-auto" />
                 </Button>
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   className="w-full justify-start text-left h-auto p-3"
                   onClick={() => router.push('/about')}
                 >
@@ -217,7 +217,7 @@ export default function Contact() {
                   Fill out the form below and we'll get back to you as soon as possible.
                 </p>
               </CardHeader>
-              
+
               <CardContent className="space-y-6">
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Name and Email Row */}
@@ -230,13 +230,13 @@ export default function Contact() {
                       <Input
                         id="name"
                         value={formData.name}
-                        onChange={(e) => handleInputChange('name', e.target.value)}
+                        onChange={(e) => handleInputChange('name', e)}
                         placeholder="Jane Doe"
                         className="bg-input-background border-primary/20 focus:border-primary/40 transition-colors"
                         required
                       />
                     </div>
-                    
+
                     <div className="space-y-2">
                       <Label htmlFor="email" className="flex items-center gap-2">
                         <Mail className="w-4 h-4 text-primary" />
@@ -246,7 +246,7 @@ export default function Contact() {
                         id="email"
                         type="email"
                         value={formData.email}
-                        onChange={(e) => handleInputChange('email', e.target.value)}
+                        onChange={(e) => handleInputChange('email', e)}
                         placeholder="username@email.com"
                         className="bg-input-background border-primary/20 focus:border-primary/40 transition-colors"
                         required
@@ -272,11 +272,11 @@ export default function Contact() {
                         </SelectContent>
                       </Select>
                     </div>
-                    
+
                     <div className="space-y-2">
                       <Label>Priority Level</Label>
-                      <Select 
-                        defaultValue="medium" 
+                      <Select
+                        defaultValue="medium"
                         onValueChange={(value) => handleInputChange('priority', value)}
                       >
                         <SelectTrigger className="bg-input-background border-primary/20 focus:border-primary/40">
@@ -298,7 +298,7 @@ export default function Contact() {
                     <Input
                       id="subject"
                       value={formData.subject}
-                      onChange={(e) => handleInputChange('subject', e.target.value)}
+                      onChange={(e) => handleInputChange('subject', e)}
                       placeholder="Brief description of your issue"
                       className="bg-input-background border-primary/20 focus:border-primary/40 transition-colors"
                       required
@@ -320,9 +320,7 @@ export default function Contact() {
 
                   {/* Submit Button */}
                   <div className="pt-4">
-                    <Button 
-                      type="submit" 
-                      size="lg" 
+                    <Button
                       className="w-full flex items-center justify-center bg-gradient-to-r from-primary to-violet-600 hover:from-primary/90 hover:to-violet-600/90 text-lg py-6"
                     >
                       <Send className="w-5 h-5 mr-2" />
