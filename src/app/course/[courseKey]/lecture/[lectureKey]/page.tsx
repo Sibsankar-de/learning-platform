@@ -322,9 +322,7 @@ function LecturePage() {
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div>Lorem ipsum dolor sit amet consectetur adipisicing elit. Error voluptatibus facere obcaecati quia rerum, debitis dolor laudantium est quas temporibus, minus doloremque voluptatum repudiandae, maiores voluptate aliquam odio! Eaque, fugit!
-                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Labore minus dolorum reiciendis deleniti in repudiandae aliquam necessitatibus, reprehenderit pariatur aspernatur laudantium alias deserunt dolor quis fuga cum eius blanditiis veniam facilis molestias nulla, adipisci minima! Voluptatem iure doloremque at dolorum eaque, quidem eveniet deserunt, explicabo corporis aperiam asperiores. Fugiat, ab?
-                        </div>
+                        <div className="text-center">No transcript found!</div>
                       </CardContent>
                     </Card>
                   </div>}
@@ -336,7 +334,7 @@ function LecturePage() {
                         <CardTitle>Lecture Resources</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="space-y-3">
+                        {/* <div className="space-y-3">
                           {mockResources.map((resource) => (
                             <div key={resource.id} className="flex items-center justify-between p-3 border rounded-lg">
                               <div className="flex items-center gap-3">
@@ -357,7 +355,8 @@ function LecturePage() {
                               </Button>
                             </div>
                           ))}
-                        </div>
+                        </div> */}
+                        <div className="text-center">No resources found!</div>
                       </CardContent>
                     </Card>
                   </div>}
