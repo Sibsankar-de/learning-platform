@@ -122,7 +122,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         try {
             await axios.get('/api/user/logout')
                 .then(() => {
-                    window.location.reload();
+                    window.location.href = `${window.location.origin}/auth/login`;
                 })
         } catch (error) {
             if (axios.isAxiosError(error)) {
