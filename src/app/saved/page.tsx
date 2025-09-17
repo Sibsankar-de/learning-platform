@@ -1,5 +1,6 @@
 "use client"
 
+import { ProtectedRoute } from '@/components/RouteMiddlewares'
 import { Button } from '@/components/ui/Button'
 import { SavedLectureItem } from '@/components/ui/savedLecture'
 import { SavedQuizItem } from '@/components/ui/savedQuiz'
@@ -116,26 +117,28 @@ export default function SavedPage() {
     }, [activeTab]);
 
     return (
-        <div className='page-container container'>
-            <div className="mb-8 px-4 sm:px-6">
-                <h1 className="text-3xl sm:text-3xl md:text-4xl mb-2">
-                    Saved Contents
-                </h1>
-                <p className="text-md sm:text-base md:text-md mb-6 !text-[var(--primary)]">
-                    Access your saved lectures, quizzes, and resources
-                </p>
+        <ProtectedRoute>
+            <div className='page-container container'>
+                <div className="mb-8 px-4 sm:px-6">
+                    <h1 className="text-3xl sm:text-3xl md:text-4xl mb-2">
+                        Saved Contents
+                    </h1>
+                    <p className="text-md sm:text-base md:text-md mb-6 !text-[var(--primary)]">
+                        Access your saved lectures, quizzes, and resources
+                    </p>
+                </div>
+                <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='sticky top-[62px] w-full sm:w-[80%] md:w-[60%] lg:w-[50%] my-4 ' />
+                <div className='grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 justify-around gap-4'>
+                    {renderList.map((item, index) => (
+                        <React.Fragment key={index}>
+                            {item.type === "lecture" && <SavedLectureItem data={item} />}
+                            {item.type === "quiz" && <SavedQuizItem data={item} />}
+                            {item.type === "resource" && <SavedResourceItem data={item} />}
+                        </React.Fragment>
+                    ))}
+                </div>
             </div>
-            <Toggle activeTab={activeTab} tabList={options} onToggle={(tab) => setActiveTab(tab)} className='sticky top-[62px] w-full sm:w-[80%] md:w-[60%] lg:w-[50%] my-4 ' />
-            <div className='grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 justify-around gap-4'>
-                {renderList.map((item, index) => (
-                    <React.Fragment key={index}>
-                        {item.type === "lecture" && <SavedLectureItem data={item} />}
-                        {item.type === "quiz" && <SavedQuizItem data={item} />}
-                        {item.type === "resource" && <SavedResourceItem data={item} />}
-                    </React.Fragment>
-                ))}
-            </div>
-        </div>
+        </ProtectedRoute>
     )
 }
 

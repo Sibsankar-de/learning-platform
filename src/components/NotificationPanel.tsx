@@ -249,20 +249,20 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
             </div>
 
             {/* Notifications list */}
-            {notifications.length > 0 ? (
+            {/* {notifications.length > 0 ? (
               <div className="divide-y divide-border">
                 {notifications.map((notification) => (
                   <NotificationItem key={notification.id} notification={notification} />
                 ))}
               </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-32 text-center p-4">
-                <Bell className="w-8 h-8 text-muted-foreground mb-2" />
-                <p className="text-sm text-muted-foreground">
-                  No notifications yet
-                </p>
-              </div>
-            )}
+            ) : ( */}
+            <div className="flex flex-col items-center justify-center h-32 text-center p-4">
+              <Bell className="w-8 h-8 text-muted-foreground mb-2" />
+              <p className="text-sm text-muted-foreground">
+                No notifications yet
+              </p>
+            </div>
+            {/* )} */}
           </CardContent>
         </Card>
       </div>

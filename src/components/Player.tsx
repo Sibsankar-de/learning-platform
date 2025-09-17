@@ -213,6 +213,8 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
     useEffect(() => {
         // player controlls
         // set minimum number of frames to start play 2
+        console.log(visualFrames, currentVisualFrameIndex);
+
         if (!visualFrames || visualFrames.length < 1) {
             setIsBuffering(true);
             return;

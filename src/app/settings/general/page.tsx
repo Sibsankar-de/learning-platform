@@ -36,6 +36,7 @@ const General = () => {
         if (user) {
             setFormData(user);
             setPreviewUrl(user.avatar || null);
+            setFormData({ ...user, gender: user.gender });
         }
     }, [user]);
 

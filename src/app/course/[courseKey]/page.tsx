@@ -7,7 +7,7 @@ import { Card, CardContent } from "../../../components/ui/card";
 import { Progress } from "../../../components/ui/progress";
 import { useRouter } from "next/navigation";
 import { Clock, TrendingUp, Video, HelpCircle, FileText, Play, StepForward } from "lucide-react";
-import { CourseContext } from "./layout";
+import CourseContext from "@/contexts/courseContext";
 
 
 export default function CourseOverviewPage() {
