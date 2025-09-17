@@ -2,7 +2,7 @@
 
 import { Loader } from '@/components/ui/loader';
 import axios from 'axios';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { createContext, useEffect, useState } from 'react'
 import { toast } from 'react-toastify';
 
@@ -20,6 +20,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
+    const pathname = usePathname();
     const [user, setUser] = useState<Record<string, any> | null>(null);
     const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -137,16 +138,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     return (
         <AuthContext.Provider value={{ user, setUser, isAuthenticated, useSignup, useLogin, useLogout, isLoading }}>
-            {isAuthenticated === null
-                // loading state
-                ? <div className='w-screen h-screen bg-background flex flex-col items-center justify-center'>
-                    <img src="/quronest-logo.png" alt="Quronest" className='w-30 h-30' />
-                    <div className='text-sm mt-3 flex items-center gap-2'>
-                        <Loader size={10} />
-                        <span>Loading...</span>
+            {pathname === '/landing'
+                ? children
+                : isAuthenticated === null
+                    // loading state
+                    ? <div className='w-screen h-screen bg-background flex flex-col items-center justify-center'>
+                        <img src="/quronest-logo.png" alt="Quronest" className='w-30 h-30' />
+                        <div className='text-sm mt-3 flex items-center gap-2'>
+                            <Loader size={10} />
+                            <span>Loading...</span>
+                        </div>
                     </div>
-                </div>
-                : children}
+                    : children
+            }
         </AuthContext.Provider>
     )
 };
