@@ -37,7 +37,7 @@ export default function RootLayout({
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="light" // Always start light
+          defaultTheme="dark" // Always start light
           enableSystem={true} // Ignore OS preference
         >
           <AuthProvider>
