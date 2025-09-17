@@ -27,7 +27,6 @@ import { Heatmap } from "@/components/Heatmap";
 import Toggle from "@/components/ui/toggle";
 import { useContext, useEffect, useState } from "react";
 import AuthContext from "@/contexts/authcontext";
-import { ProtectedRoute } from "@/components/RouteMiddlewares";
 
 
 // Mock projects data
@@ -161,92 +160,90 @@ export default function ProfilePage() {
   }, [user]);
 
   return (
-    <ProtectedRoute>
-      <div className="page-container container min-h-screen max-w-7xl mx-auto py-3 sm:px-10">
-        {/* Profile Section */}
-        <div className="relative mb-8">
-          <div className="p-8 md:p-12">
-            <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-              {/* Avatar and Basic Info */}
-              <div className="flex flex-col items-center md:items-start">
-                <div className="relative mb-2">
-                  <Avatar className="relative h-32 w-32" />
-                  <button
-                    onClick={() => router.push("/settings/general")}
-                    className="absolute -bottom-1 -right-1 w-10 h-10 bg-primary border-4 border-background rounded-full flex items-center justify-center hover:bg-primary/90 transition-all duration-200 hover:scale-110 group cursor-pointer"
-                  >
-                    <Edit className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
-                  </button>
+    <div className="page-container container min-h-screen max-w-7xl mx-auto py-3 sm:px-10">
+      {/* Profile Section */}
+      <div className="relative mb-8">
+        <div className="p-8 md:p-12">
+          <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
+            {/* Avatar and Basic Info */}
+            <div className="flex flex-col items-center md:items-start">
+              <div className="relative mb-2">
+                <Avatar className="relative h-32 w-32" />
+                <button
+                  onClick={() => router.push("/settings/general")}
+                  className="absolute -bottom-1 -right-1 w-10 h-10 bg-primary border-4 border-background rounded-full flex items-center justify-center hover:bg-primary/90 transition-all duration-200 hover:scale-110 group cursor-pointer"
+                >
+                  <Edit className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+                </button>
+              </div>
+            </div>
+
+            {/* Profile Details */}
+            <div className="flex-1 text-center md:text-left">
+              <h1 className="text-4xl mb-1">
+                {user?.fullName}
+              </h1>
+              <p className="text-primary mb-4 text-xl">@{user?.userName}</p>
+
+              {/* Contact Info */}
+              <div className="flex flex-wrap justify-center md:justify-start gap-3 mb-8">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
+                  <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  {user?.email}
                 </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
+                  <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  {user?.dialCode} {user?.phoneNumber}
+                </div>
+                {user?.address &&
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
+                    <MapPin className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                    {user?.address}
+                  </div>
+                }
               </div>
 
-              {/* Profile Details */}
-              <div className="flex-1 text-center md:text-left">
-                <h1 className="text-4xl mb-1">
-                  {user?.fullName}
-                </h1>
-                <p className="text-primary mb-4 text-xl">@{user?.userName}</p>
-
-                {/* Contact Info */}
-                <div className="flex flex-wrap justify-center md:justify-start gap-3 mb-8">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
-                    <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                    {user?.email}
+              {/* Quick Stats */}
+              {user?.stats &&
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="text-center p-4 rounded-xl bg-primary/5 border border-primary/10">
+                    <div className="text-2xl mb-1 text-primary">{user?.stats.currentStreak}</div>
+                    <div className="text-sm text-muted-foreground">Day Streak</div>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
-                    <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                    {user?.dialCode} {user?.phoneNumber}
+                  <div className="text-center p-4 rounded-xl bg-green-500/5 border border-green-500/10">
+                    <div className="text-2xl mb-1 text-green-600">{user?.stats.averageScore}%</div>
+                    <div className="text-sm text-muted-foreground">Avg Score</div>
                   </div>
-                  {user?.address &&
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group">
-                      <MapPin className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                      {user?.address}
-                    </div>
-                  }
-                </div>
-
-                {/* Quick Stats */}
-                {user?.stats &&
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <div className="text-center p-4 rounded-xl bg-primary/5 border border-primary/10">
-                      <div className="text-2xl mb-1 text-primary">{user?.stats.currentStreak}</div>
-                      <div className="text-sm text-muted-foreground">Day Streak</div>
-                    </div>
-                    <div className="text-center p-4 rounded-xl bg-green-500/5 border border-green-500/10">
-                      <div className="text-2xl mb-1 text-green-600">{user?.stats.averageScore}%</div>
-                      <div className="text-sm text-muted-foreground">Avg Score</div>
-                    </div>
-                    <div className="text-center p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 md:col-span-1 col-span-2">
-                      <div className="text-2xl mb-1 text-blue-600">{user?.stats.totalHours}h</div>
-                      <div className="text-sm text-muted-foreground">Learning Time</div>
-                    </div>
-                  </div>}
-              </div>
+                  <div className="text-center p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 md:col-span-1 col-span-2">
+                    <div className="text-2xl mb-1 text-blue-600">{user?.stats.totalHours}h</div>
+                    <div className="text-sm text-muted-foreground">Learning Time</div>
+                  </div>
+                </div>}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Stats Overview */}
-        <div className="mb-12">
-          <div className="mb-6">
-            <h2 className="text-2xl mb-1">My Activities</h2>
-            <p className="text-muted-foreground">My activities through the year</p>
-          </div>
-          <Heatmap data={sampleData} year={2025} />
+      {/* Stats Overview */}
+      <div className="mb-12">
+        <div className="mb-6">
+          <h2 className="text-2xl mb-1">My Activities</h2>
+          <p className="text-muted-foreground">My activities through the year</p>
         </div>
+        <Heatmap data={sampleData} year={2025} />
+      </div>
 
-        <div>
-          {/* Main Content Tabs */}
-          <Toggle tabList={toogleOpts} onToggle={tab => setActiveTab(tab)} activeTab={activeTab} className="mb-10 sticky top-[62px] z-30" />
+      <div>
+        {/* Main Content Tabs */}
+        <Toggle tabList={toogleOpts} onToggle={tab => setActiveTab(tab)} activeTab={activeTab} className="mb-10 sticky top-[62px] z-30" />
 
-          {activeTab === 'projects' && <ProjectsTab />}
-          {activeTab === 'certificates' && <CertificatesTab />}
-          {activeTab === 'courses' && <CoursesTab />}
-
-        </div>
+        {activeTab === 'projects' && <ProjectsTab />}
+        {activeTab === 'certificates' && <CertificatesTab />}
+        {activeTab === 'courses' && <CoursesTab />}
 
       </div>
-    </ProtectedRoute>
+
+    </div>
   );
 };
 

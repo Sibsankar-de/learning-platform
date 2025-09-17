@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useContext } from 'react'
 import { Button } from './ui/Button';
 import Link from "next/link";
@@ -44,7 +42,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
     }
 
     return (
-        <DropDown openState={openState} onClose={onClose} className='right-2 mt-5 !p-0 overflow-hidden'>
+        <DropDown openState={openState} onClose={onClose} className='right-2 mt-5 !p-0'>
             {/* sign in button  */}
             {!isAuthenticated &&
                 <div
@@ -105,7 +103,7 @@ export const ProfileDropdown = ({ openState, onClose }: { openState: boolean, on
                             </Button>
                         </li>
                         {/* settings */}
-                        <li className='mb-1' onClick={() => handleLinkClick(window.innerWidth > 768 ? "/settings/general" : "/settings")}>
+                        <li className='mb-1' onClick={() => handleLinkClick("/settings")}>
                             <Button variant='secondary'>
                                 <span className='text-[var(--primary)]'>
                                     <Settings size={15} />
