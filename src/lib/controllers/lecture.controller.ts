@@ -14,21 +14,21 @@ import { Lecture } from "../models/lecture.model";
 import { User } from "../models/user.model";
 
 // configure langchain with openAi
-const lectureModel = new ChatOpenAI({
-  configuration: {
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey: process.env.OPENROUTER_API_KEY,
-  },
-  model: "deepseek/deepseek-chat-v3-0324:free",
-  temperature: 0.7,
-});
+// const lectureModel = new ChatOpenAI({
+//   configuration: {
+//     baseURL: "https://openrouter.ai/api/v1",
+//     apiKey: process.env.OPENROUTER_API_KEY,
+//   },
+//   model: "deepseek/deepseek-chat-v3-0324:free",
+//   temperature: 0.7,
+// });
 
 // openAI lecture model
-// const lectureModel = new ChatOpenAI({
-//   apiKey: process.env.OPENAI_API_KEY,
-//   model: "gpt-4.1-nano",
-//   temperature: 0.6,
-// });
+const lectureModel = new ChatOpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+  model: "gpt-4.1-nano",
+  temperature: 0.6,
+});
 
 // Define the system prompt for the lecture generation
 const LECTURE_SYSTEM_PROMPT = `
