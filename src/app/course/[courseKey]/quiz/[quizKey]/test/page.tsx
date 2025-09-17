@@ -9,13 +9,13 @@ import { Label } from "./../../../../../../components/ui/label";
 import { CheckCheck, ChevronRight, Clock, FileQuestionMark, Trophy, X } from "lucide-react";
 import { RadioInput } from "@/components/ui/radio";
 import { Markdown } from "@/components/ui/markdown";
-import { QuizContext } from "../layout";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { cn } from "@/components/ui/utils";
 import { Loader } from "@/components/ui/loader";
-import { CourseContext } from "../../../layout";
+import CourseContext from "@/contexts/courseContext";
+import QuizContext from "@/contexts/quizContext";
 
 
 

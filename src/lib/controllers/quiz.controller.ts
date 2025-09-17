@@ -275,8 +275,7 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
     quiz.solutions = solutions;
     quiz.questionsCounts = questions.length;
 
-    if (output.quiz_questions.length > 0)
-        quiz.isAllQuestionsGenerated = true;
+    quiz.isAllQuestionsGenerated = true;
 
     await quiz.save({ validateBeforeSave: false });
 
@@ -318,11 +317,8 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
         if (checkedAnswer.answer.optionId === answer.optionId) {
             isAnswerCorrect = true;
             // increament the correct answer count
-            console.log("running");
-
             correctCount++;
         };
-        console.log(isAnswerCorrect, checkedAnswer.answer.optionId, answer.optionId);
 
         result.push({
             questionId: answer.questionId,

@@ -4,10 +4,10 @@ import { createContext, useContext } from "react";
 import { Button } from "./../../../../../components/ui/Button";
 import { Card, CardContent } from "./../../../../../components/ui/card";
 import { Clock, Play, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
-import { CourseContext } from "../../layout";
 import { Loader } from "@/components/ui/loader";
-import { QuizContext } from "./layout";
 import { usePathname, useRouter } from "next/navigation";
+import CourseContext from "@/contexts/courseContext";
+import QuizContext from "@/contexts/quizContext";
 
 export default function QuizPage() {
   const router = useRouter();
