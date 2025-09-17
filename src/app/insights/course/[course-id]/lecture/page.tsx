@@ -150,7 +150,7 @@ const CustomAttentionChartTooltip = ({ active, payload, label }: any) => {
 };
 
 
-export const AttentionLineChart = ({ data }: { data: Record<string, any>[] }) => {
+const AttentionLineChart = ({ data }: { data: Record<string, any>[] }) => {
     return (
         <div className="w-full h-80">
             <ResponsiveContainer>
@@ -301,7 +301,7 @@ const renderActiveShape = ({
 
 //Pie chart component
 
-export const DoubtsPieChart = ({ data }: { data: Record<string, any>[] }) => {
+const DoubtsPieChart = ({ data }: { data: Record<string, any>[] }) => {
 
     return (
         <div className="w-auto h-120 flex flex-col items-center justify-center gap-4">
@@ -347,7 +347,7 @@ export const DoubtsPieChart = ({ data }: { data: Record<string, any>[] }) => {
 
 // Recommendation tab
 
-export const RecommendationTab = ({ data }: { data: Record<string, any> }) => {
+const RecommendationTab = ({ data }: { data: Record<string, any> }) => {
     const icon: Record<string, any> = {
         progress: <Target size={30} />,
         growth: <TrendingUp size={30} />,

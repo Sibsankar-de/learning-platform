@@ -198,7 +198,7 @@ type Course = {
   startDate: string
 }
 
-export const CourseCard = ({ id, title, progress, startDate, className }: Course) => {
+const CourseCard = ({ id, title, progress, startDate, className }: Course) => {
 
   const router = useRouter();
 
