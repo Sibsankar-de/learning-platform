@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader } from '@/components/ui/loader';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import React, { createContext, useEffect, useState } from 'react'
@@ -136,7 +137,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     return (
         <AuthContext.Provider value={{ user, setUser, isAuthenticated, useSignup, useLogin, useLogout, isLoading }}>
-            {children}
+            {isAuthenticated === null
+                // loading state
+                ? <div className='w-screen h-screen bg-background flex flex-col items-center justify-center'>
+                    <img src="/quronest-logo.png" alt="Quronest" className='w-30 h-30' />
+                    <div className='text-sm mt-3 flex items-center gap-2'>
+                        <Loader size={10} />
+                        <span>Loading...</span>
+                    </div>
+                </div>
+                : children}
         </AuthContext.Provider>
     )
 };

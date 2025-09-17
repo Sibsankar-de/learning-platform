@@ -52,7 +52,7 @@ export const NavBar = () => {
         <Link href="/" >
           <div className="flex items-center gap-2 justify-center">
             <div>
-              {/* <img src="/quronest-logo.png" alt="Quronest" /> */}
+              <img src="/quronest-logo.png" alt="Quronest" className="w-10 h-10" />
             </div>
             <div>Quronest</div>
           </div>

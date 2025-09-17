@@ -44,7 +44,7 @@ const Landing: React.FC = () => {
   const Router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [activeAccordion, setActiveAccordion] = useState<number | null>(null)
-  
+
   const heroRef = useRef<HTMLElement>(null)
   const featuresRef = useRef<HTMLElement>(null)
   const statsRef = useRef<HTMLElement>(null)
@@ -181,7 +181,7 @@ const Landing: React.FC = () => {
   useEffect(() => {
     // Initial animations
     const tl = gsap.timeline()
-    
+
     // Animated background elements
     gsap.to('.bg-particle-1', {
       x: 100,
@@ -191,7 +191,7 @@ const Landing: React.FC = () => {
       yoyo: true,
       ease: 'power1.inOut'
     })
-    
+
     gsap.to('.bg-particle-2', {
       x: -80,
       y: 70,
@@ -200,7 +200,7 @@ const Landing: React.FC = () => {
       yoyo: true,
       ease: 'power1.inOut'
     })
-    
+
     gsap.to('.bg-particle-3', {
       x: 60,
       y: -30,
@@ -209,7 +209,7 @@ const Landing: React.FC = () => {
       yoyo: true,
       ease: 'power1.inOut'
     })
-    
+
     gsap.to('.bg-particle-4', {
       x: -40,
       y: 40,
@@ -226,26 +226,26 @@ const Landing: React.FC = () => {
       duration: 1,
       ease: 'power3.out'
     })
-    .from('.hero-subtitle', {
-      y: 30,
-      opacity: 0,
-      duration: 0.8,
-      ease: 'power3.out'
-    }, '-=0.5')
-    .from('.hero-buttons > *', {
-      y: 20,
-      opacity: 0,
-      duration: 0.6,
-      stagger: 0.2,
-      ease: 'power3.out'
-    }, '-=0.3')
-    .from('.floating-card', {
-      scale: 0,
-      opacity: 0,
-      duration: 1,
-      stagger: 0.1,
-      ease: 'back.out(1.7)'
-    }, '-=0.5')
+      .from('.hero-subtitle', {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out'
+      }, '-=0.5')
+      .from('.hero-buttons > *', {
+        y: 20,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.2,
+        ease: 'power3.out'
+      }, '-=0.3')
+      .from('.floating-card', {
+        scale: 0,
+        opacity: 0,
+        duration: 1,
+        stagger: 0.1,
+        ease: 'back.out(1.7)'
+      }, '-=0.5')
 
     // Animated text effect
     gsap.to('.animated-text', {
@@ -300,7 +300,7 @@ const Landing: React.FC = () => {
       yoyo: true,
       ease: 'power1.inOut'
     })
-    
+
     gsap.to('.float-2', {
       y: 20,
       duration: 4,
@@ -357,7 +357,7 @@ const Landing: React.FC = () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill())
     }
   }, [])
-const { ref, inView } = useInView({
+  const { ref, inView } = useInView({
     triggerOnce: true, // animation triggers only once
     threshold: 0.2,    // 20% visible
   });
@@ -369,7 +369,7 @@ const { ref, inView } = useInView({
     { label: "Success Rate", start: 0, value: 100, suffix: "%" },
   ];
   return (
-    
+
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <style jsx>{`
         .hero-gradient {
@@ -447,7 +447,7 @@ const { ref, inView } = useInView({
             <div className="flex items-center">
               <span className="text-2xl font-bold text-gradient">QuroNest</span>
             </div>
-            
+
             {/* Desktop Menu */}
             <div className="hidden md:flex items-center space-x-8">
               <a href="#features" className="hover:text-primary transition relative group">
@@ -466,13 +466,13 @@ const { ref, inView } = useInView({
                 Reviews
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span>
               </a>
-              <Button onClick={()=>Router.push('/auth/signup')} className="px-6 py-2 bg-primary text-white rounded-full hover:bg-primary-dark transition transform hover:scale-105 shadow-lg">
+              <Button onClick={() => Router.push('/auth/signup')} className="px-6 py-2 bg-primary text-white rounded-full hover:bg-primary-dark transition transform hover:scale-105 shadow-lg">
                 Get Started
               </Button>
             </div>
 
             {/* Mobile Menu Button */}
-            <button 
+            <button
               className="md:hidden"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -515,14 +515,14 @@ const { ref, inView } = useInView({
             <span ref={titleRef} className="animated-text"> AI-Powered</span> Education
           </h1>
           <p className="hero-subtitle text-xl md:text-2xl mb-8 max-w-3xl mx-auto opacity-90">
-            Your personal AI tutor, custom roadmaps, and interactive courses - all in one platform. 
+            Your personal AI tutor, custom roadmaps, and interactive courses - all in one platform.
             Start your learning journey today!
           </p>
-          <Button 
-          className='pr-8 pl-8 pt-3 pb-3 rounded-4xl hover:scale-105'
-          onClick={()=>Router.push('/auth/signup')}
+          <Button
+            className='pr-8 pl-8 pt-3 pb-3 rounded-4xl hover:scale-105'
+            onClick={() => Router.push('/auth/signup')}
           >Sign Up Now</Button>
-       
+
           {/* Floating Cards */}
           {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
             {['AI Tutor', 'Quizzes', 'Certificates', 'Mobile'].map((item, i) => (
@@ -540,7 +540,7 @@ const { ref, inView } = useInView({
         {/* Scroll indicator */}
         <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2">
           <div className="flex flex-col items-center">
-                        <div className="w-6 h-10 border-2 border-primary/30 rounded-full flex justify-center">
+            <div className="w-6 h-10 border-2 border-primary/30 rounded-full flex justify-center">
               <div className="w-1 h-3 bg-primary/60 rounded-full mt-2 animate-bounce"></div>
             </div>
 
@@ -549,31 +549,31 @@ const { ref, inView } = useInView({
         </div>
       </section>
 
-     {/* Stats Section */}
-<section ref={ref} className="py-20 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          {stats.map((stat, i) => (
-            <div key={i} className="text-center">
-              <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-500 to-cyan-400 bg-clip-text text-transparent mb-2">
-                {inView ? (
-                  <CountUp
-                    start={stat.start}
-                    end={stat.value}
-                    duration={2.5}
-                    separator=","
-                  />
-                ) : (
-                  stat.start
-                )}
-                {stat.suffix}
+      {/* Stats Section */}
+      <section ref={ref} className="py-20 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {stats.map((stat, i) => (
+              <div key={i} className="text-center">
+                <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-500 to-cyan-400 bg-clip-text text-transparent mb-2">
+                  {inView ? (
+                    <CountUp
+                      start={stat.start}
+                      end={stat.value}
+                      duration={2.5}
+                      separator=","
+                    />
+                  ) : (
+                    stat.start
+                  )}
+                  {stat.suffix}
+                </div>
+                <p className="text-gray-400 font-medium">{stat.label}</p>
               </div>
-              <p className="text-gray-400 font-medium">{stat.label}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
       {/* Features Section */}
       <section ref={featuresRef} id="features" className="py-20 relative">
@@ -588,7 +588,7 @@ const { ref, inView } = useInView({
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, i) => (
               <div key={i} className="feature-card glass-effect rounded-2xl p-8 card-hover group">
-                <div 
+                <div
                   className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl mb-4 transform group-hover:scale-110 transition-transform"
                   style={{ background: feature.gradient }}
                 >
@@ -612,14 +612,14 @@ const { ref, inView } = useInView({
               <div className="absolute top-0 right-0 w-72 h-72 bg-purple-500 rounded-full -translate-y-1/2 translate-x-1/2"></div>
               <div className="absolute bottom-0 left-0 w-96 h-96 bg-pink-500 rounded-full translate-y-1/2 -translate-x-1/2"></div>
             </div>
-            
+
             <div className="grid md:grid-cols-2 gap-12 items-center relative z-10">
               <div>
                 <h2 className="text-4xl md:text-5xl font-bold mb-6">
                   Create Courses in <span className="animated-text">Seconds</span>
                 </h2>
                 <p className="text-xl mb-8 opacity-80">
-                  Our AI Course Maker generates complete, structured courses on any topic. 
+                  Our AI Course Maker generates complete, structured courses on any topic.
                   Just tell us what you want to learn!
                 </p>
                 <div className="space-y-4">
@@ -634,9 +634,9 @@ const { ref, inView } = useInView({
                     </div>
                   ))}
                 </div>
-                <Button 
-                className="mt-8 px-8 py-4 bg-primary text-white rounded-full text-lg font-semibold hover:bg-primary-dark transition transform hover:scale-105 shadow-lg"
-                onClick={()=>Router.push('/auth/signup')}>
+                <Button
+                  className="mt-8 px-8 py-4 bg-primary text-white rounded-full text-lg font-semibold hover:bg-primary-dark transition transform hover:scale-105 shadow-lg"
+                  onClick={() => Router.push('/auth/signup')}>
                   Try AI Course Maker
                 </Button>
               </div>
@@ -775,10 +775,10 @@ const { ref, inView } = useInView({
                   onClick={() => setActiveAccordion(activeAccordion === i ? null : i)}
                 >
                   <span className="font-semibold">{faq.question}</span>
-                  <svg 
-                    className={`w-5 h-5 transition-transform ${activeAccordion === i ? 'rotate-180' : ''}`} 
-                    fill="none" 
-                    stroke="currentColor" 
+                  <svg
+                    className={`w-5 h-5 transition-transform ${activeAccordion === i ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -803,7 +803,7 @@ const { ref, inView } = useInView({
             {/* Background elements */}
             <div className="absolute top-0 left-0 w-72 h-72 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
             <div className="absolute bottom-0 right-0 w-96 h-96 bg-white/10 rounded-full translate-x-1/2 translate-y-1/2"></div>
-            
+
             <div className="relative z-10">
               <h2 className="text-4xl md:text-5xl font-bold mb-6 ">
                 Ready to Transform Your Learning?
@@ -812,11 +812,11 @@ const { ref, inView } = useInView({
                 Join thousands of learners already using QuroNest to achieve their goals
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button onClick={()=>Router.push('/auth/login')} className="px-10 py-4 items-center flex justify-center text-center bg-white text-primary rounded-full text-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-lg">
-                  Login 
+                <Button onClick={() => Router.push('/auth/login')} className="px-10 py-4 items-center flex justify-center text-center bg-white text-primary rounded-full text-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-lg">
+                  Login
                 </Button>
-                <Button onClick={()=>Router.push('/auth/signup')} className="px-8 py-4 border-2 items-center flex justify-center text-center text-white rounded-full text-lg font-semibold hover:scale-105 transition transform">
-                 Get Started
+                <Button onClick={() => Router.push('/auth/signup')} className="px-8 py-4 border-2 items-center flex justify-center text-center text-white rounded-full text-lg font-semibold hover:scale-105 transition transform">
+                  Get Started
                 </Button>
               </div>
               <p className="mt-6 text-white/80 text-sm">No credit card required • Free forever plan available</p>
@@ -835,35 +835,35 @@ const { ref, inView } = useInView({
                 Empowering learners worldwide with AI-powered education
               </p>
               <div className="flex gap-4 mt-4">
-  {[
-    { icon: <FaLinkedin size={18} />, url: "https://www.linkedin.com" },
-    { icon: <FaFacebook size={18} />, url: "https://www.facebook.com" },
-    { icon: <FaInstagram size={18} />, url: "https://www.instagram.com" },
-    { icon: <FaTwitter size={18} />, url: "https://www.twitter.com" },
-  ].map((item, i) => (
-    <a
-      key={i}
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="w-10 h-10 glass-effect rounded-full flex items-center justify-center hover:bg-primary/20 transition transform hover:scale-110"
-    >
-      {item.icon}
-    </a>
-  ))}
-</div>
+                {[
+                  { icon: <FaLinkedin size={18} />, url: "https://www.linkedin.com" },
+                  { icon: <FaFacebook size={18} />, url: "https://www.facebook.com" },
+                  { icon: <FaInstagram size={18} />, url: "https://www.instagram.com" },
+                  { icon: <FaTwitter size={18} />, url: "https://www.twitter.com" },
+                ].map((item, i) => (
+                  <a
+                    key={i}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 glass-effect rounded-full flex items-center justify-center hover:bg-primary/20 transition transform hover:scale-110"
+                  >
+                    {item.icon}
+                  </a>
+                ))}
+              </div>
             </div>
-            
-            {/* <div>
+
+            <div>
               <h4 className="font-semibold mb-4">Product</h4>
               <ul className="space-y-2 text-sm opacity-80">
-                <li><a href="#" className="hover:text-primary transition">Features</a></li> */}
-                {/* <li><a href="#" className="hover:text-primary transition">AI Tutor</a></li>
-                <li><a href="#" className="hover:text-primary transition">Course Maker</a></li> */}
-                {/* <li><a href="#" className="hover:text-primary transition">Pricing</a></li>
+                <li><a href="#" className="hover:text-primary transition">Features</a></li>
+                <li><a href="#" className="hover:text-primary transition">AI Tutor</a></li>
+                <li><a href="#" className="hover:text-primary transition">Course Maker</a></li>
+                <li><a href="#" className="hover:text-primary transition">Pricing</a></li>
               </ul>
-            </div> */}
-            
+            </div>
+
             <div>
               <h4 className="font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-sm opacity-80">
@@ -873,7 +873,7 @@ const { ref, inView } = useInView({
                 <li><a href="#" className="hover:text-primary transition">Press</a></li> */}
               </ul>
             </div>
-            
+
             <div>
               <h4 className="font-semibold mb-4">Support</h4>
               <ul className="space-y-2 text-sm opacity-80">
@@ -884,7 +884,7 @@ const { ref, inView } = useInView({
               </ul>
             </div>
           </div>
-          
+
           <div className="border-t border-primary/20 pt-8 text-center text-sm opacity-80">
             <p>&copy; 2024 QuroNest. All rights reserved. Made with 💜 for learners everywhere.</p>
           </div>
