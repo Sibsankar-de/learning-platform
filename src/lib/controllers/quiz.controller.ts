@@ -169,13 +169,13 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
     if (!isQuizFound) throw new ApiError(405, "Invalid quiz key");
 
     // find and return the quiz if already generated
-    let quiz = await Quiz.findOne({ quizKey, studentId: userId, courseId }).select("-solutions -attempts");
+    let quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: courseId }).select("-solutions -attempts");
     if (quiz) {
         if (quiz.isAllQuestionsGenerated)
             return NextResponse.json(new ApiResponse(200, quiz, "Quiz generated successfully"));
         // delete and re generate if not there
         else {
-            await Quiz.findOneAndDelete({ quizKey, studentId: userId, parentId: courseId });
+            await Quiz.findByIdAndDelete(quiz._id);
         }
     }
 
