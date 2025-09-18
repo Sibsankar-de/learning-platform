@@ -195,7 +195,7 @@ export default function Home() {
                   : "You have not any ongoing courses!"
                 }
               </div>
-              <Button className="h-15 w-[30em] justify-center text-lg" onClick={() => router.push('/assistant?tab=course')}>
+              <Button className="h-15 sm:w-[30em] w-full justify-center text-lg" onClick={() => router.push('/assistant?tab=course')}>
                 <Plus size={18} />
                 Create new course
               </Button>
