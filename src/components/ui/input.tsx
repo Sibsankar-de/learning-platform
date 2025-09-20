@@ -14,10 +14,11 @@ type InputProps = {
   placeholder: string,
   onChange?: (e: string) => void
   required?: boolean,
-  placeHolderClass?: string
+  placeHolderClass?: string,
+  disabled?: Boolean,
 }
 
-function Input({ id, name, className, type = "text", placeholder, value, onChange, required = false, placeHolderClass }: InputProps) {
+function Input({ id, name, className, type = "text", placeholder, value, onChange, required = false, placeHolderClass, disabled = false }: InputProps) {
   const uid = id || `input-${(Math.random() * 100).toFixed(1)}`
 
   // handle input
@@ -80,6 +81,7 @@ function Input({ id, name, className, type = "text", placeholder, value, onChang
         onFocus={handleFocus}
         onBlur={handleBlur}
         required={required}
+        disabled={disabled as boolean}
       />
       {type === "password" &&
         <label htmlFor={uid} className="cursor-pointer absolute right-3" onClick={() => setShowPassword(!showPassword)}>{!showPassword ? <EyeClosed size={17} /> : <Eye size={17} />}</label>

@@ -11,6 +11,7 @@ import { FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa";
 import { useDeviceDetails } from "@/hooks/device-details";
 import AuthContext from "@/contexts/authcontext";
 import { toast } from "react-toastify";
+import { Loader } from "@/components/ui/loader";
 
 
 function page() {
@@ -38,7 +39,7 @@ function page() {
 
 
   // handle signup
-  const { useSignup, isLoading } = useContext(AuthContext)!;
+  const { useSignup, handleOauth, isLoading } = useContext(AuthContext)!;
 
   const handleSignup = async () => {
     if (!formData.firstName || !formData.lastName) {
@@ -68,6 +69,16 @@ function page() {
     return;
   };
 
+  // handle social auth
+  const handleSocialAuth = (authBy: string) => {
+    const state = {
+      deviceId,
+      deviceDetails,
+      redirectTo: redirectUri
+    };
+    handleOauth(authBy, state);
+  }
+
   // set the page title
   useEffect(() => {
     document.title = "Signup | Quronest"
@@ -86,8 +97,7 @@ function page() {
           <Button
             variant="outline"
             className=" bg-transparent justify-center hover:border-fuchsia-500 transition-all  border border-gray-700"
-            // onClick={() => handleSocialAuth("google")}
-            // onClick={() => SocialAuthCompletePage({provider: "google"})}
+            onClick={() => handleSocialAuth("google")}
             disabled={isLoading}
           >
             <FaGoogle className="w-5 h-5" />
@@ -97,8 +107,7 @@ function page() {
           <Button
             variant="outline"
             className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all  border-gray-700"
-            // onClick={() => handleSocialAuth("github")}
-            // onClick={() => SocialAuthCompletePage({provider: "github"})}
+            onClick={() => handleSocialAuth("github")}
             disabled={isLoading}
           >
             <FaGithub className="w-5 h-5" />
@@ -109,7 +118,6 @@ function page() {
             variant="outline"
             className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all  border-gray-700"
             // onClick={() => handleSocialAuth("linkedin")}
-            // onClick={() => SocialAuthCompletePage({provider: "linkedin"})}
             disabled={isLoading}
           >
             <FaLinkedin className="w-5 h-5 " />
@@ -236,8 +244,8 @@ function page() {
             onClick={handleSignup}
           >
             {isLoading ? (
-              <div className="flex items-center">
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+              <div className="flex items-center gap-2">
+                <Loader size={15} />
                 Creating account...
               </div>
             ) : "Create Account"

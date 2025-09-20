@@ -10,7 +10,7 @@ export const HomeAuthRoute = ({ children }: { children: React.ReactNode }) => {
 
     useEffect(() => {
         // navigate to landing page
-        if (!isAuthenticated) router.push('/landing');
+        if (!isAuthenticated) window.location.href = `${window.location.origin}/landing`;
     }, [isAuthenticated]);
 
     if (isAuthenticated) return children;

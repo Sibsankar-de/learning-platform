@@ -54,7 +54,7 @@ export const NavBar = () => {
             <div>
               <img src="/quronest-logo.png" alt="Quronest" className="w-10 h-10" />
             </div>
-            <div>Quronest</div>
+            <span className="text-2xl text-gradient">Quronest</span>
           </div>
         </Link>
 

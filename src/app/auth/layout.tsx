@@ -23,9 +23,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               <div className="flex items-center justify-center w-32 h-32 mx-auto mb-8">
                 <div className="absolute inset-0 bg-primary/10 rounded-full animate-slow-pulse"></div>
                 <div className="absolute inset-4 bg-primary/15 rounded-full animate-slow-ping"></div>
-                <div className="relative flex items-center justify-center w-20 h-20 bg-primary rounded-full">
-                  <Brain className="w-10 h-10 text-primary-foreground" />
-                </div>
+                <img src={'/quronest-logo.png'} alt="Quro" className=" w-20 h-20 relative" />
               </div>
 
               {/* Floating Elements */}
@@ -44,9 +42,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             </div>
 
             <div className="space-y-6">
-              <h1 className="text-4xl text-foreground/90">
-                Quronest
-              </h1>
+              <div>
+                <span className="text-4xl font-bold text-gradient">Quronest</span>
+              </div>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 Experience the future of education with personalized learning paths, intelligent assessments, and adaptive content delivery.
               </p>

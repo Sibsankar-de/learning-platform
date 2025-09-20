@@ -12,6 +12,7 @@ interface AuthContextType {
     isAuthenticated: boolean | null;
     useLogin: (userData: Record<string, any>, redirectUri: string) => void;
     useSignup: (userData: Record<string, any>, redirectUri: string) => void;
+    handleOauth: (authBy: string, state: Record<string, any>) => void;
     useLogout: () => void;
     isLoading: boolean;
 }
@@ -116,6 +117,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsLoading(false);
     };
 
+    // handle Oauth
+    const handleOauth = async (authBy: string, state: Record<string, any>) => {
+
+        if (!state) return;
+        // set device state to cookies
+        setIsLoading(true);
+        document.cookie = `state=${encodeURIComponent(JSON.stringify(state))}; path=/; SameSite=Lax`;
+
+        if (authBy) {
+            router.push(`/api/oauth/authenticate?source=${authBy}`);
+        }
+    }
+
     // const logout function
     const useLogout = async () => {
         setIsLoading(true);
@@ -137,7 +151,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
 
     return (
-        <AuthContext.Provider value={{ user, setUser, isAuthenticated, useSignup, useLogin, useLogout, isLoading }}>
+        <AuthContext.Provider value={{ user, setUser, isAuthenticated, useSignup, useLogin, useLogout, isLoading, handleOauth }}>
             {pathname === '/landing'
                 ? children
                 : isAuthenticated === null

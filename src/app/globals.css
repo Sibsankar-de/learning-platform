@@ -221,6 +221,13 @@ html {
   background: linear-gradient(0deg, var(--background), var(--secondary));
 }
 
+.text-gradient {
+  background: linear-gradient(135deg, #9054ff 0%, #e5bfff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 /* Animation */
 .dropdown-open-anim {
   animation: dropDwonOpenAnim 0.3s 1;
@@ -387,7 +394,7 @@ input[type="number"] {
   /* cell size */
   --line: 1px;
   /* line thickness */
-  --color: #7941e252;
+  --color: #7941e236;
   /* line color */
   /* background color */
 
@@ -733,4 +740,3 @@ input[type="radio"]:checked {
     transform: translate(-50%, -50%) scale(1);
   }
 }
-

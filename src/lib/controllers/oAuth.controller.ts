@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { asyncHandler } from "../utils/asynchandler";
 import { User } from "../models/user.model";
 import { createUser, loginUser } from "./user.controller";
+import { cookies } from "next/headers";
+import { ApiError } from "../utils/error-handler";
 
 /**
  * Generates a very strong randomized password.
@@ -63,28 +65,30 @@ const authenticateUsingOauth = async (
     }) => {
     let isRedirectAllowed = false;
     // find user for login or create
-    const existedUser = await User.findOne({ email });
-    if (existedUser) {
-        await loginUser({ userId: existedUser._id, deviceId, deviceDetails });
-        if (existedUser.isAllDetailsFilled) isRedirectAllowed = true;
-    } else {
+    let existedUser = await User.findOne({ email });
+    // create user if not exist
+    if (!existedUser) {
         const password = generateStrongPassword(32);
         await createUser({ firstName, lastName, email, authBy, password });
-        const user = await User.findOne({ email });
-        // set the social link
-        if (isSocialLogin && profile_url) {
-            user.socialLinks.push({
-                id: oauthUserId,
-                socialMedia: authBy.charAt(0).toUpperCase() + authBy.slice(1),
-                key: authBy,
-                profile_url,
-            });
-        }
-        await user.save({ validateBeforeSave: false });
-
-        // login after user registration
-        await loginUser({ userId: user._id, deviceId, deviceDetails });
+        existedUser = await User.findOne({ email });
     };
+
+    // set the social link
+    if (isSocialLogin && profile_url && !(existedUser.socialLinks.find((e: any) => e.key === authBy))) {
+        existedUser.socialLinks.push({
+            id: oauthUserId,
+            socialMedia: authBy.charAt(0).toUpperCase() + authBy.slice(1),
+            key: authBy,
+            profile_url,
+        });
+    }
+    await existedUser.save({ validateBeforeSave: false });
+
+    // login
+    await loginUser({ userId: existedUser._id, deviceId, deviceDetails });
+
+    if (existedUser.isAllDetailsFilled) isRedirectAllowed = true;
+
     return { isRedirectAllowed };
 };
 
@@ -92,16 +96,23 @@ const authenticateUsingOauth = async (
 export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
     const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
-    const browserData = searchParams.get('state');
+    const stateCookie = (await cookies()).get('state');
+    let browserData;
+    if (stateCookie) {
+        browserData = JSON.parse(decodeURIComponent(stateCookie.value));
+    }
 
     // Exchange code for access token
-    const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: JSON.stringify({
-            client_id: process.env.GITHUB_CLIENT_ID,
-            client_secret: process.env.GITHUB_CLIENT_SECRET,
-            code,
+    const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+        method: "POST",
+        headers: {
+            Accept: "application/json",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+            client_id: process.env.GITHUB_CLIENT_ID!,
+            client_secret: process.env.GITHUB_CLIENT_SECRET!,
+            code: code || "",
         }),
     });
     const { access_token } = await tokenRes.json();
@@ -118,6 +129,7 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
     });
     const emails = await emailRes.json();
 
+
     // Parse names
     const fullName = githubUser.name;
     // Attempt to split, but may not work for all names
@@ -130,7 +142,7 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
     const primaryEmail = primaryEmailObj?.email;
 
     // create or login user
-    const { deviceId, deviceDetails, redirectTo } = JSON.parse(decodeURI(browserData || ""));
+    const { deviceId, deviceDetails, redirectTo } = browserData!;
 
     // authenticate using oauth
     const { isRedirectAllowed } = await authenticateUsingOauth({
@@ -142,10 +154,12 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
         deviceId,
         deviceDetails,
         isSocialLogin: true,
-        profile_url: `https://github.com/${githubUser.id}`
+        profile_url: githubUser.login ? `https://github.com/${githubUser.login}` : ''
     });
 
     const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=github&redirect=${redirectTo}`}`;
+    (await cookies()).delete(stateCookie?.name || "");
+
     return NextResponse.redirect(redirect_uri);
 });
 
@@ -153,7 +167,11 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
 export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
     const url = new URL(req.url);
     const code = url.searchParams.get('code');
-    const browserData = url.searchParams.get('state');
+    const stateCookie = (await cookies()).get('state');
+    let browserData;
+    if (stateCookie) {
+        browserData = JSON.parse(decodeURIComponent(stateCookie.value));
+    }
 
     // Exchange code for access token
     const tokenRes = await fetch('https://www.linkedin.com/oauth/v2/accessToken', {
@@ -194,7 +212,7 @@ export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
     const email = emailData.elements?.[0]?.['handle~']?.emailAddress || '';
 
     // extract browser data
-    const { deviceId, deviceDetails, redirectTo } = JSON.parse(decodeURI(browserData || ""));
+    const { deviceId, deviceDetails, redirectTo } = browserData!;
     // authenticate using oauth
     const { isRedirectAllowed } = await authenticateUsingOauth({
         oauthUserId: profile.id,
@@ -209,6 +227,8 @@ export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
     });
 
     const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=linkedin&redirect=${redirectTo}`}`;
+    (await cookies()).delete(stateCookie?.name || "");
+
     return NextResponse.redirect(redirect_uri);
 });
 
@@ -216,7 +236,12 @@ export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
 export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
     const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
-    const browserData = searchParams.get('state');
+    const stateCookie = (await cookies()).get('state');
+    let browserData;
+    if (stateCookie) {
+        browserData = JSON.parse(decodeURIComponent(stateCookie.value));
+    }
+
 
     // Exchange code for access token
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -244,7 +269,7 @@ export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
     const lastName = profile.family_name;
 
     // extract browser data
-    const { deviceId, deviceDetails, redirectTo } = JSON.parse(decodeURI(browserData || ""));
+    const { deviceId, deviceDetails, redirectTo } = browserData;
 
     // authenticate using oauth
     const { isRedirectAllowed } = await authenticateUsingOauth({
@@ -259,5 +284,7 @@ export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
     });
 
     const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=google&redirect=${redirectTo}`}`;
+    (await cookies()).delete(stateCookie?.name || "");
+
     return NextResponse.redirect(redirect_uri);
 });

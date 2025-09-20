@@ -11,6 +11,8 @@ import { FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa";
 import { useDeviceDetails } from "@/hooks/device-details";
 import AuthContext from "@/contexts/authcontext";
 import { toast } from "react-toastify";
+import { cookies } from "next/headers";
+import { Loader } from "@/components/ui/loader";
 
 function page() {
   const router = useRouter();
@@ -35,7 +37,7 @@ function page() {
 
 
   // handle login
-  const { useLogin, isLoading } = useContext(AuthContext)!;
+  const { useLogin, isLoading, handleOauth } = useContext(AuthContext)!;
 
   const handleLogin = async () => {
     if (!formData.userKey) {
@@ -58,16 +60,14 @@ function page() {
     return;
   };
 
-  // handle Oauth
+  // handle social auth
   const handleSocialAuth = (authBy: string) => {
     const state = {
       deviceId,
       deviceDetails,
       redirectTo: redirectUri
-    }
-    if (authBy === 'google') {
-      router.push(`/api/oauth/authenticate?source=google&state=${JSON.stringify(state)}`);
-    }
+    };
+    handleOauth(authBy, state);
   }
 
   // set the page title
@@ -98,7 +98,7 @@ function page() {
           <Button
             variant="outline"
             className="h-12 bg-transparent justify-center hover:border-fuchsia-500 transition-all "
-            // onClick={() => handleSocialAuth("github")}
+            onClick={() => handleSocialAuth("github")}
             disabled={isLoading}
           >
             <FaGithub className="w-5 h-5" />
@@ -140,6 +140,7 @@ function page() {
                 value={formData.userKey}
                 onChange={(e) => handleInputChange("userKey", e)}
                 placeHolderClass="ml-10"
+                disabled={isLoading}
                 required
               />
             </div>
@@ -156,6 +157,7 @@ function page() {
                 value={formData.password}
                 onChange={(e) => handleInputChange("password", e)}
                 placeHolderClass="ml-10"
+                disabled={isLoading}
                 required
               />
             </div>
@@ -167,8 +169,8 @@ function page() {
             onClick={handleLogin}
           >
             {isLoading ? (
-              <div className="flex items-center">
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+              <div className="flex items-center gap-2">
+                <Loader size={15} />
                 Signing in...
               </div>
             ) : "Sign In"

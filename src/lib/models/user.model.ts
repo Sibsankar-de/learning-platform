@@ -62,7 +62,7 @@ const socialLinkSchema = new Schema({
     key: {
         type: String
     },
-    link: {
+    profile_url: {
         type: String
     },
     linkedAt: {
@@ -78,7 +78,6 @@ const userSchema = new Schema({
     },
     lastName: {
         type: String,
-        required: true
     },
     fullName: {
         type: String,
