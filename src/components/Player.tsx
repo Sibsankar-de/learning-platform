@@ -205,68 +205,77 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
 
     // handle content sync
     const [currentScreenContent, setCurrentScreenContent] = useState<Record<string, any> | null>(null);
+    const [currentContentTime, setCurrentContentTime] = useState(0);
     const [currentVisualFrameIndex, setCurrentVisualFrameIndex] = useState(0);
-    const [currentFrameTime, setCurrentFrameTime] = useState<number>(-1);
+    const [currentFrameTimeLeft, setCurrentFrameTimeLeft] = useState<number>(-1);
     const [currentFramePosition, setCurrentFramePosition] = useState({ x: 0, y: 0 });
     const [isLectureEnded, setIsLectureEnded] = useState(false);
 
+    // main content sync
     useEffect(() => {
-        // player controlls
-        // set minimum number of frames to start play 2
-        console.log(visualFrames, currentVisualFrameIndex);
-
+        // buffering check
+        let checkBuffering = isBuffering;
         if (!visualFrames || visualFrames.length < 1) {
             setIsBuffering(true);
+            checkBuffering = true;
             return;
-        }
-        if (isPaused || isBuffering) return;
-
-        // give a showing interval
-        if (currentFrameTime > 0) {
-            // hide frame before end of the time
-            if (currentFrameTime === 5) {
-                setCurrentFramePosition({ x: -1, y: -1 });
-            }
-            const interval = setInterval(() => {
-                setCurrentFrameTime((prev) => (prev > 0 ? prev - 1 : 0));
-            }, 1000);
-            return () => clearInterval(interval);
+        } else {
+            setIsBuffering(false);
+            checkBuffering = false;
         }
 
-        // Buffer check
-        if (visualFrames.length === currentVisualFrameIndex && (visualFrames[currentVisualFrameIndex - 1]?.stage !== "")) {
+        if (isPaused || checkBuffering) return;
+
+        // reached the end of frames
+        if (currentVisualFrameIndex >= visualFrames.length) {
             setIsBuffering(true);
             return;
         }
 
-        // setting up the scrren frame
-        const index = currentVisualFrameIndex + 1;
-        const content = visualFrames[index];
-        // stop the buffering if true
+        // if timer already running, wait
+        if (currentFrameTimeLeft > 0) return;
+
+        // setup frame content
+        const content = visualFrames[currentVisualFrameIndex];
+        if (!content || !content.positionTimeline || !content.positionTimeline[0]) return;
+
+        console.log("Switching to frame index:", currentVisualFrameIndex, content);
+
+        const time = content.positionTimeline[0].time;
         setIsBuffering(false);
-        setCurrentFrameTime(content.positionTimeline[0].time);
+        setCurrentFrameTimeLeft(time);
         setCurrentFramePosition({ x: 0, y: 0 });
         setCurrentScreenContent(content);
-        setCurrentVisualFrameIndex(index)
+        setCurrentContentTime(time);
+
+        // prepare for next frame
+        setCurrentVisualFrameIndex(prev => prev + 1);
 
         // update skip direction
         setFrameSkipDirection({
-            left: index > 0,
-            right: index < visualFrames.length - 1
-        })
+            left: currentVisualFrameIndex > 0,
+            right: currentVisualFrameIndex < visualFrames.length - 1
+        });
+    }, [visualFrames, currentFrameTimeLeft, isPaused, currentVisualFrameIndex]);
 
+    // frame timer countdown
+    useEffect(() => {
+        if (currentFrameTimeLeft <= 0) return;
+        const interval = setInterval(() => {
+            setCurrentFrameTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
+        }, 1000);
+        return () => clearInterval(interval);
+    }, [currentFrameTimeLeft]);
 
-    }, [visualFrames, currentFrameTime, isPaused, currentVisualFrameIndex]);
-
-    // auto pause after end
+    // auto pause at SUMMARY end
     useEffect(() => {
         if (!currentScreenContent) return;
-        if (currentScreenContent.stage === 'SUMMARY' && currentFrameTime === 0) {
+        if (currentScreenContent.stage === 'SUMMARY' && currentFrameTimeLeft === 0) {
             setIsPaused(true);
         }
-    }, [currentScreenContent, currentFrameTime]);
+    }, [currentScreenContent, currentFrameTimeLeft]);
 
-    // setup the screen timer
+    // screen timer
     const [screenTimer, setScreenTimer] = useState(0);
     useEffect(() => {
         if (isPaused || isBuffering) return;
@@ -274,7 +283,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
             setScreenTimer(prev => prev + 1);
         }, 1000);
         return () => clearInterval(timer);
-    }, [screenTimer]);
+    }, [isPaused, isBuffering]);
 
     // format time to min:sec
     const formatTime = (seconds: number) => {
@@ -287,20 +296,22 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
 
     const handleReplay = () => {
         setCurrentScreenContent(null);
-        setCurrentVisualFrameIndex(-1);
-        setCurrentFramePosition({ x: 0, y: 0 })
-    }
+        setCurrentVisualFrameIndex(0);
+        setCurrentFramePosition({ x: 0, y: 0 });
+        setCurrentFrameTimeLeft(0);
+        setIsPaused(false);
+    };
 
-    // frame skip handler
     const handleFrameSkip = (direction: string) => {
         if (direction === 'left' && frameSkipDirection.left) {
-            setCurrentVisualFrameIndex(prev => prev > 0 ? prev - 2 : 0);
-            setCurrentFrameTime(0);
+            setCurrentVisualFrameIndex(prev => (prev > 1 ? prev - 2 : 0));
+            setCurrentFrameTimeLeft(0);
         }
         if (direction === 'right' && frameSkipDirection.right) {
-            setCurrentFrameTime(0);
+            setCurrentFrameTimeLeft(0);
         }
-    }
+    };
+
 
     return (
         <div
@@ -321,12 +332,10 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                 width={canvasProps.width}
                 height={canvasProps.height}
                 draggable={false}
-                className={cn('bg-gray-800 text-white pointer-events-none select-none', !isFullScreen && 'rounded-lg')}
+                className={cn('bg-gray-800 text-white pointer-events-none select-none overflow-hidden', !isFullScreen && 'rounded-lg')}
             >
                 {currentScreenContent &&
                     <Layer
-                        x={canvasProps.width * 0.05}
-                        y={0}
                         width={canvasProps.width}
                         height={canvasProps.height}
                     >
@@ -335,6 +344,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                                 style={{
                                     width: "100%",
                                     height: "100%",
+                                    padding: "20px",
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -343,23 +353,25 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                                     transition: "transform 0.5s cubic-bezier(0.4,0,0.2,1)",
                                     transform: currentFramePosition.x === -1 && currentFramePosition.y === -1
                                         ? "translateY(-110%)"
-                                        : "translateY(0)"
+                                        : "translateY(0)",
+                                    // wordBreak: "break-all",
+                                    whiteSpace: "pre-wrap"
                                 }}
                             >
                                 {currentScreenContent?.type === 'text' &&
-                                    <TextContainer frame={currentScreenContent.content} />
+                                    <TextContainer frame={currentScreenContent.content} time={currentContentTime} />
                                 }
                                 {currentScreenContent?.type === 'image' &&
-                                    <ImageContainer frame={currentScreenContent.content} />
+                                    <ImageContainer frame={currentScreenContent.content} time={currentContentTime} />
                                 }
                                 {currentScreenContent?.type === 'code' &&
-                                    <CodeContainer frame={currentScreenContent.content} />
+                                    <CodeContainer frame={currentScreenContent.content} time={currentContentTime} />
                                 }
                                 {currentScreenContent?.type === 'chart' &&
-                                    <ChartContainer frame={currentScreenContent.content} />
+                                    <ChartContainer frame={currentScreenContent.content} time={currentContentTime} />
                                 }
                                 {currentScreenContent?.type === 'table' &&
-                                    <TextContainer frame={currentScreenContent.content} />
+                                    <TextContainer frame={currentScreenContent.content} time={currentContentTime} />
                                 }
                             </div>
                         </Html>
@@ -463,103 +475,146 @@ function createChunks(input: string, chunkSize: number = 200): string[] {
 };
 
 // text content writer
-const TextWriter = ({ text }: { text: string }) => {
-    // process chunks and create a writing effect
-    const chunks = createChunks(text, 300);
-    const [displayedText, setDisplayedText] = useState("");
+const TextWriter = ({ text, time }: { text: string, time: number }) => {
+    const chunks = createChunks(text);
+    const totalChars = chunks.join("").length;
+
+    const [typedChunks, setTypedChunks] = useState<string[]>([]); // finalized chunks
+    const [currentChunk, setCurrentChunk] = useState<string>(""); // chunk being typed
     const [chunkIndex, setChunkIndex] = useState(0);
     const [charIndex, setCharIndex] = useState(0);
 
     useEffect(() => {
-        if (chunkIndex >= chunks.length) return; // stop when all chunks are done
+        if (chunkIndex >= chunks.length) return;
 
         if (charIndex < chunks[chunkIndex].length) {
-            // keep typing current chunk
+            const currentChar = chunks[chunkIndex][charIndex];
+
+            // --- adaptive timing ---
+            const baseCps = 15; // chars/sec (natural typing speed)
+            const naturalTime = (totalChars / baseCps) * 1000;
+            const effectiveTime = Math.min(time * 1000, naturalTime);
+
+            const avgDelay = effectiveTime / totalChars;
+            let delay = avgDelay * (0.6 + Math.random() * 0.8);
+
+            if ([",", ".", "!", "?", ";", ":"].includes(currentChar)) {
+                delay += avgDelay * 2;
+            }
+
             const timeout = setTimeout(() => {
-                setDisplayedText((prev) => prev + chunks[chunkIndex][charIndex]);
+                setCurrentChunk((prev) => prev + currentChar);
                 setCharIndex((prev) => prev + 1);
-            }, 70);
+            }, delay);
 
             return () => clearTimeout(timeout);
         } else {
-            // finished one chunk, pause before moving to next
+            // finished current chunk → finalize it
             const timeout = setTimeout(() => {
-                setDisplayedText((prev) => prev + " "); // add space between chunks
+                setTypedChunks((prev) => [...prev, currentChunk]);
+                setCurrentChunk("");
                 setChunkIndex((prev) => prev + 1);
                 setCharIndex(0);
-            }, 100);
-
+            }, 150);
             return () => clearTimeout(timeout);
         }
-    }, [charIndex, chunkIndex, chunks]);
+    }, [charIndex, chunkIndex, chunks, time, totalChars, currentChunk]);
 
     return (
-        <ReactMarkdown
-            children={displayedText}
-            remarkPlugins={[remarkMath, remarkGfm]}
-            rehypePlugins={[rehypeKatex]}
-            components={{
-                // code block handler
-                code({ children, className, node, style, ref, ...props }) {
-                    // match the programming language
-                    const match = /language-(\w+)/.exec(className || "");
-                    return match ? (
-                        <SyntaxHighlighter
-                            language={match[1]}
-                            PreTag="div"
-                            style={atomDark}
-                            {...props}
-                        >
-                            {String(children).replace(/\n$/, "")}
-                        </SyntaxHighlighter>
-                    ) : (
-                        <code className={className} {...props}>
-                            {children}
-                        </code>
-                    );
-                },
-                // table handler
-                table: ({ node, ...props }) => (
-                    <table className='border-1 border-gray-600 border-collapse rounded-sm' {...props} />
-                ),
-                th: ({ node, ...props }) => (
-                    <th className='border-1 border-gray-500 py-[6px] px-[10px] bg-gray-600' {...props} />
-                ),
-                td: ({ node, ...props }) => (
-                    <td className='border-1 border-gray-500 py-[6px] px-[10px]' {...props} />
-                ),
-            }}
-        />
-    )
+        <div className="whitespace-pre-wrap">
+            {/* Render finalized chunks */}
+            {typedChunks.map((chunk, i) => (
+                <ReactMarkdown
+                    key={i}
+                    children={chunk}
+                    remarkPlugins={[remarkMath, remarkGfm]}
+                    rehypePlugins={[rehypeKatex]}
+                    components={markdownComponents}
+                />
+            ))}
+
+            {/* Render currently typing chunk */}
+            {currentChunk && (
+                <ReactMarkdown
+                    children={currentChunk}
+                    remarkPlugins={[remarkMath, remarkGfm]}
+                    rehypePlugins={[rehypeKatex]}
+                    components={markdownComponents}
+                />
+            )}
+        </div>
+    );
+
+};
+
+const markdownComponents = {
+    code({ children, className, ...props }: any) {
+        const match = /language-(\w+)/.exec(className || "");
+        return match ? (
+            <SyntaxHighlighter
+                language={match[1]}
+                PreTag="div"
+                style={atomDark}
+                {...props}
+            >
+                {String(children).replace(/\n$/, "")}
+            </SyntaxHighlighter>
+        ) : (
+            <code className={className} {...props}>
+                {children}
+            </code>
+        );
+    },
+    table: (props: any) => (
+        <table className="border-1 border-gray-600 border-collapse rounded-sm" {...props} />
+    ),
+    th: (props: any) => (
+        <th className="border-1 border-gray-500 py-[6px] px-[10px] bg-gray-600" {...props} />
+    ),
+    td: (props: any) => (
+        <td className="border-1 border-gray-500 py-[6px] px-[10px]" {...props} />
+    ),
+    h1: (props: any) => <h1 className="text-2xl font-semibold mt-4 mb-2" {...props} />,
+    h2: (props: any) => <h2 className="text-xl font-semibold mt-3 mb-2" {...props} />,
+    h3: (props: any) => <h3 className="text-lg font-medium mt-3 mb-1" {...props} />,
+    h4: (props: any) => <h4 className="text-base font-medium mt-2 mb-1" {...props} />,
+    h5: (props: any) => <h5 className="text-sm font-normal mt-2 mb-1" {...props} />,
+    h6: (props: any) => <h6 className="text-xs font-normal mt-1 mb-1 uppercase" {...props} />,
+    p: (props: any) => <p className="my-2 leading-relaxed" {...props} />,
+    ul: (props: any) => <ul className="list-disc list-inside my-2 pl-4" {...props} />,
+    ol: (props: any) => <ol className="list-decimal list-inside my-2 pl-4" {...props} />,
+    li: (props: any) => <li className="my-1" {...props} />,
+    blockquote: (props: any) => (
+        <blockquote className="border-l-4 border-gray-600 pl-3 italic text-gray-400 my-3" {...props} />
+    ),
+    hr: (props: any) => <hr className="my-4 border-gray-700" {...props} />,
+    strong: (props: any) => <strong className="font-semibold" {...props} />,
+    em: (props: any) => <em className="italic" {...props} />,
 };
 
 // text box
-const TextContainer = ({ frame }: { frame: Record<string, any> }) => {
+const TextContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
     return (
-        <Html>
-            <div className='max-w-80%'>
-                <TextWriter text={frame.data} />
-            </div>
-        </Html>
+        <div className='max-w-80%'>
+            <TextWriter text={frame.data} time={time} />
+        </div>
     )
 };
 
 // image box
-const ImageContainer = ({ frame }: { frame: Record<string, any> }) => {
+const ImageContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
     return (
-        <Html>
-            <div className='max-w-[80%] max-h[60%] min-w-[60%] '>
-                {frame?.data && <div className='mb-3'>
-                    <TextWriter text={frame.data} />
-                </div>}
-                <img src={frame.image} alt='Loading image' className='w-full max-h-full'></img>
-            </div>
-        </Html>
+        <div className='max-w-[80%] max-h[60%] min-w-[60%] '>
+            {frame?.data && <div className='mb-3'>
+                <TextWriter text={frame.data} time={time} />
+            </div>}
+            <img src={frame.image} alt='Loading image' className='w-full max-h-full'></img>
+        </div>
     )
 };
 
 // code block
-const CodeContainer = ({ frame }: { frame: Record<string, any> }) => {
+const CodeContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
     // process chunks and create a writing effect
     const chunks = createChunks(frame.data, 300);
     const [displayedText, setDisplayedText] = useState("");
@@ -594,86 +649,82 @@ const CodeContainer = ({ frame }: { frame: Record<string, any> }) => {
     const language = frame.language || match && match[1];
 
     return (
-        <Html>
-            <div className='w-[80%]'>
-                <SyntaxHighlighter
-                    language={language}
-                    PreTag="div"
-                    style={atomDark}
-                    wrapLongLines={true}
-                    customStyle={{
+        <div className='w-[80%]'>
+            <SyntaxHighlighter
+                language={language}
+                PreTag="div"
+                style={atomDark}
+                wrapLongLines={true}
+                customStyle={{
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                    overflowX: "auto"
+                }}
+                codeTagProps={{
+                    style: {
                         whiteSpace: "pre-wrap",
-                        wordBreak: "break-word",
-                        overflowX: "auto"
-                    }}
-                    codeTagProps={{
-                        style: {
-                            whiteSpace: "pre-wrap",
-                            wordBreak: "break-word"
-                        }
-                    }}
-                >
-                    {displayedText}
-                </SyntaxHighlighter>
-            </div>
-        </Html>
+                        wordBreak: "break-word"
+                    }
+                }}
+            >
+                {displayedText}
+            </SyntaxHighlighter>
+        </div>
     )
 };
 
 // chart block
-const ChartContainer = ({ frame }: { frame: Record<string, any> }) => {
+const ChartContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
     const chartType = frame.chartType;
     return (
-        <Html>
-            <div>
-                <div className='mb-3'>
-                    <TextWriter text={frame.data} />
-                </div>
-                <div>
-                    {chartType === 'line' &&
-                        <LineChart
-                            width={500}
-                            height={300}
-                            data={frame.data}
-                        >
-                            <XAxis dataKey="name" />
-                            <YAxis />
-                            <Line type={'monotone'} dataKey={'uv'} stroke="#8884d8" />
-                        </LineChart>
-                    }
-                    {chartType === 'bar' &&
-                        <BarChart
-                            width={500}
-                            height={300}
-                            data={frame.data}
-                        >
-                            <XAxis dataKey="name" />
-                            <YAxis />
-                            <Bar dataKey="pv" fill="#8884d8" activeBar={<Rectangle fill="pink" stroke="blue" />} />
-                        </BarChart>
-                    }
-                    {chartType === 'scatter' &&
-                        <ScatterChart
-                            width={500}
-                            height={300}
-                        >
-                            <XAxis type="number" dataKey="x" name="stature" unit="cm" />
-                            <YAxis type="number" dataKey="y" name="weight" unit="kg" />
-                            <Scatter name="A school" data={frame.data} fill="#8884d8" />
-                        </ScatterChart>
-                    }
-
-                    {chartType === 'pie' &&
-                        <PieChart
-                            width={500}
-                            height={300}
-                        >
-                            <Pie dataKey="uv" data={frame.data} fill="#8884d8" label />
-                        </PieChart>
-                    }
-                </div>
+        <div>
+            <div className='mb-3'>
+                <TextWriter text={frame.data} time={time} />
             </div>
-        </Html>
+            <div>
+                {chartType === 'line' &&
+                    <LineChart
+                        width={500}
+                        height={300}
+                        data={frame.data}
+                    >
+                        <XAxis dataKey="name" />
+                        <YAxis />
+                        <Line type={'monotone'} dataKey={'uv'} stroke="#8884d8" />
+                    </LineChart>
+                }
+                {chartType === 'bar' &&
+                    <BarChart
+                        width={500}
+                        height={300}
+                        data={frame.data}
+                    >
+                        <XAxis dataKey="name" />
+                        <YAxis />
+                        <Bar dataKey="pv" fill="#8884d8" activeBar={<Rectangle fill="pink" stroke="blue" />} />
+                    </BarChart>
+                }
+                {chartType === 'scatter' &&
+                    <ScatterChart
+                        width={500}
+                        height={300}
+                    >
+                        <XAxis type="number" dataKey="x" name="stature" unit="cm" />
+                        <YAxis type="number" dataKey="y" name="weight" unit="kg" />
+                        <Scatter name="A school" data={frame.data} fill="#8884d8" />
+                    </ScatterChart>
+                }
+
+                {chartType === 'pie' &&
+                    <PieChart
+                        width={500}
+                        height={300}
+                    >
+                        <Pie dataKey="uv" data={frame.data} fill="#8884d8" label />
+                    </PieChart>
+                }
+            </div>
+        </div>
     )
 };
 

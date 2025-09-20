@@ -156,6 +156,11 @@ function LecturePage() {
           body: JSON.stringify(payLoad)
         });
 
+        // handle if not response
+        if (!res.ok && res.status === 405) {
+          setIsLectureGenerated(true);
+        }
+
         if (!res.body) return;
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -179,7 +184,10 @@ function LecturePage() {
         }
 
       } catch (error) {
-        if (axios.isAxiosError(error)) {
+        console.log(error);
+
+        // Handle fetch errors
+        if (error instanceof Response) {
           const status = error.status;
           if (status === 405) {
             setIsLectureGenerated(true);
@@ -194,8 +202,8 @@ function LecturePage() {
 
   // fetch the lecture if already generated
   useEffect(() => {
-    (async () => {
-      if (!isLectureGenerated) return;
+    if (!isLectureGenerated || !lectureKey) return;
+    const fetchLecture = async () => {
       try {
         await axios.get(`/api/content/lecture/fetch-lecture?lectureKey=${lectureKey}`)
           .then(res => {
@@ -206,8 +214,9 @@ function LecturePage() {
       } catch (error) {
 
       }
-    })();
-  });
+    };
+    fetchLecture();
+  }, [isLectureGenerated, lectureKey]);
 
   return (
     <div className="w-full">

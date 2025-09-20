@@ -107,9 +107,8 @@ You are provided the following:
 - Use highlights only for those frames where it requires to mark some line or object otherwise keep it blank.
 - Use only text frames in INTRO and SUMMARY stage.
 - Use different types of frames to explain topic according to the DISPLAYED_FRAMES
-- Follow the TIME_LIMIT along with the COMPLETED_TIME which is given in seconds. Please follow and calculate the time line properly for a frame.
 - The data inside the content object must follow the valid JSON structure.
-- Generate More and more frames for longer timelimit instead of using a large duration for a single frame.
+
 
 ## OUTPUT FORMAT
 Return a single JSON object with keys:
@@ -173,7 +172,8 @@ Now generate:
 - A single newFrame object with relevant content and positioning
 
 **Strictly Provide the Output in a valid JSON format
-**Don't use real new lines. instead use \\n for new lines.
+**A frame will contain only one positionTimeline object
+**Generate maximum 3 frames for a lecture so the frame_3 must be SUMMARY.
 
 Use the provided values ->
 COURSE_TITLE : {courseTitle}

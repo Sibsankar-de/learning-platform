@@ -17,21 +17,21 @@ import mongoose from "mongoose";
 
 
 // configure langchain with deepseek
-// const courseMapModel = new ChatOpenAI({
-//   configuration: {
-//     baseURL: "https://openrouter.ai/api/v1",
-//     apiKey: process.env.OPENROUTER_API_KEY,
-//   },
-//   model: "deepseek/deepseek-chat-v3-0324:free",
-//   temperature: 0.7,
-// });
+const courseMapModel = new ChatOpenAI({
+  configuration: {
+    baseURL: "https://openrouter.ai/api/v1",
+    apiKey: process.env.OPENROUTER_API_KEY,
+  },
+  model: "deepseek/deepseek-chat-v3-0324:free",
+  temperature: 0.7,
+});
 
 // // openAI lecture model
-const courseMapModel = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1-mini",
-    temperature: 0.6,
-});
+// const courseMapModel = new ChatOpenAI({
+//     apiKey: process.env.OPENAI_API_KEY,
+//     model: "gpt-4.1-mini",
+//     temperature: 0.6,
+// });
 
 // course generation system prompt
 const SYSTEM_PROMPT = `
