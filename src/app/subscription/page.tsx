@@ -104,7 +104,36 @@ const durationPlans: DurationPlan[] = [
     buttonVariant: "secondary"
   }
 ];
-
+  const faqs = [
+    {
+      question: 'Why is the Basic Plan priced at ₹199/month?',
+      answer: 'The Basic Plan covers the cost of creating personalized courses (~30 lectures + quizzes) while offering in-lecture doubt solving. ₹199 is affordable for students and still ensures sustainable quality.'
+    },
+    {
+      question: 'What if I don’t want a monthly subscription?',
+      answer: 'We offer a Flexi Pack (one-time purchase) with 3 courses, 3 test series, and 5 single lectures—perfect for students who prefer pay-per-need instead of recurring plans.'
+    },
+    {
+      question: 'Can I upgrade or downgrade my plan later?',
+      answer: 'Yes, students can easily switch between Basic, Standard, and Premium plans at any time.'
+    },
+    {
+      question: 'What makes the Premium Plan special?',
+      answer: 'The Premium Plan includes the Interactive AI Discussion Notebook and personalized insights, giving a human-like learning experience and tailored recommendations for improvement.'
+    },
+    {
+        question:'Are doubt-solving and AI tutoring included in all plans?',
+        answer: 'Yes. In-lecture doubt solving and personalized course generation are available in every plan, even the Basic one.'
+    },
+    {
+        question:'How is QuroNest different from other platforms that offer free courses?',
+        answer:'Unlike free platforms, QuroNest offers personalized courses, real-time AI tutoring, test series, and insights—features that are usually missing in free content.'
+    },
+    {
+        question:'Can institutions or groups use these subscriptions?',
+        answer:'Yes, we can create custom bulk packages for colleges, coaching centers, or study groups.'
+    }
+  ]
 const quantityPlans: QuantityPlan[] = [
   {
     id: "flexi",
@@ -133,6 +162,7 @@ const quantityPlans: QuantityPlan[] = [
 export default function SubscriptionPage() {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("duration");
+  const [activeAccordion, setActiveAccordion] = useState<number | null>(null)
 
   const formatPrice = (price: number) => {
     return `₹${price}`;
@@ -417,35 +447,40 @@ export default function SubscriptionPage() {
         </div>
 
         {/* Compact FAQ Section */}
-        {/* <div className="max-w-3xl mx-auto text-center">
-          <h2 className="mb-8">Quick FAQ</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-lg p-5">
-              <h3 className="mb-2 text-primary">Can I switch plans?</h3>
-              <p className="text-muted-foreground text-sm">
-                Yes, upgrade or downgrade anytime with prorated billing.
-              </p>
-            </div>
-            <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-lg p-5">
-              <h3 className="mb-2 text-primary">Flexi Pack validity?</h3>
-              <p className="text-muted-foreground text-sm">
-                Flexi Pack resources never expire once purchased.
-              </p>
-            </div>
-            <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-lg p-5">
-              <h3 className="mb-2 text-primary">Payment methods?</h3>
-              <p className="text-muted-foreground text-sm">
-                UPI, Cards, Net Banking, and digital wallets accepted.
-              </p>
-            </div>
-            <div className="bg-card/30 backdrop-blur-sm border border-border/50 rounded-lg p-5">
-              <h3 className="mb-2 text-primary">Refund policy?</h3>
-              <p className="text-muted-foreground text-sm">
-                7-day money-back guarantee on all monthly plans.
-              </p>
-            </div>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">
+              Frequently Asked <span className="text-gradient">Questions</span>
+            </h2>
           </div>
-        </div> */}
+
+          <div className="space-y-4">
+            {faqs.map((faq, i) => (
+              <div key={i} className="faq-item glass-effect rounded-xl overflow-hidden group">
+                <button
+                  className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-primary/10 transition"
+                  onClick={() => setActiveAccordion(activeAccordion === i ? null : i)}
+                >
+                  <span className="font-semibold">{faq.question}</span>
+                  <svg 
+                    className={`w-5 h-5 transition-transform ${activeAccordion === i ? 'rotate-180' : ''}`} 
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                {activeAccordion === i && (
+                  <div className="px-6 pb-4">
+                    <p className="opacity-80">{faq.answer}</p>
+                  </div>
+                )}
+                <div className="w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
