@@ -98,7 +98,7 @@ export default function Home() {
       setGreetingMessage("Let’s make today count!");
     } else if (hours >= 12 && hours < 18) {
       setGreeting("Good Afternoon , ");
-      setGreetingMessage("Greeting correction explanation");
+      setGreetingMessage("Hope your day's going great so far ");
     } else if (hours >= 18 && hours < 23) {
       setGreeting("Good Evening , ");
       setGreetingMessage("Let’s wrap the day with growth");
