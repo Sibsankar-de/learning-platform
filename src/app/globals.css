@@ -740,3 +740,294 @@ input[type="radio"]:checked {
     transform: translate(-50%, -50%) scale(1);
   }
 }
+
+/* Subscription page animated background */
+.bg-subscription-animated {
+  background: 
+    linear-gradient(135deg, rgba(184, 84, 255, 0.04) 0%, transparent 30%),
+    radial-gradient(circle at 25% 25%, rgba(184, 84, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(192, 132, 252, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.04) 0%, transparent 55%),
+    var(--background);
+  animation: subscription-gradient-shift 30s ease-in-out infinite;
+}
+
+.dark .bg-subscription-animated {
+  background: 
+    linear-gradient(135deg, rgba(184, 84, 255, 0.10) 0%, transparent 30%),
+    radial-gradient(circle at 25% 25%, rgba(184, 84, 255, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(192, 132, 252, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.06) 0%, transparent 55%),
+    var(--background);
+  animation: subscription-gradient-shift 30s ease-in-out infinite;
+}
+
+@keyframes subscription-gradient-shift {
+  0%, 100% {
+    background-size: 100% 100%, 110% 110%, 120% 120%, 130% 130%, 115% 115%;
+  }
+  33% {
+    background-size: 120% 120%, 140% 140%, 130% 130%, 150% 150%, 135% 135%;
+  }
+  66% {
+    background-size: 110% 110%, 125% 125%, 145% 145%, 125% 125%, 160% 160%;
+  }
+}
+
+/* Floating orbs for subscription page */
+.subscription-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(184, 84, 255, 0.12), rgba(147, 51, 234, 0.06));
+  animation: subscription-float 18s ease-in-out infinite;
+  opacity: 0.7;
+  filter: blur(1px);
+}
+
+.subscription-orb.orb-1 {
+  width: 150px;
+  height: 150px;
+  top: 10%;
+  left: 8%;
+  animation-duration: 20s;
+  animation-delay: 0s;
+  background: linear-gradient(135deg, rgba(184, 84, 255, 0.15), rgba(147, 51, 234, 0.08));
+}
+
+.subscription-orb.orb-2 {
+  width: 100px;
+  height: 100px;
+  top: 60%;
+  right: 15%;
+  animation-duration: 24s;
+  animation-delay: -8s;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.10), rgba(192, 132, 252, 0.06));
+}
+
+.subscription-orb.orb-3 {
+  width: 80px;
+  height: 80px;
+  bottom: 20%;
+  left: 20%;
+  animation-duration: 22s;
+  animation-delay: -4s;
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.12), rgba(168, 85, 247, 0.05));
+}
+
+.subscription-orb.orb-4 {
+  width: 120px;
+  height: 120px;
+  top: 30%;
+  right: 10%;
+  animation-duration: 26s;
+  animation-delay: -12s;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(184, 84, 255, 0.10));
+}
+
+.subscription-orb.orb-5 {
+  width: 60px;
+  height: 60px;
+  bottom: 40%;
+  right: 35%;
+  animation-duration: 18s;
+  animation-delay: -6s;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.06), rgba(192, 132, 252, 0.08));
+}
+
+@keyframes subscription-float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translate(40px, -40px) scale(1.1) rotate(90deg);
+  }
+  50% {
+    transform: translate(-30px, -60px) scale(0.9) rotate(180deg);
+  }
+  75% {
+    transform: translate(-50px, -30px) scale(1.05) rotate(270deg);
+  }
+}
+
+/* Floating particles for subscription page */
+.subscription-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(184, 84, 255, 0.08), rgba(147, 51, 234, 0.04));
+  animation: subscription-particle-float 25s ease-in-out infinite;
+  opacity: 0.6;
+  filter: blur(0.5px);
+}
+
+.subscription-particle.particle-1 {
+  width: 8px;
+  height: 8px;
+  animation-duration: 20s;
+  animation-delay: 0s;
+}
+
+.subscription-particle.particle-2 {
+  width: 6px;
+  height: 6px;
+  animation-duration: 22s;
+  animation-delay: -7s;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.06), rgba(192, 132, 252, 0.04));
+}
+
+.subscription-particle.particle-3 {
+  width: 10px;
+  height: 10px;
+  animation-duration: 18s;
+  animation-delay: -3s;
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.05), rgba(168, 85, 247, 0.03));
+}
+
+.subscription-particle.particle-4 {
+  width: 4px;
+  height: 4px;
+  animation-duration: 24s;
+  animation-delay: -10s;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.04), rgba(184, 84, 255, 0.06));
+}
+
+.subscription-particle.particle-5 {
+  width: 7px;
+  height: 7px;
+  animation-duration: 26s;
+  animation-delay: -15s;
+  background: linear-gradient(135deg, rgba(184, 84, 255, 0.04), rgba(147, 51, 234, 0.08));
+}
+
+.subscription-particle.particle-6 {
+  width: 5px;
+  height: 5px;
+  animation-duration: 21s;
+  animation-delay: -5s;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.03), rgba(192, 132, 252, 0.06));
+}
+
+@keyframes subscription-particle-float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.6;
+  }
+  20% {
+    transform: translate(60px, -40px) scale(1.3);
+    opacity: 0.8;
+  }
+  40% {
+    transform: translate(-40px, -80px) scale(0.8);
+    opacity: 0.4;
+  }
+  60% {
+    transform: translate(-80px, -30px) scale(1.1);
+    opacity: 0.7;
+  }
+  80% {
+    transform: translate(30px, -60px) scale(0.9);
+    opacity: 0.5;
+  }
+}
+
+/* Glow effects for subscription page */
+.subscription-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184, 84, 255, 0.04) 0%, transparent 70%);
+  animation: subscription-glow-pulse 20s ease-in-out infinite;
+  opacity: 0.8;
+  filter: blur(3px);
+}
+
+.subscription-glow.glow-1 {
+  width: 400px;
+  height: 400px;
+  top: 5%;
+  left: 0%;
+  animation-delay: 0s;
+  background: radial-gradient(circle, rgba(184, 84, 255, 0.05) 0%, transparent 70%);
+}
+
+.subscription-glow.glow-2 {
+  width: 350px;
+  height: 350px;
+  bottom: 10%;
+  right: 5%;
+  animation-delay: -10s;
+  background: radial-gradient(circle, rgba(147, 51, 234, 0.04) 0%, transparent 70%);
+}
+
+.subscription-glow.glow-3 {
+  width: 300px;
+  height: 300px;
+  top: 40%;
+  left: 50%;
+  animation-delay: -5s;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.03) 0%, transparent 70%);
+  transform: translateX(-50%);
+}
+
+@keyframes subscription-glow-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.05;
+  }
+}
+
+/* Gradient waves for subscription page */
+.subscription-wave {
+  position: absolute;
+  width: 250%;
+  height: 300px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(184, 84, 255, 0.02), 
+    rgba(147, 51, 234, 0.04), 
+    rgba(192, 132, 252, 0.02),
+    transparent
+  );
+  animation: subscription-wave-flow 40s linear infinite;
+  opacity: 0.6;
+}
+
+.subscription-wave.wave-1 {
+  top: 15%;
+  left: -75%;
+  animation-delay: 0s;
+  transform: rotate(12deg);
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(184, 84, 255, 0.03), 
+    rgba(147, 51, 234, 0.02), 
+    transparent
+  );
+}
+
+.subscription-wave.wave-2 {
+  bottom: 25%;
+  right: -75%;
+  animation-delay: -20s;
+  transform: rotate(-8deg);
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(192, 132, 252, 0.02), 
+    rgba(168, 85, 247, 0.03), 
+    transparent
+  );
+}
+
+@keyframes subscription-wave-flow {
+  0% {
+    transform: translateX(-100%) rotate(12deg);
+  }
+  100% {
+    transform: translateX(100%) rotate(12deg);
+  }
+}
+
