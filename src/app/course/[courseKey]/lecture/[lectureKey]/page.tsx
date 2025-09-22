@@ -132,10 +132,11 @@ function LecturePage() {
 
   // check if content already generated or not
   const [isLectureGenerated, setIsLectureGenerated] = useState(false);
+  const [isCreateRequestCreated, setIsCreateRequestCreated] = useState(false);
 
   useEffect(() => {
     const fetchNewFrames = async () => {
-      if (!currentContent || (currentContent.key !== lectureKey) || isLectureGenerated) return;
+      if (!currentContent || !courseData || (currentContent.key !== lectureKey) || isCreateRequestCreated) return;
       try {
         const payLoad = {
           lectureKey,
@@ -148,6 +149,8 @@ function LecturePage() {
             completionDate: currentContent.deadLine
           }
         }
+        setIsCreateRequestCreated(true);
+        
         const res = await fetch('/api/content/lecture/create', {
           method: 'post',
           headers: {
@@ -159,6 +162,7 @@ function LecturePage() {
         // handle if not response
         if (!res.ok && res.status === 405) {
           setIsLectureGenerated(true);
+          setIsCreateRequestCreated(false);
         }
 
         if (!res.body) return;
@@ -185,6 +189,7 @@ function LecturePage() {
 
       } catch (error) {
         console.log(error);
+        setIsCreateRequestCreated(false);
 
         // Handle fetch errors
         if (error instanceof Response) {
@@ -198,7 +203,11 @@ function LecturePage() {
     }
 
     fetchNewFrames();
-  }, [currentContent, lectureKey]);
+  }, [currentContent, lectureKey, isCreateRequestCreated]);
+
+  useEffect(() => {
+    setIsCreateRequestCreated(false);
+  }, [currentContent]);
 
   // fetch the lecture if already generated
   useEffect(() => {

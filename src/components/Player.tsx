@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Stage, Layer } from 'react-konva';
 import { Html } from 'react-konva-utils';
 import ReactMarkdown from "react-markdown";
@@ -135,18 +135,11 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
         setAudioFrames(frames.audioFrames);
     }, [frames]);
 
-    // hover controll
-    const [isHover, setIsHover] = useState(false);
 
-    // handle hover timeout
-    useEffect(() => {
-        if (isHover) {
-            const timeOut = setTimeout(() => setIsHover(false), 3000);
-            return () => clearTimeout(timeOut);
-        }
-    }, [isHover]);
 
     // handle bottom controll buttons
+    const [isHover, setIsHover] = useState(true);
+    const [isAutoCloseControllers, setIsAutoCloseControllers] = useState(false);
     const [isPaused, setIsPaused] = useState(true);
     const [isReplay, setIsReplay] = useState(false);
     const [frameSkipDirection, setFrameSkipDirection] = useState({ left: false, right: false });
@@ -154,6 +147,17 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
     const [isAudioOpen, setIsAudioOpen] = useState(false);
     const [isMuted, setIsMuted] = useState(false);
     const [isBuffering, setIsBuffering] = useState(false);
+
+    // hover controll
+
+    // handle hover timeout
+    useEffect(() => {
+        if (isBuffering || !isAutoCloseControllers) return;
+        if (isHover) {
+            const timeOut = setTimeout(() => setIsHover(false), 3000);
+            return () => clearTimeout(timeOut);
+        }
+    }, [isHover, isAutoCloseControllers]);
 
     // handle canvas fullscreen
     const [canvasProps, setCanvasProps] = useState({ width, height });
@@ -206,10 +210,10 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
     // handle content sync
     const [currentScreenContent, setCurrentScreenContent] = useState<Record<string, any> | null>(null);
     const [currentContentTime, setCurrentContentTime] = useState(0);
-    const [currentVisualFrameIndex, setCurrentVisualFrameIndex] = useState(0);
+    const [currentScreenFrameIndex, setCurrentScreenFrameIndex] = useState(0);
     const [currentFrameTimeLeft, setCurrentFrameTimeLeft] = useState<number>(-1);
     const [currentFramePosition, setCurrentFramePosition] = useState({ x: 0, y: 0 });
-    const [isLectureEnded, setIsLectureEnded] = useState(false);
+    const [isEndStage, setIsEndStage] = useState(false);
 
     // main content sync
     useEffect(() => {
@@ -227,7 +231,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
         if (isPaused || checkBuffering) return;
 
         // reached the end of frames
-        if (currentVisualFrameIndex >= visualFrames.length) {
+        if (currentScreenFrameIndex >= visualFrames.length && !isEndStage && currentFrameTimeLeft === 0) {
             setIsBuffering(true);
             return;
         }
@@ -236,42 +240,57 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
         if (currentFrameTimeLeft > 0) return;
 
         // setup frame content
-        const content = visualFrames[currentVisualFrameIndex];
+        const content = visualFrames[currentScreenFrameIndex];
         if (!content || !content.positionTimeline || !content.positionTimeline[0]) return;
-
-        console.log("Switching to frame index:", currentVisualFrameIndex, content);
 
         const time = content.positionTimeline[0].time;
         setIsBuffering(false);
-        setCurrentFrameTimeLeft(time);
         setCurrentFramePosition({ x: 0, y: 0 });
+        setCurrentFrameTimeLeft(time);
         setCurrentScreenContent(content);
         setCurrentContentTime(time);
 
+        // controller handle
+        if (!isAutoCloseControllers)
+            setIsAutoCloseControllers(true);
+
         // prepare for next frame
-        setCurrentVisualFrameIndex(prev => prev + 1);
+        setCurrentScreenFrameIndex(prev => prev + 1);
 
         // update skip direction
         setFrameSkipDirection({
-            left: currentVisualFrameIndex > 0,
-            right: currentVisualFrameIndex < visualFrames.length - 1
+            left: currentScreenFrameIndex > 0,
+            right: currentScreenFrameIndex < visualFrames.length - 1
         });
-    }, [visualFrames, currentFrameTimeLeft, isPaused, currentVisualFrameIndex]);
+    }, [visualFrames, currentFrameTimeLeft, isPaused, currentScreenFrameIndex]);
 
     // frame timer countdown
     useEffect(() => {
         if (currentFrameTimeLeft <= 0) return;
         const interval = setInterval(() => {
+            if (currentFrameTimeLeft === 2 && !isEndStage) setCurrentFramePosition({ x: -1, y: -1 });
             setCurrentFrameTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
         }, 1000);
         return () => clearInterval(interval);
     }, [currentFrameTimeLeft]);
 
+    // update the end stage status
+    useEffect(() => {
+        if (currentScreenContent?.stage === "SUMMARY") {
+            setIsEndStage(true);
+        }
+    }, [currentScreenContent]);
+
     // auto pause at SUMMARY end
     useEffect(() => {
         if (!currentScreenContent) return;
-        if (currentScreenContent.stage === 'SUMMARY' && currentFrameTimeLeft === 0) {
+        if (isEndStage && currentFrameTimeLeft === 0) {
+            setIsReplay(true);
             setIsPaused(true);
+            setIsAutoCloseControllers(false);
+            setIsHover(true);
+        } else {
+            setIsReplay(false);
         }
     }, [currentScreenContent, currentFrameTimeLeft]);
 
@@ -295,16 +314,19 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
     };
 
     const handleReplay = () => {
+        setScreenTimer(0);
         setCurrentScreenContent(null);
-        setCurrentVisualFrameIndex(0);
+        setCurrentScreenFrameIndex(0);
         setCurrentFramePosition({ x: 0, y: 0 });
         setCurrentFrameTimeLeft(0);
+        setIsEndStage(false);
+        setIsReplay(false);
         setIsPaused(false);
     };
 
     const handleFrameSkip = (direction: string) => {
         if (direction === 'left' && frameSkipDirection.left) {
-            setCurrentVisualFrameIndex(prev => (prev > 1 ? prev - 2 : 0));
+            setCurrentScreenFrameIndex(prev => (prev > 1 ? prev - 2 : 0));
             setCurrentFrameTimeLeft(0);
         }
         if (direction === 'right' && frameSkipDirection.right) {
@@ -334,60 +356,48 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                 draggable={false}
                 className={cn('bg-gray-800 text-white pointer-events-none select-none overflow-hidden', !isFullScreen && 'rounded-lg')}
             >
-                {currentScreenContent &&
-                    <Layer
-                        width={canvasProps.width}
-                        height={canvasProps.height}
-                    >
-                        <Html>
-                            <div
-                                style={{
-                                    width: "100%",
-                                    height: "100%",
-                                    padding: "20px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    overflowY: "auto",
-                                    overflowX: "hidden",
-                                    transition: "transform 0.5s cubic-bezier(0.4,0,0.2,1)",
-                                    transform: currentFramePosition.x === -1 && currentFramePosition.y === -1
-                                        ? "translateY(-110%)"
-                                        : "translateY(0)",
-                                    // wordBreak: "break-all",
-                                    whiteSpace: "pre-wrap"
-                                }}
+                <Layer
+                    width={canvasProps.width}
+                    height={canvasProps.height}
+                >
+                    <Html>
+                        {currentScreenContent &&
+                            <AutoScrollContent
+                                key={`${currentScreenContent.id}-${currentContentTime}-${currentScreenContent.type}`}
+                                canvasHeight={canvasProps.height}
+                                className='w-full h-full p-[20px] flex flex-start justify-center overflow-hidden whitespace-pre-wrap duration-600 transition-all'
+                                style={{ transform: currentFramePosition.y === -1 ? `translateY(-120%)` : `translateY(0)` }}
                             >
                                 {currentScreenContent?.type === 'text' &&
-                                    <TextContainer frame={currentScreenContent.content} time={currentContentTime} />
+                                    <TextContainer frame={currentScreenContent.content} time={currentContentTime} isPaused={isPaused} />
                                 }
                                 {currentScreenContent?.type === 'image' &&
-                                    <ImageContainer frame={currentScreenContent.content} time={currentContentTime} />
+                                    <ImageContainer frame={currentScreenContent.content} time={currentContentTime} isPaused={isPaused} />
                                 }
                                 {currentScreenContent?.type === 'code' &&
-                                    <CodeContainer frame={currentScreenContent.content} time={currentContentTime} />
+                                    <CodeContainer frame={currentScreenContent.content} time={currentContentTime} isPaused={isPaused} />
                                 }
                                 {currentScreenContent?.type === 'chart' &&
-                                    <ChartContainer frame={currentScreenContent.content} time={currentContentTime} />
+                                    <ChartContainer frame={currentScreenContent.content} time={currentContentTime} isPaused={isPaused} />
                                 }
                                 {currentScreenContent?.type === 'table' &&
-                                    <TextContainer frame={currentScreenContent.content} time={currentContentTime} />
+                                    <TextContainer frame={currentScreenContent.content} time={currentContentTime} isPaused={isPaused} />
                                 }
-                            </div>
-                        </Html>
-                    </Layer>
-                }
+                            </AutoScrollContent>
+                        }
+                    </Html>
+                </Layer>
             </Stage>
 
             {/* player controller */}
             <div className={cn('player-hover-backdrop absolute z-35 top-0 left-0 w-full h-full rounded-lg transition-all duration-300', (isHover || isBuffering) ? 'opacity-100' : 'opacity-0')}>
                 {!isBuffering &&
                     <div className='flex justify-center items-center w-full h-full gap-3'>
-                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame backward' disabled={frameSkipDirection.left} onClick={() => handleFrameSkip('left')}>
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame backward' disabled={!frameSkipDirection.left} onClick={() => handleFrameSkip('left')}>
                             <RotateCcw size={20} color='var(--text-light)' />
                         </Button>
-                        {isLectureEnded
-                            ? <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={handleReplay}>
+                        {isReplay
+                            ? <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={handleReplay} tooltip='Replay'>
                                 <Repeat size={30} fill='var(--text-light)' color='var(--text-light)' />
                             </Button>
                             : <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={() => setIsPaused(!isPaused)}>
@@ -397,7 +407,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                                 }
                             </Button>
                         }
-                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame forward' disabled={frameSkipDirection.right} onClick={() => handleFrameSkip('right')}>
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='1 frame forward' disabled={!frameSkipDirection.right} onClick={() => handleFrameSkip('right')}>
                             <RotateCw size={20} color='var(--text-light)' />
                         </Button>
                     </div>
@@ -448,6 +458,65 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
     )
 };
 
+// handle automatic scroll
+function AutoScrollContent({
+    children,
+    canvasHeight,
+    className,
+    style
+}: {
+    children: React.ReactNode;
+    canvasHeight: number;
+    className?: string;
+    style?: Record<string, any>
+}) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const innerRef = useRef<HTMLDivElement>(null);
+    const [translateY, setTranslateY] = useState(0);
+
+    useEffect(() => {
+        const el = innerRef.current;
+        if (!el) return;
+
+        const resizeObserver = new ResizeObserver(() => {
+            const contentHeight = el.scrollHeight;
+
+            if (contentHeight > canvasHeight) {
+                // Shift upward so bottom sits at ~60% of canvas
+                const offset = contentHeight - canvasHeight * 0.6;
+                setTranslateY(-offset);
+            } else {
+                setTranslateY(0);
+            }
+        });
+
+        resizeObserver.observe(el);
+        return () => resizeObserver.disconnect();
+    }, [canvasHeight]);
+
+    return (
+        <div
+            ref={containerRef}
+            className={className}
+            style={{
+                overflow: "hidden", // user can't scroll manually
+                position: "relative",
+                ...(style || {})
+            }}
+        >
+            <div
+                ref={innerRef}
+                style={{
+                    transform: `translateY(${translateY}px)`,
+                    transition: "transform 0.3s ease-out",
+                }}
+            >
+                {children}
+            </div>
+        </div>
+    );
+}
+
 // create chunks for a markdown block
 function createChunks(input: string, chunkSize: number = 200): string[] {
     const chunks: string[] = [];
@@ -475,8 +544,9 @@ function createChunks(input: string, chunkSize: number = 200): string[] {
 };
 
 // text content writer
-const TextWriter = ({ text, time }: { text: string, time: number }) => {
+const TextWriter = ({ text, time, isPaused }: { text: string, time: number, isPaused: boolean }) => {
     const chunks = createChunks(text);
+
     const totalChars = chunks.join("").length;
 
     const [typedChunks, setTypedChunks] = useState<string[]>([]); // finalized chunks
@@ -485,7 +555,7 @@ const TextWriter = ({ text, time }: { text: string, time: number }) => {
     const [charIndex, setCharIndex] = useState(0);
 
     useEffect(() => {
-        if (chunkIndex >= chunks.length) return;
+        if (chunkIndex >= chunks.length || isPaused) return;
 
         if (charIndex < chunks[chunkIndex].length) {
             const currentChar = chunks[chunkIndex][charIndex];
@@ -518,7 +588,7 @@ const TextWriter = ({ text, time }: { text: string, time: number }) => {
             }, 150);
             return () => clearTimeout(timeout);
         }
-    }, [charIndex, chunkIndex, chunks, time, totalChars, currentChunk]);
+    }, [charIndex, chunkIndex, chunks, time, totalChars, currentChunk, isPaused]);
 
     return (
         <div className="whitespace-pre-wrap">
@@ -593,20 +663,21 @@ const markdownComponents = {
 };
 
 // text box
-const TextContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
+const TextContainer = ({ frame, time, isPaused }: { frame: Record<string, any>, time: number, isPaused: boolean }) => {
+
     return (
         <div className='max-w-80%'>
-            <TextWriter text={frame.data} time={time} />
+            <TextWriter text={frame?.data} time={time} isPaused={isPaused} />
         </div>
     )
 };
 
 // image box
-const ImageContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
+const ImageContainer = ({ frame, time, isPaused }: { frame: Record<string, any>, time: number, isPaused: boolean }) => {
     return (
         <div className='max-w-[80%] max-h[60%] min-w-[60%] '>
             {frame?.data && <div className='mb-3'>
-                <TextWriter text={frame.data} time={time} />
+                <TextWriter text={frame.data} time={time} isPaused={isPaused} />
             </div>}
             <img src={frame.image} alt='Loading image' className='w-full max-h-full'></img>
         </div>
@@ -614,7 +685,7 @@ const ImageContainer = ({ frame, time }: { frame: Record<string, any>, time: num
 };
 
 // code block
-const CodeContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
+const CodeContainer = ({ frame, time, isPaused }: { frame: Record<string, any>, time: number, isPaused: boolean }) => {
     // process chunks and create a writing effect
     const chunks = createChunks(frame.data, 300);
     const [displayedText, setDisplayedText] = useState("");
@@ -622,7 +693,7 @@ const CodeContainer = ({ frame, time }: { frame: Record<string, any>, time: numb
     const [charIndex, setCharIndex] = useState(0);
 
     useEffect(() => {
-        if (chunkIndex >= chunks.length) return; // stop when all chunks are done
+        if (chunkIndex >= chunks.length || isPaused) return; // stop when all chunks are done
 
         if (charIndex < chunks[chunkIndex].length) {
             // keep typing current chunk
@@ -674,12 +745,12 @@ const CodeContainer = ({ frame, time }: { frame: Record<string, any>, time: numb
 };
 
 // chart block
-const ChartContainer = ({ frame, time }: { frame: Record<string, any>, time: number }) => {
+const ChartContainer = ({ frame, time, isPaused }: { frame: Record<string, any>, time: number, isPaused: boolean }) => {
     const chartType = frame.chartType;
     return (
         <div>
             <div className='mb-3'>
-                <TextWriter text={frame.data} time={time} />
+                <TextWriter text={frame.data} time={time} isPaused={isPaused} />
             </div>
             <div>
                 {chartType === 'line' &&

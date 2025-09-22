@@ -100,7 +100,7 @@ You are provided the following:
     - Start with "INTRO"
     - Continue with "TOPIC"
     - End with "SUMMARY" when you think the topic is complete and the ALL_FRAME meets the TIME_LIMIT.
-- Avoid repeating content already in COVERED_TOPICS.
+- Do not repeat content already in DISPLAYED_FRAMES.
 - Ensure content is clear and understandable for the given **LEVEL**.
 - For "SUMMARY": generate a single frame that concludes the lesson with bullet points, key takeaways, or a visual wrap-up.
 - Don't use any highlights in INTRO stage and SUMMARY stage.
@@ -108,6 +108,8 @@ You are provided the following:
 - Use only text frames in INTRO and SUMMARY stage.
 - Use different types of frames to explain topic according to the DISPLAYED_FRAMES
 - The data inside the content object must follow the valid JSON structure.
+- Use proper time in *positionTimeLine*. There will only one object in this array. And time in this object is the time till which the frame should display. This time should be set according to the length of the content. This can be longer but should not be shorter than the content.
+- Generate exactly 6 frames for a whole lecture. Do not generate repeating frames. So frame_6 should be SUMMARY stage.
 
 
 ## OUTPUT FORMAT
@@ -169,11 +171,11 @@ JSON Format:
 
 ## INSTRUCTIONS
 Now generate:
-- A single newFrame object with relevant content and positioning
+- A single newFrame object with relevant content folloing the strict rules
 
 **Strictly Provide the Output in a valid JSON format
 **A frame will contain only one positionTimeline object
-**Generate maximum 3 frames for a lecture so the frame_3 must be SUMMARY.
+**Generate maximum 6 frames for a lecture so the frame_6 must be SUMMARY.
 
 Use the provided values ->
 COURSE_TITLE : {courseTitle}
@@ -233,7 +235,7 @@ LANGUAGE: {language}
 // Create a prompt template for generating lectures
 const lecturePromptTemplate = ChatPromptTemplate.fromMessages([
   ["system", JSON.stringify(LECTURE_SYSTEM_PROMPT)],
-  ["user", "Generate a lecture frame based on the provided context and update the visible frames positioning."],
+  ["user", "Generate a lecture frame based on the provided context following the strict rules."],
 ]);
 
 // Create a prompt template for generating lecture audio
