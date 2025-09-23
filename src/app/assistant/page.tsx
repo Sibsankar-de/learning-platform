@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useContext } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX } from "lucide-react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
@@ -12,6 +12,7 @@ import axios from "axios";
 import AuthContext from "@/contexts/authcontext";
 import { Loader } from "@/components/ui/loader";
 import AssistantRoomContext from "@/contexts/assistantRoomContext";
+import { DropDown } from "@/components/ui/dropDown";
 
 const mockData = {
   "course_title": "Machine Learning for Absolute Beginners",
@@ -252,6 +253,7 @@ export default function AssistantPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
+  const mode = searchParams.get('mode');
   const roomIdParam = searchParams.get('room');
 
   // fetch user
@@ -261,16 +263,27 @@ export default function AssistantPage() {
 
   // tab type
   const [tab, setTab] = useState('');
+  const [createMode, setCreateMode] = useState('');
   const [roomId, setRoomId] = useState('');
 
   useEffect(() => {
     if (!tabParam)
       setTab('assistant');
-    else
+    else if (tabParam === 'create' && !mode) {
       setTab(tabParam);
+      setCreateMode('course');
+    }
+    else {
+      setTab(tabParam);
+      if (mode)
+        setCreateMode(mode);
+      else {
+        setCreateMode('')
+      }
+    }
 
     if (roomIdParam !== null) setRoomId(roomIdParam)
-  }, [tabParam, roomIdParam]);
+  }, [tabParam, roomIdParam, mode]);
 
   // add params to url without re-renders
   const addParam = (key: string, value: string) => {
@@ -281,6 +294,16 @@ export default function AssistantPage() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
+  // handle create dropdown
+  const [isCreateDropdownOpen, setIsCreateDropDownOpen] = useState(false);
+  const handleCreateNav = (opt: string) => {
+    setCreateMode(opt);
+    router.push(`/assistant?tab=create&mode=${opt}`);
+    setIsCreateDropDownOpen(false);
+  }
+
+
+  // handle messages and room
   const [messages, setMessages] = useState<Record<string, any>[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -367,7 +390,7 @@ export default function AssistantPage() {
     setIsTyping(true);
     setInputValue("");
     // handle functions based on tab
-    if (tab === 'course') {
+    if (tab === 'create') {
       await handleCourseCreateResponse(prompt);
     };
 
@@ -448,7 +471,7 @@ export default function AssistantPage() {
               return (
                 <React.Fragment key={index}>
                   {message?.isAIResponse
-                    ? tab === 'course'
+                    ? tab === 'create'
                       ? <CourseAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} isContinue={isContinue} />
                       : <ChatBubble data={message} />
                     : <ChatBubble data={message} />
@@ -483,20 +506,48 @@ export default function AssistantPage() {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyDown={handleKeyPress}
-                    placeholder={tab === "course" ? "Type to start learning from today" : "Ask me anything about your courses..."}
+                    placeholder={tab === "create" ? "Generate your learning path" : "Ask me anything about your courses..."}
                     className="w-full resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 bg-transparent leading-relaxed"
                     disabled={isTyping}
                   />
 
                   {/* Action Buttons */}
                   <div className="flex items-center gap-1 mt-1 flex-wrap">
+                    <div>
+                      {/* Create drop down */}
+                      <div className="flex items-end">
+                        <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
+                          <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
+                            <span><Book size={15} /></span>
+                            <span>Course</span>
+                          </Button>
+                          <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
+                            <span><BookOpenText size={15} /></span>
+                            <span>Lecture</span>
+                          </Button>
+                          <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
+                            <span><NotebookText size={15} /></span>
+                            <span>Test series</span>
+                          </Button>
+                        </DropDown>
+                      </div>
+                      <button
+                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', mode && '!w-fit px-3')}
+                        data-tooltip-id="assistant-tooltip"
+                        data-tooltip-content={'Create new learning path'}
+                        onClick={() => setIsCreateDropDownOpen(!isCreateDropdownOpen)}
+                      >
+                        <Plus className="w-5 h-5 sm:w-5 sm:h-5" />
+                        {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
+                      </button>
+                    </div>
                     <button
-                      className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'course' && 'bg-primary/20')}
+                      className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'notebook' && 'bg-primary/20')}
                       data-tooltip-id="assistant-tooltip"
-                      data-tooltip-content={'New course'}
-                      onClick={() => tab !== 'course' && router.push('/assistant?tab=course')}
+                      data-tooltip-content={'Discussion notebook'}
+                      onClick={() => router.push('/notebook')}
                     >
-                      <Plus className="w-5 h-5 sm:w-5 sm:h-5" />
+                      <NotebookPen className="w-5 h-5 sm:w-5 sm:h-5" />
                     </button>
                     <button
                       className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'assistant' && 'bg-primary/20')}

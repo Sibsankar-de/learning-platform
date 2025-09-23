@@ -157,10 +157,10 @@ export default function Home() {
               <div className="flex items-center">
                 <span>Next</span>
                 <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
-                <span>Next topic title</span>
+                <span>Modules in python</span>
               </div>
               <Dot />
-              <span>65% Complete</span>
+              <span>10% Complete</span>
             </div>
 
           </div>
@@ -168,9 +168,9 @@ export default function Home() {
         {/* Your courses and add new btn */}
         <div className="flex items-center justify-between ">
           <h3 className="text-xl">Your Courses</h3>
-          <Button variant="outline" onClick={() => router.push('/assistant?tab=course')}>
+          <Button variant="outline" onClick={() => router.push('/assistant?tab=create&mode=course')}>
             <Plus size={15} />
-            <span > Start new course</span>
+            <span >Start new course</span>
           </Button>
         </div>
         <div>

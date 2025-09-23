@@ -29,7 +29,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
     const quizKey = params.quizKey;
 
     // sidebar handler
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(window.innerWidth < 1024);
 
     const { courseData, currentContent, progress, courseMap } = useContext(CourseContext)!;
 

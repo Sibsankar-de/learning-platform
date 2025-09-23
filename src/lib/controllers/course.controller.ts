@@ -278,7 +278,8 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
     room = await ChatRoom.create({
       userId,
       title: courseMap.course_title,
-      roomType: 'course'
+      roomType: 'create',
+      createType: 'course'
     });
   }
 
@@ -392,8 +393,8 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
 
   // update course generation room
   await ChatRoom.findByIdAndUpdate(roomId, {
-    isCourseActive: true,
-    activeCourseId: course._id
+    isCreateActive: true,
+    activeCreateId: course._id
   },
     { new: true }
   );

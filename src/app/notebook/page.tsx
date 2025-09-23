@@ -4,17 +4,17 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/input';
 
-import NotePopover from "../../components/ui/NotePopover"; 
+import NotePopover from "../../components/ui/NotePopover";
 import { Badge } from '../../components/ui/badge';
 import { Card } from '../../components/ui/card';
 import ColorPopover from '../../components/ui/ColorPopover';
-import { 
-  Pen, 
-  Eraser, 
-  Mic, 
-  Type, 
-  Save, 
-  Info, 
+import {
+  Pen,
+  Eraser,
+  Mic,
+  Type,
+  Save,
+  Info,
   Circle,
   Square,
   Minus,
@@ -92,7 +92,7 @@ export default function BlackboardPage() {
 
   // Color palette
   const colors = [
-    '#ffffff', '#ff6b6b', '#4ecdc4', '#45b7d1', 
+    '#ffffff', '#ff6b6b', '#4ecdc4', '#45b7d1',
     '#96ceb4', '#ffeaa7', '#dda0dd', '#98d8c8',
     '#f7dc6f', '#bb8fce', '#85c1e9', '#f8c471'
   ];
@@ -121,21 +121,21 @@ export default function BlackboardPage() {
 
     canvas.width = canvasSize.width;
     canvas.height = canvasSize.height;
-    
+
     redrawCanvas();
   }, [canvasSize, drawingPaths, textBoxes]);
 
   // Calculate bounding box for drawing paths
   const calculateBoundingBox = (points: { x: number; y: number }[]) => {
     if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
-    
+
     const xs = points.map(p => p.x);
     const ys = points.map(p => p.y);
     const minX = Math.min(...xs);
     const maxX = Math.max(...xs);
     const minY = Math.min(...ys);
     const maxY = Math.max(...ys);
-    
+
     return {
       x: minX - 10, // Add padding
       y: minY - 10,
@@ -188,7 +188,7 @@ export default function BlackboardPage() {
           path.boundingBox.width,
           path.boundingBox.height
         );
-        
+
         // Draw corner handles
         const handleSize = 8;
         const corners = [
@@ -197,7 +197,7 @@ export default function BlackboardPage() {
           { x: path.boundingBox.x, y: path.boundingBox.y + path.boundingBox.height },
           { x: path.boundingBox.x + path.boundingBox.width, y: path.boundingBox.y + path.boundingBox.height }
         ];
-        
+
         ctx.fillStyle = '#4ecdc4';
         corners.forEach(corner => {
           ctx.fillRect(
@@ -215,7 +215,7 @@ export default function BlackboardPage() {
     ctx.setLineDash([]);
   };
 
- // Get mouse or touch position
+  // Get mouse or touch position
   const getPos = (
     e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
   ) => {
@@ -239,10 +239,10 @@ export default function BlackboardPage() {
 
   // Check if point is inside bounding box
   const isPointInBoundingBox = (point: { x: number; y: number }, box: { x: number; y: number; width: number; height: number }) => {
-    return point.x >= box.x && 
-           point.x <= box.x + box.width && 
-           point.y >= box.y && 
-           point.y <= box.y + box.height;
+    return point.x >= box.x &&
+      point.x <= box.x + box.width &&
+      point.y >= box.y &&
+      point.y <= box.y + box.height;
   };
 
   // Find element at position
@@ -252,7 +252,7 @@ export default function BlackboardPage() {
       const textBox = textBoxes[i];
       const textWidth = textBox.width || 100;
       const textHeight = textBox.height || 20;
-      
+
       if (isPointInBoundingBox(pos, {
         x: textBox.x,
         y: textBox.y,
@@ -274,197 +274,197 @@ export default function BlackboardPage() {
     return null;
   };
 
-// ✅ Updated startDrawing (works on mobile + laptop)
-const startDrawing = (
-  e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
-) => {
-  e.preventDefault(); // prevent scroll on touch
-  const pos = getPos(e);
+  // ✅ Updated startDrawing (works on mobile + laptop)
+  const startDrawing = (
+    e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+  ) => {
+    e.preventDefault(); // prevent scroll on touch
+    const pos = getPos(e);
 
-  if (currentTool === "select") {
-    // Clear all selections
-    clearAllSelections();
+    if (currentTool === "select") {
+      // Clear all selections
+      clearAllSelections();
 
-    const element = findElementAtPosition(pos);
+      const element = findElementAtPosition(pos);
 
-    if (element) {
-      if (element.type === "text") {
-        setTextBoxes(prev =>
-          prev.map(box => ({
-            ...box,
-            isSelected: box.id === element.id,
-          }))
-        );
+      if (element) {
+        if (element.type === "text") {
+          setTextBoxes(prev =>
+            prev.map(box => ({
+              ...box,
+              isSelected: box.id === element.id,
+            }))
+          );
 
-        const selectedTextBox = textBoxes.find(box => box.id === element.id);
-        if (selectedTextBox) {
-          setDragState({
-            isDragging: true,
-            dragStartPos: pos,
-            selectedElementId: element.id,
-            elementType: "text",
-            initialElementPos: { x: selectedTextBox.x, y: selectedTextBox.y },
-          });
-        }
-      } else if (element.type === "drawing") {
-        setDrawingPaths(prev =>
-          prev.map(path => ({
-            ...path,
-            isSelected: path.id === element.id,
-            boundingBox:
-              path.id === element.id
-                ? calculateBoundingBox(path.points)
-                : path.boundingBox,
-          }))
-        );
+          const selectedTextBox = textBoxes.find(box => box.id === element.id);
+          if (selectedTextBox) {
+            setDragState({
+              isDragging: true,
+              dragStartPos: pos,
+              selectedElementId: element.id,
+              elementType: "text",
+              initialElementPos: { x: selectedTextBox.x, y: selectedTextBox.y },
+            });
+          }
+        } else if (element.type === "drawing") {
+          setDrawingPaths(prev =>
+            prev.map(path => ({
+              ...path,
+              isSelected: path.id === element.id,
+              boundingBox:
+                path.id === element.id
+                  ? calculateBoundingBox(path.points)
+                  : path.boundingBox,
+            }))
+          );
 
-        const selectedPath = drawingPaths.find(path => path.id === element.id);
-        if (selectedPath && selectedPath.boundingBox) {
-          setDragState({
-            isDragging: true,
-            dragStartPos: pos,
-            selectedElementId: element.id,
-            elementType: "drawing",
-            initialElementPos: {
-              x: selectedPath.boundingBox.x,
-              y: selectedPath.boundingBox.y,
-            },
-          });
+          const selectedPath = drawingPaths.find(path => path.id === element.id);
+          if (selectedPath && selectedPath.boundingBox) {
+            setDragState({
+              isDragging: true,
+              dragStartPos: pos,
+              selectedElementId: element.id,
+              elementType: "drawing",
+              initialElementPos: {
+                x: selectedPath.boundingBox.x,
+                y: selectedPath.boundingBox.y,
+              },
+            });
+          }
         }
       }
+      return;
     }
-    return;
-  }
 
-  if (currentTool === "text") {
-    handleTextClick(e);
-    return;
-  }
+    if (currentTool === "text") {
+      handleTextClick(e);
+      return;
+    }
 
-  if (currentTool !== "pen" && currentTool !== "eraser") return;
+    if (currentTool !== "pen" && currentTool !== "eraser") return;
 
-  setIsDrawing(true);
+    setIsDrawing(true);
 
-  const newPath: DrawingPath = {
-    id: Date.now().toString(),
-    points: [pos],
-    color: currentTool === "eraser" ? "#000000" : strokeColor,
-    strokeWidth: currentTool === "eraser" ? strokeWidth * 2 : strokeWidth,
-    strokeStyle,
-    tool: currentTool,
-    isSelected: false,
+    const newPath: DrawingPath = {
+      id: Date.now().toString(),
+      points: [pos],
+      color: currentTool === "eraser" ? "#000000" : strokeColor,
+      strokeWidth: currentTool === "eraser" ? strokeWidth * 2 : strokeWidth,
+      strokeStyle,
+      tool: currentTool,
+      isSelected: false,
+    };
+
+    setCurrentPath(newPath);
   };
 
-  setCurrentPath(newPath);
-};
+  const draw = (
+    e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+  ) => {
+    e.preventDefault(); // ✅ Prevent scrolling/zooming on mobile
+    const pos = getPos(e); // ✅ Works for both mouse & touch
 
- const draw = (
-  e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
-) => {
-  e.preventDefault(); // ✅ Prevent scrolling/zooming on mobile
-  const pos = getPos(e); // ✅ Works for both mouse & touch
+    // ✅ Handle dragging of selected elements
+    if (
+      currentTool === "select" &&
+      dragState.isDragging &&
+      dragState.selectedElementId
+    ) {
+      const deltaX = pos.x - dragState.dragStartPos.x;
+      const deltaY = pos.y - dragState.dragStartPos.y;
 
-  // ✅ Handle dragging of selected elements
-  if (
-    currentTool === "select" &&
-    dragState.isDragging &&
-    dragState.selectedElementId
-  ) {
-    const deltaX = pos.x - dragState.dragStartPos.x;
-    const deltaY = pos.y - dragState.dragStartPos.y;
-
-    if (dragState.elementType === "text") {
-      setTextBoxes(prev =>
-        prev.map(box =>
-          box.id === dragState.selectedElementId
-            ? {
+      if (dragState.elementType === "text") {
+        setTextBoxes(prev =>
+          prev.map(box =>
+            box.id === dragState.selectedElementId
+              ? {
                 ...box,
                 x: dragState.initialElementPos.x + deltaX,
                 y: dragState.initialElementPos.y + deltaY,
               }
-            : box
-        )
-      );
-    } else if (dragState.elementType === "drawing") {
-      setDrawingPaths(prev =>
-        prev.map(path => {
-          if (path.id === dragState.selectedElementId) {
-            const newPoints = path.points.map(point => ({
-              x: point.x + deltaX,
-              y: point.y + deltaY,
-            }));
-            const newBoundingBox = calculateBoundingBox(newPoints);
+              : box
+          )
+        );
+      } else if (dragState.elementType === "drawing") {
+        setDrawingPaths(prev =>
+          prev.map(path => {
+            if (path.id === dragState.selectedElementId) {
+              const newPoints = path.points.map(point => ({
+                x: point.x + deltaX,
+                y: point.y + deltaY,
+              }));
+              const newBoundingBox = calculateBoundingBox(newPoints);
 
-            return {
-              ...path,
-              points: newPoints,
-              boundingBox: newBoundingBox,
-            };
-          }
-          return path;
-        })
-      );
+              return {
+                ...path,
+                points: newPoints,
+                boundingBox: newBoundingBox,
+              };
+            }
+            return path;
+          })
+        );
+      }
+      return;
     }
-    return;
-  }
 
-  // ✅ Handle free drawing / erasing
-  if (!isDrawing || !currentPath) return;
+    // ✅ Handle free drawing / erasing
+    if (!isDrawing || !currentPath) return;
 
-  const updatedPath = {
-    ...currentPath,
-    points: [...currentPath.points, pos],
+    const updatedPath = {
+      ...currentPath,
+      points: [...currentPath.points, pos],
+    };
+
+    setCurrentPath(updatedPath);
+
+    // Draw in real-time
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!ctx) return;
+
+    ctx.strokeStyle = updatedPath.color;
+    ctx.lineWidth = updatedPath.strokeWidth;
+    ctx.lineCap = "round"; // ✅ makes strokes smoother
+    ctx.lineJoin = "round";
+    ctx.globalCompositeOperation =
+      updatedPath.tool === "eraser" ? "destination-out" : "source-over";
+
+    if (updatedPath.points.length >= 2) {
+      const prevPoint = updatedPath.points[updatedPath.points.length - 2];
+      ctx.beginPath();
+      ctx.moveTo(prevPoint.x, prevPoint.y);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
   };
 
-  setCurrentPath(updatedPath);
 
-  // Draw in real-time
-  const canvas = canvasRef.current;
-  const ctx = canvas?.getContext("2d");
-  if (!ctx) return;
+  const stopDrawing = (
+    e?: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+  ) => {
+    if (e) e.preventDefault(); // ✅ Prevent unwanted scrolling on touch
 
-  ctx.strokeStyle = updatedPath.color;
-  ctx.lineWidth = updatedPath.strokeWidth;
-  ctx.lineCap = "round"; // ✅ makes strokes smoother
-  ctx.lineJoin = "round";
-  ctx.globalCompositeOperation =
-    updatedPath.tool === "eraser" ? "destination-out" : "source-over";
+    // ✅ If in select mode and dragging → stop drag
+    if (currentTool === "select" && dragState.isDragging) {
+      setDragState(prev => ({ ...prev, isDragging: false }));
+      setLastModified(new Date());
+      return;
+    }
 
-  if (updatedPath.points.length >= 2) {
-    const prevPoint = updatedPath.points[updatedPath.points.length - 2];
-    ctx.beginPath();
-    ctx.moveTo(prevPoint.x, prevPoint.y);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
-  }
-};
+    // ✅ If not actively drawing → do nothing
+    if (!isDrawing || !currentPath) return;
 
-
-const stopDrawing = (
-  e?: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
-) => {
-  if (e) e.preventDefault(); // ✅ Prevent unwanted scrolling on touch
-
-  // ✅ If in select mode and dragging → stop drag
-  if (currentTool === "select" && dragState.isDragging) {
-    setDragState(prev => ({ ...prev, isDragging: false }));
+    // ✅ Finalize drawing
+    setIsDrawing(false);
+    const pathWithBoundingBox = {
+      ...currentPath,
+      boundingBox: calculateBoundingBox(currentPath.points),
+    };
+    setDrawingPaths(prev => [...prev, pathWithBoundingBox]);
+    setCurrentPath(null);
     setLastModified(new Date());
-    return;
-  }
-
-  // ✅ If not actively drawing → do nothing
-  if (!isDrawing || !currentPath) return;
-
-  // ✅ Finalize drawing
-  setIsDrawing(false);
-  const pathWithBoundingBox = {
-    ...currentPath,
-    boundingBox: calculateBoundingBox(currentPath.points),
   };
-  setDrawingPaths(prev => [...prev, pathWithBoundingBox]);
-  setCurrentPath(null);
-  setLastModified(new Date());
-};
 
 
   const clearAllSelections = () => {
@@ -473,9 +473,9 @@ const stopDrawing = (
   };
 
   const handleTextClick = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
-) => {
-  e.preventDefault(); // Prevent scrolling on touch
-  const pos = getPos(e);
+  ) => {
+    e.preventDefault(); // Prevent scrolling on touch
+    const pos = getPos(e);
     const newTextBox: TextBox = {
       id: Date.now().toString(),
       x: pos.x,
@@ -488,14 +488,14 @@ const stopDrawing = (
       width: 100,
       height: 20
     };
-    
+
     setTextBoxes(prev => [...prev, newTextBox]);
     setLastModified(new Date());
   };
 
   const updateTextBox = (id: string, updates: Partial<TextBox>) => {
-    setTextBoxes(prev => 
-      prev.map(box => 
+    setTextBoxes(prev =>
+      prev.map(box =>
         box.id === id ? { ...box, ...updates } : box
       )
     );
@@ -537,7 +537,7 @@ const stopDrawing = (
       // Start recording
       setIsRecording(true);
       console.log('Recording started');
-      
+
       // Simulate recording for demo
       setTimeout(() => {
         setIsRecording(false);
@@ -579,7 +579,7 @@ const stopDrawing = (
   const downloadCanvas = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    
+
     const link = document.createElement('a');
     link.download = `${noteName.replace(/\s+/g, '_')}.png`;
     link.href = canvas.toDataURL();
@@ -592,52 +592,52 @@ const stopDrawing = (
       <div className="absolute inset-0 blackboard-grid opacity-30" />
 
       {/* Header */}
-     <div className="relative z-10 flex items-center justify-between p-4 bg-gray-800/80 backdrop-blur-sm border-b border-gray-700">
-  {/* Left section */}
-  <div className="flex items-center gap-4">
-    <div className="flex items-center gap-2">
-      {/* Notebook icon */}
-      <div className="w-10 h-10 sm:w-6 sm:h-6 bg-primary rounded-sm flex items-center justify-center">
-        <span className="text-xs font-bold text-white">
-          <Notebook className="w-6 h-6 sm:w-4 sm:h-4 " />
-        </span>
+      <div className="relative z-10 flex items-center justify-between p-4 bg-gray-800/80 backdrop-blur-sm border-b border-gray-700">
+        {/* Left section */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            {/* Notebook icon */}
+            <div className="w-10 h-10 sm:w-6 sm:h-6 bg-primary rounded-sm flex items-center justify-center">
+              <span className="text-xs font-bold text-white">
+                <Notebook className="w-6 h-6 sm:w-4 sm:h-4 " />
+              </span>
+            </div>
+
+            {/* "NoteBook" text - hide on small screens */}
+            <span className="text-white font-medium hidden sm:inline">NoteBook</span>
+          </div>
+
+          {/* Input field */}
+          <Input
+            value={noteName}
+            onChange={(value: string) => setNoteName(value)}
+            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 min-w-[200px] sm:min-w-[200px]"
+            placeholder="Enter note name..."
+          />
+        </div>
+
+        {/* Right section */}
+        <div className="flex items-center gap-2">
+          <Button onClick={saveNote} className="bg-primary hover:bg-primary/90 flex-row items-center justify-center">
+            <Save className="w-6 h-6 rounded-full sm:w-4 sm:h-4 sm:mr-2" />
+            <span className="font-medium hidden sm:inline">Save</span>
+          </Button>
+
+          {/* NotePopover - hide on small screens */}
+          <div className="hidden sm:block">
+            <NotePopover
+              noteName={noteName}
+              lastModified={lastModified}
+              drawingPaths={drawingPaths}
+              textBoxes={textBoxes}
+            />
+          </div>
+        </div>
       </div>
-      
-      {/* "NoteBook" text - hide on small screens */}
-      <span className="text-white font-medium hidden sm:inline">NoteBook</span>
-    </div>
-
-    {/* Input field */}
-    <Input
-      value={noteName}
-      onChange={(value: string) => setNoteName(value)}
-      className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 min-w-[200px] sm:min-w-[200px]"
-      placeholder="Enter note name..."
-    />
-  </div>
-
-  {/* Right section */}
-  <div className="flex items-center gap-2">
-    <Button onClick={saveNote} className="bg-primary hover:bg-primary/90 flex-row items-center justify-center">
-      <Save className="w-6 h-6 rounded-full sm:w-4 sm:h-4 sm:mr-2" />
-      <span className="font-medium hidden sm:inline">Save</span>
-    </Button>
-
-    {/* NotePopover - hide on small screens */}
-    <div className="hidden sm:block">
-      <NotePopover 
-        noteName={noteName} 
-        lastModified={lastModified} 
-        drawingPaths={drawingPaths} 
-        textBoxes={textBoxes} 
-      />
-    </div>
-  </div>
-</div>
 
 
       {/* Main Canvas Area */}
-      <div 
+      <div
         ref={containerRef}
         className="relative flex-1 w-full
     h-[calc(100vh-210px)]   /* default desktop */
@@ -645,24 +645,23 @@ const stopDrawing = (
     sm:h-[calc(100vh-150px)] /* phone */
     min-h-[60vh] max-h-screen
     p-4 sm:p-6"
-        
+
       >
         <canvas
           ref={canvasRef}
-          className={`absolute inset-0 touch-none ${
-            currentTool === 'select' ? 'canvas-select' :
-            currentTool === 'pen' ? 'canvas-pen' : 
-            currentTool === 'eraser' ? 'canvas-eraser' :
-            currentTool === 'text' ? 'canvas-text' :
-            'canvas-select'
-          }`}
-            onMouseDown={startDrawing}
-  onMouseMove={draw}
-  onMouseUp={stopDrawing}
-  onMouseLeave={stopDrawing}
-  onTouchStart={startDrawing}
-  onTouchMove={draw}
-  onTouchEnd={stopDrawing}
+          className={`absolute inset-0 touch-none ${currentTool === 'select' ? 'canvas-select' :
+            currentTool === 'pen' ? 'canvas-pen' :
+              currentTool === 'eraser' ? 'canvas-eraser' :
+                currentTool === 'text' ? 'canvas-text' :
+                  'canvas-select'
+            }`}
+          onMouseDown={startDrawing}
+          onMouseMove={draw}
+          onMouseUp={stopDrawing}
+          onMouseLeave={stopDrawing}
+          onTouchStart={startDrawing}
+          onTouchMove={draw}
+          onTouchEnd={stopDrawing}
 
         />
 
@@ -670,9 +669,8 @@ const stopDrawing = (
         {textBoxes.map((textBox) => (
           <div
             key={textBox.id}
-            className={`absolute border-2 ${
-              textBox.isSelected ? 'border-cyan-400 border-dashed' : 'border-transparent'
-            }`}
+            className={`absolute border-2 ${textBox.isSelected ? 'border-cyan-400 border-dashed' : 'border-transparent'
+              }`}
             style={{
               left: textBox.x,
               top: textBox.y,
@@ -720,179 +718,178 @@ const stopDrawing = (
 
       {/* Bottom Toolbar */}
       <div className=" z-10 p-3 md:p-6.5 lg:p-6.5">
-  {/* Desktop Toolbar */}
-  <div className="hidden absolute
+        {/* Desktop Toolbar */}
+        <div className="hidden absolute
     bottom-12 left-1/4 
     lg:bottom-12 lg:left-1/4  
     md:bottom-20 md:left-1/2  
     md:flex items-center justify-center">
-    <Card className="bg-gray-900/80 border-gray-700 p-2">
-      <div className="flex items-center gap-1">
-        {/* Selection Tool */}
-        <Button
-          variant={currentTool === 'select' ? 'none' : 'ghost'}
-          onClick={() => setCurrentTool('select')}
-          className={currentTool === 'select' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
-        >
-          <MousePointer className="w-4 h-4" />
-        </Button>
+          <Card className="bg-gray-900/80 border-gray-700 p-2">
+            <div className="flex items-center gap-1">
+              {/* Selection Tool */}
+              <Button
+                variant={currentTool === 'select' ? 'none' : 'outline'}
+                onClick={() => setCurrentTool('select')}
+                className={currentTool === 'select' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
+              >
+                <MousePointer className="w-4 h-4" />
+              </Button>
 
-        <div className="w-px h-6 bg-gray-600 mx-2" />
+              <div className="w-px h-6 bg-gray-600 mx-2" />
 
-        {/* Drawing Tools */}
-        <Button
-          variant={currentTool === 'pen' ? 'none' : 'ghost'}
-          onClick={() => setCurrentTool('pen')}
-          className={currentTool === 'pen' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
-        >
-          <Pen className="w-4 h-4" />
-        </Button>
-        
-        <Button
-          variant={currentTool === 'eraser' ? 'none' : 'ghost'}
-          onClick={() => setCurrentTool('eraser')}
-          className={currentTool === 'eraser' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
-        >
-          <Eraser className="w-4 h-4" />
-        </Button>
+              {/* Drawing Tools */}
+              <Button
+                variant={currentTool === 'pen' ? 'none' : 'outline'}
+                onClick={() => setCurrentTool('pen')}
+                className={currentTool === 'pen' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
+              >
+                <Pen className="w-4 h-4" />
+              </Button>
 
-        <div className="w-px h-6 bg-gray-600 mx-2" />
+              <Button
+                variant={currentTool === 'eraser' ? 'none' : 'outline'}
+                onClick={() => setCurrentTool('eraser')}
+                className={currentTool === 'eraser' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
+              >
+                <Eraser className="w-4 h-4" />
+              </Button>
 
-        {/* Text Tool */}
-        <Button
-          variant={currentTool === 'text' ? 'none' : 'ghost'}
-          onClick={() => setCurrentTool('text')}
-          className={currentTool === 'text' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
-        >
-          <Type className="w-4 h-4" />
-        </Button>
+              <div className="w-px h-6 bg-gray-600 mx-2" />
 
-        {/* Microphone Tool */}
-        <Button
-          variant={isRecording ? 'destructive' : 'ghost'}
-          onClick={handleMicrophoneClick}
-          className={isRecording ? 'bg-red-600 hover:bg-red-700' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
-        >
-          <Mic className="w-4 h-4" />
-        </Button>
+              {/* Text Tool */}
+              <Button
+                variant={currentTool === 'text' ? 'none' : 'outline'}
+                onClick={() => setCurrentTool('text')}
+                className={currentTool === 'text' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
+              >
+                <Type className="w-4 h-4" />
+              </Button>
 
-        <div className="w-px h-6 bg-gray-600 mx-2" />
+              {/* Microphone Tool */}
+              <Button
+                variant={isRecording ? 'destructive' : 'outline'}
+                onClick={handleMicrophoneClick}
+                className={isRecording ? 'bg-red-600 hover:bg-red-700' : 'text-gray-300 hover:text-white hover:bg-gray-700'}
+              >
+                <Mic className="w-4 h-4" />
+              </Button>
 
-        {/* Color Palette */}
-        <div className="flex items-center gap-1">
-          {colors.slice(0, 8).map((color) => (
-            <button
-              key={color}
-              onClick={() => setStrokeColor(color)}
-              className={`w-6 h-6 rounded-full border-2 transition-all ${
-                strokeColor === color ? 'border-white scale-110' : 'border-gray-600 hover:border-gray-400'
-              }`}
-              style={{ backgroundColor: color }}
-            />
-          ))}
+              <div className="w-px h-6 bg-gray-600 mx-2" />
 
-          <ColorPopover 
-            strokeColor={strokeColor} 
-            setStrokeColor={setStrokeColor} 
-            colors={["#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#00ffff"]} 
-          />
+              {/* Color Palette */}
+              <div className="flex items-center gap-1">
+                {colors.slice(0, 8).map((color) => (
+                  <button
+                    key={color}
+                    onClick={() => setStrokeColor(color)}
+                    className={`w-6 h-6 rounded-full border-2 transition-all ${strokeColor === color ? 'border-white scale-110' : 'border-gray-600 hover:border-gray-400'
+                      }`}
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
+
+                <ColorPopover
+                  strokeColor={strokeColor}
+                  setStrokeColor={setStrokeColor}
+                  colors={["#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#00ffff"]}
+                />
+              </div>
+
+              <div className="w-px h-6 bg-gray-600 mx-2" />
+
+              {/* Stroke Width */}
+              <div className="flex items-center gap-2">
+                <Circle
+                  className="w-2 h-2 text-gray-400 cursor-pointer hover:text-white"
+                  onClick={() => setStrokeWidth(1)}
+                  fill={strokeWidth === 1 ? 'currentColor' : 'none'}
+                />
+                <Circle
+                  className="w-3 h-3 text-gray-400 cursor-pointer hover:text-white"
+                  onClick={() => setStrokeWidth(3)}
+                  fill={strokeWidth === 3 ? 'currentColor' : 'none'}
+                />
+                <Circle
+                  className="w-4 h-4 text-gray-400 cursor-pointer hover:text-white"
+                  onClick={() => setStrokeWidth(6)}
+                  fill={strokeWidth === 6 ? 'currentColor' : 'none'}
+                />
+              </div>
+
+              <div className="w-px h-6 bg-gray-600 mx-2" />
+
+              {/* More Actions */}
+              <Button
+                variant="outline"
+                onClick={clearCanvas}
+                className="text-gray-300 hover:text-white hover:bg-gray-700"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={downloadCanvas}
+                className="text-gray-300 hover:text-white hover:bg-gray-700"
+              >
+                <Download className="w-4 h-4" />
+              </Button>
+            </div>
+          </Card>
         </div>
 
-        <div className="w-px h-6 bg-gray-600 mx-2" />
+        {/* Mobile Toolbar */}
 
-        {/* Stroke Width */}
-        <div className="flex items-center gap-2">
-          <Circle 
-            className="w-2 h-2 text-gray-400 cursor-pointer hover:text-white" 
-            onClick={() => setStrokeWidth(1)}
-            fill={strokeWidth === 1 ? 'currentColor' : 'none'}
-          />
-          <Circle 
-            className="w-3 h-3 text-gray-400 cursor-pointer hover:text-white" 
-            onClick={() => setStrokeWidth(3)}
-            fill={strokeWidth === 3 ? 'currentColor' : 'none'}
-          />
-          <Circle 
-            className="w-4 h-4 text-gray-400 cursor-pointer hover:text-white" 
-            onClick={() => setStrokeWidth(6)}
-            fill={strokeWidth === 6 ? 'currentColor' : 'none'}
-          />
+        <div className="absolute bottom-9 md:hidden justify-center">
+          <Card className="bg-gray-900/80 border-gray-700 p-2 rounded-full flex-row justify-center items-center gap-4 shadow-lg">
+            <Button
+              variant={currentTool === 'pen' ? 'none' : 'outline'}
+              onClick={() => setCurrentTool('pen')}
+              className={`p-2 rounded-full ${currentTool === 'pen' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+            >
+              <Pen className="w-6 h-6" />
+            </Button>
+
+            <Button
+              variant={currentTool === 'eraser' ? 'none' : 'outline'}
+              onClick={() => setCurrentTool('eraser')}
+              className={`p-2 rounded-full ${currentTool === 'eraser' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+            >
+              <Eraser className="w-6 h-6" />
+            </Button>
+
+            <Button
+              variant={currentTool === 'text' ? 'none' : 'outline'}
+              onClick={() => setCurrentTool('text')}
+              className={`p-2 rounded-full ${currentTool === 'text' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+            >
+              <Type className="w-6 h-6" />
+            </Button>
+
+            <Button
+              variant={isRecording ? 'destructive' : 'outline'}
+              onClick={handleMicrophoneClick}
+              className={`p-2 rounded-full ${isRecording ? 'bg-red-600 hover:bg-red-700' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+            >
+              <Mic className="w-6 h-6" />
+            </Button>
+            <Button
+              variant="outline"
+              onClick={clearCanvas}
+              className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-gray-700"
+            >
+              <RotateCcw className="w-6 h-6" />
+            </Button>
+            <Button
+              variant="outline"
+              onClick={downloadCanvas}
+              className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-gray-700"
+            >
+              <Download className="w-6 h-6" />
+            </Button>
+          </Card>
         </div>
-
-        <div className="w-px h-6 bg-gray-600 mx-2" />
-
-        {/* More Actions */}
-        <Button
-          variant="ghost"
-          onClick={clearCanvas}
-          className="text-gray-300 hover:text-white hover:bg-gray-700"
-        >
-          <RotateCcw className="w-4 h-4" />
-        </Button>
-
-        <Button
-          variant="ghost"
-          onClick={downloadCanvas}
-          className="text-gray-300 hover:text-white hover:bg-gray-700"
-        >
-          <Download className="w-4 h-4" />
-        </Button>
       </div>
-    </Card>
-  </div>
-
-  {/* Mobile Toolbar */}
-  
-  <div className="absolute bottom-9 md:hidden justify-center">
-    <Card className="bg-gray-900/80 border-gray-700 p-2 rounded-full flex-row justify-center items-center gap-4 shadow-lg">
-      <Button
-        variant={currentTool === 'pen' ? 'none' : 'ghost'}
-        onClick={() => setCurrentTool('pen')}
-        className={`p-2 rounded-full ${currentTool === 'pen' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
-      >
-        <Pen className="w-6 h-6" />
-      </Button>
-
-      <Button
-        variant={currentTool === 'eraser' ? 'none' : 'ghost'}
-        onClick={() => setCurrentTool('eraser')}
-        className={`p-2 rounded-full ${currentTool === 'eraser' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
-      >
-        <Eraser className="w-6 h-6" />
-      </Button>
-
-      <Button
-        variant={currentTool === 'text' ? 'none' : 'ghost'}
-        onClick={() => setCurrentTool('text')}
-        className={`p-2 rounded-full ${currentTool === 'text' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
-      >
-        <Type className="w-6 h-6" />
-      </Button>
-
-      <Button
-        variant={isRecording ? 'destructive' : 'ghost'}
-        onClick={handleMicrophoneClick}
-        className={`p-2 rounded-full ${isRecording ? 'bg-red-600 hover:bg-red-700' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
-      >
-        <Mic className="w-6 h-6" />
-      </Button>
-          <Button
-          variant="ghost"
-          onClick={clearCanvas}
-          className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-gray-700"
-        >
-          <RotateCcw className="w-6 h-6" />
-        </Button>
-      <Button
-        variant="ghost"
-        onClick={downloadCanvas}
-        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-gray-700"
-      >
-        <Download className="w-6 h-6" />
-      </Button>
-    </Card>
-  </div>
-</div>
 
 
       {/* Recording Indicator */}

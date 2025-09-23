@@ -19,8 +19,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
   const roomId = searchParams.get('room');
   const tabParam = searchParams.get('tab');
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(window.innerWidth < 1024);
 
   // fetch rooms
   const [roomList, setRoomList] = useState<Record<string, any>[] | null>(null);
@@ -55,14 +54,14 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
 
   // set the page title
   useEffect(() => {
-    document.title = `${tabParam === 'course' ? "Create your new learning path" : "Solve your doubts"} | Assistant - Quronest`;
+    document.title = `${tabParam === 'create' ? "Create your new learning path" : "Solve your doubts"} | Assistant - Quronest`;
   }, [tabParam]);
 
   return (
     <ProtectedRoute>
       <div className={`min-h-screen bg-background flex transition-all duration-300`}>
         {/* Sidebar */}
-        <div className={`fixed lg:sticky top-[62px] left-0 z-50 h-[calc(100vh-62px)] transition-all duration-300 flex flex-col shrink-0 overflow-x-hidden ${sidebarCollapsed ? "w-0" : "w-[100vw] sm:w-64 md:w-80"} bg-[var(--card)]`}>
+        <div className={`fixed lg:sticky top-[62px] left-0 z-50 h-[calc(100vh-62px)] transition-all duration-300 flex flex-col shrink-0 overflow-x-hidden ${sidebarCollapsed ? "w-0" : "w-[100vw] sm:w-80"} bg-[var(--card)]`}>
 
           {!sidebarCollapsed && (
             <React.Fragment>
@@ -97,7 +96,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
                       )}
                       onClick={() => {
                         setCurrentRoom(room);
-                        router.push(`/assistant?tab=${room.roomType}&room=${room._id}`);
+                        router.push(`/assistant?tab=${room.roomType}${room?.createType ? `&mode=${room.createType}` : ''}&room=${room._id}`);
                       }}
                     >
                       <h3 className="text-sm font-medium line-clamp-1">
@@ -125,14 +124,6 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
               </Button>
             </div>
           }
-
-          {/* Overlay for mobile when sidebar open */}
-          {isSidebarOpen && (
-            <div
-              className="fixed inset-0 bg-black/50 z-10 lg:hidden"
-              onClick={() => setIsSidebarOpen(false)}
-            />
-          )}
 
           {/* Main Content */}
           <div className="flex-1">

@@ -12,17 +12,19 @@ const chatRoomSchema = new Schema({
     },
     roomType: {
         type: String,
-        enum: ['course', 'assistant'],
+        enum: ['create', 'assistant'],
         required: true
     },
-    // if course room
-    isCourseActive: {
+    createType: {
+        type: String,
+    },
+    // if create room
+    isCreateActive: {
         type: Boolean,
         default: false
     },
-    activeCourseId: {
+    activeCreateId: {
         type: mongoose.Types.ObjectId,
-        ref: "Course"
     }
 }, { timestamps: true });
 
