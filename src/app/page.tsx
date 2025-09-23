@@ -94,7 +94,7 @@ export default function Home() {
     const hours = new Date().getHours();
 
     if (hours >= 5 && hours < 12) {
-      setGreeting("Good Morning, let’s make today count! , ");
+      setGreeting("Good Morning , ");
       setGreetingMessage("Let’s make today count!");
     } else if (hours >= 12 && hours < 18) {
       setGreeting("Good Afternoon , ");
