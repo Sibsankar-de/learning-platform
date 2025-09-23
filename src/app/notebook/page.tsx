@@ -68,7 +68,7 @@ interface DragState {
 }
 
 export default function BlackboardPage() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentTool, setCurrentTool] = useState<Tool>('pen');
@@ -215,16 +215,27 @@ export default function BlackboardPage() {
     ctx.setLineDash([]);
   };
 
-  const getMousePos = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return { x: 0, y: 0 };
-    
+ // Get mouse or touch position
+  const getPos = (
+    e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+  ) => {
+    const canvas = e.currentTarget;
     const rect = canvas.getBoundingClientRect();
-    return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    };
+
+    if ("touches" in e) {
+      const touch = e.touches[0];
+      return {
+        x: touch.clientX - rect.left,
+        y: touch.clientY - rect.top,
+      };
+    } else {
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      };
+    }
   };
+
 
   // Check if point is inside bounding box
   const isPointInBoundingBox = (point: { x: number; y: number }, box: { x: number; y: number; width: number; height: number }) => {
@@ -263,177 +274,208 @@ export default function BlackboardPage() {
     return null;
   };
 
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const pos = getMousePos(e);
+// ✅ Updated startDrawing (works on mobile + laptop)
+const startDrawing = (
+  e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+) => {
+  e.preventDefault(); // prevent scroll on touch
+  const pos = getPos(e);
 
-    if (currentTool === 'select') {
-      // Clear all selections first
-      clearAllSelections();
-      
-      const element = findElementAtPosition(pos);
-      
-      if (element) {
-        // Select the element
-        if (element.type === 'text') {
-          setTextBoxes(prev => 
-            prev.map(box => ({
-              ...box,
-              isSelected: box.id === element.id
-            }))
-          );
-          
-          const selectedTextBox = textBoxes.find(box => box.id === element.id);
-          if (selectedTextBox) {
-            setDragState({
-              isDragging: true,
-              dragStartPos: pos,
-              selectedElementId: element.id,
-              elementType: 'text',
-              initialElementPos: { x: selectedTextBox.x, y: selectedTextBox.y }
-            });
-          }
-        } else if (element.type === 'drawing') {
-          setDrawingPaths(prev => 
-            prev.map(path => ({
-              ...path,
-              isSelected: path.id === element.id,
-              boundingBox: path.id === element.id ? calculateBoundingBox(path.points) : path.boundingBox
-            }))
-          );
-          
-          const selectedPath = drawingPaths.find(path => path.id === element.id);
-          if (selectedPath && selectedPath.boundingBox) {
-            setDragState({
-              isDragging: true,
-              dragStartPos: pos,
-              selectedElementId: element.id,
-              elementType: 'drawing',
-              initialElementPos: { x: selectedPath.boundingBox.x, y: selectedPath.boundingBox.y }
-            });
-          }
+  if (currentTool === "select") {
+    // Clear all selections
+    clearAllSelections();
+
+    const element = findElementAtPosition(pos);
+
+    if (element) {
+      if (element.type === "text") {
+        setTextBoxes(prev =>
+          prev.map(box => ({
+            ...box,
+            isSelected: box.id === element.id,
+          }))
+        );
+
+        const selectedTextBox = textBoxes.find(box => box.id === element.id);
+        if (selectedTextBox) {
+          setDragState({
+            isDragging: true,
+            dragStartPos: pos,
+            selectedElementId: element.id,
+            elementType: "text",
+            initialElementPos: { x: selectedTextBox.x, y: selectedTextBox.y },
+          });
+        }
+      } else if (element.type === "drawing") {
+        setDrawingPaths(prev =>
+          prev.map(path => ({
+            ...path,
+            isSelected: path.id === element.id,
+            boundingBox:
+              path.id === element.id
+                ? calculateBoundingBox(path.points)
+                : path.boundingBox,
+          }))
+        );
+
+        const selectedPath = drawingPaths.find(path => path.id === element.id);
+        if (selectedPath && selectedPath.boundingBox) {
+          setDragState({
+            isDragging: true,
+            dragStartPos: pos,
+            selectedElementId: element.id,
+            elementType: "drawing",
+            initialElementPos: {
+              x: selectedPath.boundingBox.x,
+              y: selectedPath.boundingBox.y,
+            },
+          });
         }
       }
-      return;
     }
+    return;
+  }
 
-    if (currentTool === 'text') {
-      handleTextClick(e);
-      return;
-    }
+  if (currentTool === "text") {
+    handleTextClick(e);
+    return;
+  }
 
-    if (currentTool !== 'pen' && currentTool !== 'eraser') return;
+  if (currentTool !== "pen" && currentTool !== "eraser") return;
 
-    setIsDrawing(true);
-    
-    const newPath: DrawingPath = {
-      id: Date.now().toString(),
-      points: [pos],
-      color: currentTool === 'eraser' ? '#000000' : strokeColor,
-      strokeWidth: currentTool === 'eraser' ? strokeWidth * 2 : strokeWidth,
-      strokeStyle,
-      tool: currentTool,
-      isSelected: false
-    };
-    
-    setCurrentPath(newPath);
+  setIsDrawing(true);
+
+  const newPath: DrawingPath = {
+    id: Date.now().toString(),
+    points: [pos],
+    color: currentTool === "eraser" ? "#000000" : strokeColor,
+    strokeWidth: currentTool === "eraser" ? strokeWidth * 2 : strokeWidth,
+    strokeStyle,
+    tool: currentTool,
+    isSelected: false,
   };
 
-  const draw = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const pos = getMousePos(e);
+  setCurrentPath(newPath);
+};
 
-    // Handle dragging selected elements
-    if (currentTool === 'select' && dragState.isDragging && dragState.selectedElementId) {
-      const deltaX = pos.x - dragState.dragStartPos.x;
-      const deltaY = pos.y - dragState.dragStartPos.y;
+ const draw = (
+  e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+) => {
+  e.preventDefault(); // ✅ Prevent scrolling/zooming on mobile
+  const pos = getPos(e); // ✅ Works for both mouse & touch
 
-      if (dragState.elementType === 'text') {
-        setTextBoxes(prev => 
-          prev.map(box => 
-            box.id === dragState.selectedElementId 
-              ? {
-                  ...box,
-                  x: dragState.initialElementPos.x + deltaX,
-                  y: dragState.initialElementPos.y + deltaY
-                }
-              : box
-          )
-        );
-      } else if (dragState.elementType === 'drawing') {
-        setDrawingPaths(prev => 
-          prev.map(path => {
-            if (path.id === dragState.selectedElementId) {
-              const newPoints = path.points.map(point => ({
-                x: point.x + deltaX,
-                y: point.y + deltaY
-              }));
-              const newBoundingBox = calculateBoundingBox(newPoints);
-              
-              return {
-                ...path,
-                points: newPoints,
-                boundingBox: newBoundingBox
-              };
-            }
-            return path;
-          })
-        );
-      }
-      return;
+  // ✅ Handle dragging of selected elements
+  if (
+    currentTool === "select" &&
+    dragState.isDragging &&
+    dragState.selectedElementId
+  ) {
+    const deltaX = pos.x - dragState.dragStartPos.x;
+    const deltaY = pos.y - dragState.dragStartPos.y;
+
+    if (dragState.elementType === "text") {
+      setTextBoxes(prev =>
+        prev.map(box =>
+          box.id === dragState.selectedElementId
+            ? {
+                ...box,
+                x: dragState.initialElementPos.x + deltaX,
+                y: dragState.initialElementPos.y + deltaY,
+              }
+            : box
+        )
+      );
+    } else if (dragState.elementType === "drawing") {
+      setDrawingPaths(prev =>
+        prev.map(path => {
+          if (path.id === dragState.selectedElementId) {
+            const newPoints = path.points.map(point => ({
+              x: point.x + deltaX,
+              y: point.y + deltaY,
+            }));
+            const newBoundingBox = calculateBoundingBox(newPoints);
+
+            return {
+              ...path,
+              points: newPoints,
+              boundingBox: newBoundingBox,
+            };
+          }
+          return path;
+        })
+      );
     }
+    return;
+  }
 
-    if (!isDrawing || !currentPath) return;
-    
-    const updatedPath = {
-      ...currentPath,
-      points: [...currentPath.points, pos]
-    };
-    
-    setCurrentPath(updatedPath);
-    
-    // Draw current stroke in real-time
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!ctx) return;
+  // ✅ Handle free drawing / erasing
+  if (!isDrawing || !currentPath) return;
 
-    ctx.strokeStyle = updatedPath.color;
-    ctx.lineWidth = updatedPath.strokeWidth;
-    ctx.globalCompositeOperation = updatedPath.tool === 'eraser' ? 'destination-out' : 'source-over';
-
-    if (updatedPath.points.length >= 2) {
-      const prevPoint = updatedPath.points[updatedPath.points.length - 2];
-      ctx.beginPath();
-      ctx.moveTo(prevPoint.x, prevPoint.y);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
-    }
+  const updatedPath = {
+    ...currentPath,
+    points: [...currentPath.points, pos],
   };
 
-  const stopDrawing = () => {
-    if (currentTool === 'select' && dragState.isDragging) {
-      setDragState(prev => ({ ...prev, isDragging: false }));
-      setLastModified(new Date());
-      return;
-    }
+  setCurrentPath(updatedPath);
 
-    if (!isDrawing || !currentPath) return;
-    
-    setIsDrawing(false);
-    const pathWithBoundingBox = {
-      ...currentPath,
-      boundingBox: calculateBoundingBox(currentPath.points)
-    };
-    setDrawingPaths(prev => [...prev, pathWithBoundingBox]);
-    setCurrentPath(null);
+  // Draw in real-time
+  const canvas = canvasRef.current;
+  const ctx = canvas?.getContext("2d");
+  if (!ctx) return;
+
+  ctx.strokeStyle = updatedPath.color;
+  ctx.lineWidth = updatedPath.strokeWidth;
+  ctx.lineCap = "round"; // ✅ makes strokes smoother
+  ctx.lineJoin = "round";
+  ctx.globalCompositeOperation =
+    updatedPath.tool === "eraser" ? "destination-out" : "source-over";
+
+  if (updatedPath.points.length >= 2) {
+    const prevPoint = updatedPath.points[updatedPath.points.length - 2];
+    ctx.beginPath();
+    ctx.moveTo(prevPoint.x, prevPoint.y);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  }
+};
+
+
+const stopDrawing = (
+  e?: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+) => {
+  if (e) e.preventDefault(); // ✅ Prevent unwanted scrolling on touch
+
+  // ✅ If in select mode and dragging → stop drag
+  if (currentTool === "select" && dragState.isDragging) {
+    setDragState(prev => ({ ...prev, isDragging: false }));
     setLastModified(new Date());
+    return;
+  }
+
+  // ✅ If not actively drawing → do nothing
+  if (!isDrawing || !currentPath) return;
+
+  // ✅ Finalize drawing
+  setIsDrawing(false);
+  const pathWithBoundingBox = {
+    ...currentPath,
+    boundingBox: calculateBoundingBox(currentPath.points),
   };
+  setDrawingPaths(prev => [...prev, pathWithBoundingBox]);
+  setCurrentPath(null);
+  setLastModified(new Date());
+};
+
 
   const clearAllSelections = () => {
     setTextBoxes(prev => prev.map(box => ({ ...box, isSelected: false })));
     setDrawingPaths(prev => prev.map(path => ({ ...path, isSelected: false })));
   };
 
-  const handleTextClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const pos = getMousePos(e);
+  const handleTextClick = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+) => {
+  e.preventDefault(); // Prevent scrolling on touch
+  const pos = getPos(e);
     const newTextBox: TextBox = {
       id: Date.now().toString(),
       x: pos.x,
@@ -545,7 +587,7 @@ export default function BlackboardPage() {
   };
 
   return (
-    <div className="h-90vh bg-gray-900 relative overflow-hidden">
+    <div className="90vh bg-gray-900 relative overflow-hidden">
       {/* Dotted Grid Background */}
       <div className="absolute inset-0 blackboard-grid opacity-30" />
 
@@ -555,9 +597,9 @@ export default function BlackboardPage() {
   <div className="flex items-center gap-4">
     <div className="flex items-center gap-2">
       {/* Notebook icon */}
-      <div className="w-6 h-6 bg-primary rounded-sm flex items-center justify-center">
+      <div className="w-10 h-10 sm:w-6 sm:h-6 bg-primary rounded-sm flex items-center justify-center">
         <span className="text-xs font-bold text-white">
-          <Notebook className="w-4 h-4" />
+          <Notebook className="w-6 h-6 sm:w-4 sm:h-4 " />
         </span>
       </div>
       
@@ -576,9 +618,9 @@ export default function BlackboardPage() {
 
   {/* Right section */}
   <div className="flex items-center gap-2">
-    <Button onClick={saveNote} className="bg-primary hover:bg-primary/90">
-      <Save className="w-4 h-4 mr-2" />
-      Save
+    <Button onClick={saveNote} className="bg-primary hover:bg-primary/90 flex-row items-center justify-center">
+      <Save className="w-6 h-6 rounded-full sm:w-4 sm:h-4 sm:mr-2" />
+      <span className="font-medium hidden sm:inline">Save</span>
     </Button>
 
     {/* NotePopover - hide on small screens */}
@@ -607,17 +649,21 @@ export default function BlackboardPage() {
       >
         <canvas
           ref={canvasRef}
-          className={`absolute inset-0 ${
+          className={`absolute inset-0 touch-none ${
             currentTool === 'select' ? 'canvas-select' :
             currentTool === 'pen' ? 'canvas-pen' : 
             currentTool === 'eraser' ? 'canvas-eraser' :
             currentTool === 'text' ? 'canvas-text' :
             'canvas-select'
           }`}
-          onMouseDown={startDrawing}
-          onMouseMove={draw}
-          onMouseUp={stopDrawing}
-          onMouseLeave={stopDrawing}
+            onMouseDown={startDrawing}
+  onMouseMove={draw}
+  onMouseUp={stopDrawing}
+  onMouseLeave={stopDrawing}
+  onTouchStart={startDrawing}
+  onTouchMove={draw}
+  onTouchEnd={stopDrawing}
+
         />
 
         {/* Text Boxes */}
@@ -673,9 +719,13 @@ export default function BlackboardPage() {
       </div>
 
       {/* Bottom Toolbar */}
-      <div className="relative z-10 bg-gray-800/90 backdrop-blur-sm border-t border-gray-700 p-4">
+      <div className=" z-10 p-3 md:p-6.5 lg:p-6.5">
   {/* Desktop Toolbar */}
-  <div className="hidden md:flex items-center justify-center">
+  <div className="hidden absolute
+    bottom-12 left-1/4 
+    lg:bottom-12 lg:left-1/4  
+    md:bottom-20 md:left-1/2  
+    md:flex items-center justify-center">
     <Card className="bg-gray-900/80 border-gray-700 p-2">
       <div className="flex items-center gap-1">
         {/* Selection Tool */}
@@ -793,12 +843,12 @@ export default function BlackboardPage() {
 
   {/* Mobile Toolbar */}
   
-  <div className="flex md:hidden justify-center">
+  <div className="absolute bottom-9 md:hidden justify-center">
     <Card className="bg-gray-900/80 border-gray-700 p-2 rounded-full flex-row justify-center items-center gap-4 shadow-lg">
       <Button
         variant={currentTool === 'pen' ? 'none' : 'ghost'}
         onClick={() => setCurrentTool('pen')}
-        className={`p-3 rounded-full ${currentTool === 'pen' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+        className={`p-2 rounded-full ${currentTool === 'pen' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
       >
         <Pen className="w-6 h-6" />
       </Button>
@@ -806,7 +856,7 @@ export default function BlackboardPage() {
       <Button
         variant={currentTool === 'eraser' ? 'none' : 'ghost'}
         onClick={() => setCurrentTool('eraser')}
-        className={`p-3 rounded-full ${currentTool === 'eraser' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+        className={`p-2 rounded-full ${currentTool === 'eraser' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
       >
         <Eraser className="w-6 h-6" />
       </Button>
@@ -814,7 +864,7 @@ export default function BlackboardPage() {
       <Button
         variant={currentTool === 'text' ? 'none' : 'ghost'}
         onClick={() => setCurrentTool('text')}
-        className={`p-3 rounded-full ${currentTool === 'text' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+        className={`p-2 rounded-full ${currentTool === 'text' ? 'bg-primary' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
       >
         <Type className="w-6 h-6" />
       </Button>
@@ -822,15 +872,21 @@ export default function BlackboardPage() {
       <Button
         variant={isRecording ? 'destructive' : 'ghost'}
         onClick={handleMicrophoneClick}
-        className={`p-3 rounded-full ${isRecording ? 'bg-red-600 hover:bg-red-700' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
+        className={`p-2 rounded-full ${isRecording ? 'bg-red-600 hover:bg-red-700' : 'text-gray-300 hover:text-white hover:bg-gray-700'}`}
       >
         <Mic className="w-6 h-6" />
       </Button>
-
+          <Button
+          variant="ghost"
+          onClick={clearCanvas}
+          className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-gray-700"
+        >
+          <RotateCcw className="w-6 h-6" />
+        </Button>
       <Button
         variant="ghost"
         onClick={downloadCanvas}
-        className="p-3 rounded-full text-gray-300 hover:text-white hover:bg-gray-700"
+        className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-gray-700"
       >
         <Download className="w-6 h-6" />
       </Button>
