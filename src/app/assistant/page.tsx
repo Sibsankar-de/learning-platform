@@ -615,9 +615,9 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
       {/* Week details  */}
       <div className="mb-10">
         <h5 className="mb-3">Your course map: </h5>
-        <div className="bg-[var(--card)]">
+        <div className="bg-[var(--card)] rounded-2xl p-2 sm:p-4">
           {courseMap.map((week: Record<string, any>, index: number) => (
-            <div key={index} className="bg-[var(--primary-transparent)] border-b border-border overflow-hidden last:border-0">
+            <div key={index} className="bg-[var(--primary-transparent)]  rounded-2xl mb-2 border-b overflow-hidden last:border-b">
               {/* week component */}
               <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenWeek(prev => prev === week.week_key ? null : week.week_key)}>
                 <div className="flex items-center justify-between gap-2">
