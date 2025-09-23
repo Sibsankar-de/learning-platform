@@ -191,11 +191,11 @@ export default function Home() {
             <div className="flex flex-col items-center justify-center gap-4 mt-10">
               <div>
                 {activeTab === 'completed'
-                  ? "You have no completed courses!"
-                  : "You have not any ongoing courses!"
+                  ? "You don't have any completed courses!"
+                  : "You don't have any ongoing courses!"
                 }
               </div>
-              <Button className="h-15 sm:w-[30em] w-full justify-center text-lg" onClick={() => router.push('/assistant?tab=course')}>
+              <Button className="h-15 sm:w-[30em] w-full justify-center text-lg" onClick={() => router.push('/assistant?tab=create&mode=course')}>
                 <Plus size={18} />
                 Create new course
               </Button>
