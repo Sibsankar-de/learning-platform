@@ -579,22 +579,49 @@ export default function AssistantPage() {
   );
 };
 
-const TypingIndicator = () => (
-  <div className="flex justify-start">
-    <div className="flex gap-3 max-w-[80%]">
-      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-purple-600 text-white flex items-center justify-center flex-shrink-0">
-        <Sparkles className="w-4 h-4" />
-      </div>
-      <div className="bg-card border border-border rounded-2xl px-3 sm:px-4 py-2 sm:py-3 mr-2 sm:mr-4">
-        <div className="flex gap-1">
-          <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"></div>
-          <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce delay-100"></div>
-          <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce delay-200"></div>
+const TypingIndicator = () => {
+  const texts = ["Creating your path", "Getting ready", "Preparing..."];
+
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (index < texts.length - 1) {
+      const timer = setTimeout(() => setIndex(index + 1), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [index]);
+
+  return (
+    <div className="flex items-center min-h-[32px]">
+      <Loader size={20} />
+      <div className="ml-2 relative h-7 w-[180px] overflow-hidden">
+        <div
+          className="absolute left-0 top-0 transition-transform duration-500"
+          style={{
+            transform: `translateY(-${index * 1.75}rem)`,
+          }}
+        >
+          {texts.map((text, i) => (
+            <div
+              key={i}
+              className={cn(
+                "h-7 flex items-center text-base font-medium transition-all duration-500",
+                "bg-gradient-to-r bg-clip-text text-transparent gradient-assistant-indicator"
+              )}
+              style={{
+                opacity: index === i ? 1 : 0.5,
+                transition: "opacity 0.5s",
+              }}
+            >
+              {text}
+            </div>
+          ))}
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
+
 
 const ErrorIndicator = ({ data }: { data: Record<string, any> }) => {
   return (
