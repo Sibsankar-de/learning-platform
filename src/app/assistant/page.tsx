@@ -532,7 +532,7 @@ export default function AssistantPage() {
                         </DropDown>
                       </div>
                       <button
-                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', mode && '!w-fit px-3')}
+                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
                         data-tooltip-id="assistant-tooltip"
                         data-tooltip-content={'Create new learning path'}
                         onClick={() => setIsCreateDropDownOpen(!isCreateDropdownOpen)}

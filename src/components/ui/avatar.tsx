@@ -8,10 +8,14 @@ import AuthContext from "@/contexts/authcontext";
 import { Loader } from "./loader";
 
 export function Avatar({ className, src }: { className?: string, src?: string | null }) {
-  const { user } = useContext(AuthContext)!;
+  const { user, isAuthenticated } = useContext(AuthContext)!;
   const [profileSrc, setProfileSrc] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isAuthenticated && !user) {
+      setProfileSrc(null);
+      return;
+    }
     const imgSrc = src
       ? src
       : user?.avatar
@@ -22,11 +26,11 @@ export function Avatar({ className, src }: { className?: string, src?: string | 
 
     setProfileSrc(imgSrc);
 
-  }, [user]);
+  }, [user, isAuthenticated]);
 
   return (
-    profileSrc
-      ? <div><img src={profileSrc} alt="" className={cn('w-10 h-10 rounded-full', className)} draggable={false} /></div>
+    (profileSrc)
+      ? <div className="flex"><img src={profileSrc} alt="" className={cn('w-10 h-10 rounded-full', className)} draggable={false} /></div>
       : <div className={cn('w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center', className)}>
         <Loader size={20} />
       </div>
