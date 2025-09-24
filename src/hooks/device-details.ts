@@ -26,6 +26,7 @@ export const useDeviceDetails = () => {
             const existedId = idStore && idStore?.length > 0 ? (idStore[0] as any).deviceId : null;
             if (existedId) {
                 setDeviceId(existedId);
+                return;
             }
             const newId = generateDeviceId();
             await addData({ deviceId: newId }, INDEX_STORE_NAME);

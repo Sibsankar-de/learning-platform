@@ -131,20 +131,30 @@ export const cookieOptions = {
 
 // setup the authentication logic
 export const loginUser = async ({ userId, deviceId, deviceDetails, others }: { userId: mongoose.Types.ObjectId, deviceId: string, deviceDetails: Record<string, any>, others?: Record<string, any> }) => {
-    try {
-        const user = await User.findById(userId);
-        // check for login validation
-        if (user.sessions?.length === 2) throw new ApiError(403, "Login limit exceed");
+    const user = await User.findById(userId);
+    // check for login limit
+    if (user.sessions?.length === 2) {
+        // generate logout token
+        const logoutToken = await user.getLogoutToken(deviceId);
+        // set the token to cookies
+        (await cookies()).set('logoutToken', logoutToken, {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'none',
+            path: '/',
+            maxAge: 30 * 60, // 30 minutes in seconds
+            expires: new Date(Date.now() + 30 * 60 * 1000)
+        });
+        // return the error code
+        throw new ApiError(403, "Login limit exceed")
+    };
 
-        const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id, deviceId, deviceDetails);
+    const { accessToken, refreshToken } = await generateAccessAndRefrehToken(user?._id, deviceId, deviceDetails);
 
-        // set token cookies
-        (await cookies()).set('accessToken', accessToken, cookieOptions);
-        (await cookies()).set('refreshToken', refreshToken, cookieOptions);
+    // set token cookies
+    (await cookies()).set('accessToken', accessToken, cookieOptions);
+    (await cookies()).set('refreshToken', refreshToken, cookieOptions);
 
-    } catch (error) {
-        throw new ApiError(500, "Authentication failed");
-    }
 };
 
 // log in using email
@@ -168,7 +178,7 @@ export const loginByEmail = asyncHandler(async (req: NextRequest) => {
     const isPasswordOk = await user.checkPassword(password);
     if (!isPasswordOk) throw new ApiError(401, "Invalid password");
 
-    // authenticate user and generate tokens
+    // login user
     await loginUser({ userId: user._id, deviceId, deviceDetails });
 
     // check if user has phone number and username
@@ -181,21 +191,13 @@ export const loginByEmail = asyncHandler(async (req: NextRequest) => {
 });
 
 // logout user
-export const logoutUser = asyncHandler(async (req: NextRequest) => {
-    const token = req.cookies.get('accessToken')?.value;
-    const refreshToken = req.cookies.get('refreshToken')?.value;
-    if (!token) throw new ApiError(400, "Invalid request");
-
-    const verifiedToken = await jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-
-    if (!verifiedToken || typeof verifiedToken !== 'object' || !('_id' in verifiedToken)) {
-        throw new ApiError(401, "Unauthorised request");
-    }
-
+export const logoutUser = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     // userId from token 
-    const userId = (verifiedToken as jwt.JwtPayload)._id;
+    const { userId } = context!;
     const user = await User.findById(userId);
-
+    if (!user) throw new ApiError(400, "User not found");
+    // get refresh token from cookies
+    const refreshToken = req.cookies.get('refreshToken')?.value;
     // remove the current session from sessions
     user.sessions = user.sessions?.filter((item: Record<string, any>) => item.token !== refreshToken);
 
@@ -206,6 +208,87 @@ export const logoutUser = asyncHandler(async (req: NextRequest) => {
     (await cookies()).delete('refreshToken');
 
     return NextResponse.json(new ApiResponse(200, {}, "User logged out"));
+});
+
+// logout by device id
+const logoutByDeviceId = async (deviceId: string, userId: any) => {
+    const user = await User.findById(userId);
+    if (!user) throw new ApiError(400, "User not found");
+    // remove the current session from sessions
+    user.sessions = user.sessions?.filter((item: Record<string, any>) => item.deviceId !== deviceId);
+
+    await user.save({ validateBeforeSave: false });
+};
+
+// logout to clear session and login
+export const clearSessionAndLogin = asyncHandler(async (req: NextRequest) => {
+    const { sessionDeviceId, deviceId, deviceDetails } = await req.json();
+    if (!deviceId || !sessionDeviceId) throw new ApiError(500, "Internal server error");
+    // verify token to allow clear
+    const logoutToken = await req.cookies.get('logoutToken')?.value;
+    if (!logoutToken) throw new ApiError(400, "Logout token is missing");
+    // decode the token
+    const decodedToken = await jwt.verify(logoutToken, process.env.LOGOUT_TOKEN_SECRET);
+    if (!decodedToken || typeof decodedToken !== 'object' || !('_id' in decodedToken)) {
+        throw new ApiError(401, "Token time expired");
+    }
+
+    // userId from token 
+    const userId = (decodedToken as jwt.JwtPayload)._id;
+    const tokenDeviceId = (decodedToken as jwt.JwtPayload).deviceId;
+    const user = await User.findById(userId);
+
+    // check for device verification
+    if (tokenDeviceId !== deviceId) {
+        throw new ApiError(401, "Unauthorised request");
+    }
+
+    // logout by deviceid
+    await logoutByDeviceId(sessionDeviceId, userId);
+    // now signup
+    await loginUser({ userId, deviceId, deviceDetails });
+
+    return NextResponse.json(new ApiResponse(200, { isRedirectAllowed: user?.isAllDetailsFilled }, "Login session created"));
+
+});
+
+// remove login session
+export const removeLoginSession = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { deviceId } = await req.json();
+    if (!deviceId) throw new ApiError(400, "Device id is required");
+    const { userId } = context!;
+    if (!userId) throw new ApiError(401, "Unauthorised request");
+
+    // remove the session
+    await logoutByDeviceId(deviceId, userId);
+
+    return NextResponse.json(new ApiResponse(200, {}, "Login session removed"));
+});
+
+// fetch login sessions
+export const getLoginSessions = asyncHandler(async (req: NextRequest) => {
+    const { userId, deviceId } = await req.json();
+    // or fetch from token
+    const logoutToken = await req.cookies.get('logoutToken')?.value || "";
+    const decodedToken = await jwt.verify(logoutToken, process.env.LOGOUT_TOKEN_SECRET);
+    const verifiedData = decodedToken as jwt.JwtPayload;
+
+    if (!userId && !verifiedData) throw new ApiError(401, "Unauthorised request");
+
+    const user_id = userId || verifiedData?._id;
+    const user = await User.findById(user_id);
+    if (!user) throw new ApiError(402, "Invalid user id");
+
+    // include necessary details only
+    const sessions = user.sessions?.map((session: any) => ({
+        deviceId: session?.deviceId,
+        deviceInfo: session?.deviceInfo,
+        lastActive: session?.lastActive,
+        createdAt: session?.createdAt,
+        isCurrentDevice: session?.deviceId === deviceId
+    }));
+
+    return NextResponse.json(new ApiResponse(200, sessions, "Sessions fetched"));
 });
 
 // refresh access token
@@ -238,7 +321,7 @@ export const checkAuth = asyncHandler(async (req: NextRequest, context: Middlewa
     let isAuthenticated = false;
     const user = await User.findById(userId).select("-password -sessions");
 
-    if (!user.phoneNumber || !user.userName) throw new ApiError(403, "User details are not complete. Please update your profile");
+    if (!user?.isAllDetailsFilled) throw new ApiError(403, "User details are not complete. Please update your profile");
 
     if (userId) isAuthenticated = true;
 
@@ -273,7 +356,8 @@ export const updateUser = asyncHandler(async (req: NextRequest, context: Middlew
         countryCode,
         dialCode,
         countryName,
-        gender
+        gender,
+        isAllDetailsFilled: true
     }, { new: true }).select("-password -sessions");
 
     return NextResponse.json(new ApiResponse(200, updatedUser, "User details updated"));

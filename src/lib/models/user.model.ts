@@ -258,6 +258,21 @@ userSchema.methods.getRefreshToken = async function (deviceId: string) {
     )
 }
 
+// generate logout token
+userSchema.methods.getLogoutToken = async function (deviceId: string) {
+    return await jwt.sign(
+        {
+            _id: this._id,
+            email: this.email,
+            deviceId: deviceId || "",
+        },
+        process.env.LOGOUT_TOKEN_SECRET,
+        {
+            expiresIn: process.env.LOGOUT_TOKEN_EXPIRY
+        }
+    )
+}
+
 // setting devmode
 if (process.env.NODE_ENV === 'development' && models.User) {
     delete models.User;

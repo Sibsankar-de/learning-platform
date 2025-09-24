@@ -85,7 +85,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 const status = error.response?.status as number;
-                if (status >= 400 && status < 500) toast.error(error.response?.data.message);
+                if (status === 403) router.push(`/account/sessions?redirect=${redirectUri}`);
+                else if (status >= 400 && status < 500) toast.error(error.response?.data.message);
             } else {
                 toast.error("Login failed! Please try again");
             }

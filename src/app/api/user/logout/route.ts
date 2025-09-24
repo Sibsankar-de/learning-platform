@@ -6,6 +6,6 @@ import { runMiddlewares } from "@/lib/utils/middlewareControll";
 import { verifyAuth } from "@/lib/middlewares/auth.middleware";
 
 export const GET = withDbAndCors(async (req: NextRequest) => {
-    const context = runMiddlewares(req, [verifyAuth])
-    return await logoutUser(req);
+    const context = await runMiddlewares(req, [verifyAuth])
+    return await logoutUser(req, context);
 }) 

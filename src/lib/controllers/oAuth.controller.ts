@@ -63,7 +63,7 @@ const authenticateUsingOauth = async (
         isSocialLogin?: boolean,
         profile_url?: string
     }) => {
-    let isRedirectAllowed = false;
+    let isRedirectAllowed = false, isSessionsFull = false;
     // find user for login or create
     let existedUser = await User.findOne({ email });
     // create user if not exist
@@ -84,12 +84,21 @@ const authenticateUsingOauth = async (
     }
     await existedUser.save({ validateBeforeSave: false });
 
-    // login
-    await loginUser({ userId: existedUser._id, deviceId, deviceDetails });
+
+    try {
+        // login
+        await loginUser({ userId: existedUser._id, deviceId, deviceDetails });
+    } catch (error) {
+        if (existedUser.sessions.length >= 2) {
+            isSessionsFull = true;
+        }
+
+        return { isRedirectAllowed, isSessionsFull };
+    }
 
     if (existedUser.isAllDetailsFilled) isRedirectAllowed = true;
 
-    return { isRedirectAllowed };
+    return { isRedirectAllowed, isSessionsFull };
 };
 
 // GitHub OAuth handlers
@@ -145,7 +154,7 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
     const { deviceId, deviceDetails, redirectTo } = browserData!;
 
     // authenticate using oauth
-    const { isRedirectAllowed } = await authenticateUsingOauth({
+    const { isRedirectAllowed, isSessionsFull } = await authenticateUsingOauth({
         oauthUserId: githubUser.id,
         email: primaryEmail,
         firstName,
@@ -156,6 +165,11 @@ export const githubLoginCallback = asyncHandler(async (req: NextRequest) => {
         isSocialLogin: true,
         profile_url: githubUser.login ? `https://github.com/${githubUser.login}` : ''
     });
+
+    // check for session
+    if (isSessionsFull) {
+        return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}/account/sessions`);
+    }
 
     const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=github&redirect=${redirectTo}`}`;
     (await cookies()).delete(stateCookie?.name || "");
@@ -214,7 +228,7 @@ export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
     // extract browser data
     const { deviceId, deviceDetails, redirectTo } = browserData!;
     // authenticate using oauth
-    const { isRedirectAllowed } = await authenticateUsingOauth({
+    const { isRedirectAllowed, isSessionsFull } = await authenticateUsingOauth({
         oauthUserId: profile.id,
         email,
         firstName,
@@ -225,6 +239,11 @@ export const linkedinLoginCallback = asyncHandler(async (req: NextRequest) => {
         isSocialLogin: true,
         profile_url: `https://www.linkedin.com/in/${profile.id}`
     });
+
+    // check for session
+    if (isSessionsFull) {
+        return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}/account/sessions`);
+    }
 
     const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=linkedin&redirect=${redirectTo}`}`;
     (await cookies()).delete(stateCookie?.name || "");
@@ -272,7 +291,7 @@ export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
     const { deviceId, deviceDetails, redirectTo } = browserData;
 
     // authenticate using oauth
-    const { isRedirectAllowed } = await authenticateUsingOauth({
+    const { isRedirectAllowed, isSessionsFull } = await authenticateUsingOauth({
         oauthUserId: profile?.sub || "",
         email,
         firstName,
@@ -282,6 +301,11 @@ export const googleLoginCallback = asyncHandler(async (req: NextRequest) => {
         deviceDetails,
         isSocialLogin: false
     });
+
+    // check for session
+    if (isSessionsFull) {
+        return NextResponse.redirect(`${process.env.OAUTH_CLIENT_URI}/account/sessions`);
+    }
 
     const redirect_uri = `${process.env.OAUTH_CLIENT_URI}${isRedirectAllowed ? redirectTo : `/account/details?authBy=google&redirect=${redirectTo}`}`;
     (await cookies()).delete(stateCookie?.name || "");
