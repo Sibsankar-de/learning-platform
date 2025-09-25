@@ -28,9 +28,9 @@ import mongoose from "mongoose";
 
 // // openAI lecture model
 const courseMapModel = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1-mini",
-    temperature: 0.6,
+  apiKey: process.env.OPENAI_API_KEY,
+  model: "gpt-4.1-mini",
+  temperature: 0.6,
 });
 
 // course generation system prompt
@@ -376,7 +376,8 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
       lectures: courseMap.totalLectures,
       quizzes: courseMap.totalQuizzes,
       assessments: 1,
-      exercises: 0
+      exercises: 0,
+      total: courseMap.totalLectures + courseMap.totalQuizzes + 1
     },
     totalLectureTime: courseMap.totalLectureTime,
     nextContent: {

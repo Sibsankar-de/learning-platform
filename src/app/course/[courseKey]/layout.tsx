@@ -60,6 +60,15 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
         });
     }, [lectureKey, quizKey, courseMap]);
 
+    // handle topic navigation
+    const handleTopicNavigation = (type: string, key: string) => {
+        if (!key || !type || !courseKey) return;
+        router.push(`/course/${courseKey}/${type}/${key}`);
+        // collapse the side bar for tablet and mobile devices
+        if (window.innerWidth < 1024)
+            setSidebarCollapsed(true);
+    }
+
     // set the page title
     useEffect(() => {
         document.title = currentContent ? `${currentContent.title} | Quronest` : "Loading..."
@@ -136,7 +145,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                                             <div
                                                                 key={lecture.key || index3}
                                                                 className={cn("flex items-center gap-2 p-3 hover-active-effect hover:bg-[#5820c01e]", lecture.key === currentContent?.key && 'bg-[#5820c01e]')}
-                                                                onClick={() => router.push(`/course/${courseKey}/lecture/${lecture.key}`)}
+                                                                onClick={() => handleTopicNavigation('lecture', lecture.key)}
                                                             >
                                                                 <span className="flex items-center justify-center w-6 h-6">
                                                                     {lecture?.isCompleted
@@ -156,7 +165,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                                         {/* Quiz component */}
                                                         <div
                                                             className={cn("flex items-center gap-2 p-3 hover-active-effect hover:bg-[#5820c01e]", topic.quiz.key === currentContent?.key && 'bg-[#5820c01e]')}
-                                                            onClick={() => router.push(`/course/${courseKey}/quiz/${topic.quiz.key}`)}
+                                                            onClick={() => handleTopicNavigation('quiz', topic.quiz.key)}
                                                         >
                                                             <span className="flex items-center justify-center w-6 h-6">
                                                                 <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />

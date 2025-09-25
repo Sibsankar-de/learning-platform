@@ -48,14 +48,17 @@ export default function QuizPage() {
 
   // update states
   useEffect(() => {
-    if (!quizData) return;
+    if (!quizData || tab !== 'attempt') return;
     setQuestions(quizData.questions);
     setTimeLeft(quizData.completionTime);
-  }, [quizData]);
+  }, [tab]);
+
+  // submit state
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Timer effect
   useEffect(() => {
-    if (!quizData || tab !== 'attempt') return;
+    if (!quizData || tab !== 'attempt' || isSubmitting) return;
 
     if (timeLeft > 0) {
       const timer = setInterval(() => {
@@ -63,7 +66,7 @@ export default function QuizPage() {
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [timeLeft]);
+  }, [timeLeft, isSubmitting]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -96,6 +99,7 @@ export default function QuizPage() {
   const [focusChangeTimes, setFocusChangeTimes] = useState(0);
   useEffect(() => {
     const handleVisibilityChange = () => {
+      if (tab !== 'attempt') return;
       setFocusChangeTimes(prev => prev + 1);
     };
 
@@ -112,7 +116,6 @@ export default function QuizPage() {
   const allQuestionsAnswered = answeredQuestions === questions?.length;
 
   // handle submit quiz
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
     if (!quizData || !questions) return;
@@ -234,7 +237,7 @@ export default function QuizPage() {
       </div>
 
       {/* Quiz Content */}
-      <div className="max-w-4xl mx-auto p-14 ">
+      <div className="max-w-4xl mx-auto p-6 ">
         <div className="space-y-6 pb-6">
           {questions?.map((question: Record<string, any>, index: number) => (
             <Card key={question.id}>
@@ -279,7 +282,7 @@ export default function QuizPage() {
                 </div>
                 {/* Explaination box  */}
                 {question?.result?.isAnswerCorrect &&
-                  <div className="p-3 mt-6 border-1 border-border rounded-lg">
+                  <div className="p-3 mt-6 border-1 border-green-500 rounded-lg">
                     <h5 className="text-sm mb-3 text-green-300">Explaination</h5>
                     <div>
                       <Markdown text={question?.result?.explaination} />

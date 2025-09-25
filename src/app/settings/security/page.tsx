@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { formatDateStr } from '@/lib/utils/formatDate'
 import { Label } from '@radix-ui/react-label'
 import { Chrome, LogOut, Smartphone } from 'lucide-react'
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import AndroidLogo from "@/assets/svg/android-logo.svg"
 import AppleLogo from "@/assets/svg/apple-logo.svg"
 import BrowserLogo from "@/assets/svg/browser-logo.svg"
@@ -18,39 +18,11 @@ import Image from 'next/image'
 import { toast } from 'react-toastify'
 import axios from 'axios'
 import { Loader } from '@/components/ui/loader'
-
-const loginDevices = [
-    {
-        deviceInfo: {
-            deviceName: "Motorola edge 50 fusion",
-            osName: "android",
-            browserName: "chrome",
-            browserVersion: "1.11",
-            osVersion: "16",
-            ipAddress: "192.107.48.31"
-        },
-        lastActive: Date.now(),
-        createdAt: Date.now(),
-        isCurrent: true
-    },
-    {
-        deviceInfo: {
-            deviceName: "MacBook Pro",
-            osName: "macOS",
-            browserName: "safari",
-            browserVersion: "16.4",
-            osVersion: "13.0",
-            ipAddress: "192.107.48.31"
-        },
-        lastActive: Date.now(),
-        createdAt: Date.now(),
-        isCurrent: false
-    }
-];
+import AuthContext from '@/contexts/authcontext'
 
 
 const SecurityPage = () => {
-
+    const { user } = useContext(AuthContext)!;
     // form data
     const [formData, setFormData] = useState({
         currentPassword: '',
@@ -94,6 +66,53 @@ const SecurityPage = () => {
         setIsLoading(false);
 
     };
+
+    // fetch login devices
+    const [loginDevices, setLoginDevices] = useState<Record<string, any>[] | null>(null);
+    // fetch sessions
+    useEffect(() => {
+        (async () => {
+            if (!user) return;
+            try {
+                await axios.post('/api/user/get-sessions', { userId: user?._id })
+                    .then(res => {
+                        const sessions = res.data?.data;
+                        setLoginDevices(sessions);
+                    })
+            } catch (error) {
+                if (axios.isAxiosError(error)) {
+                    const status = error.response?.status as number;
+                    toast.error(error.response?.data.message);
+                } else {
+                    toast.error("Sessions fetch failed! Please try again");
+                }
+            }
+        })();
+    }, [user]);
+
+    // handle remove session
+    const [loading, setLoading] = useState(false);
+    const handleRemoveSession = async (deviceId: string) => {
+        if (!deviceId) return;
+        try {
+            setLoading(true);
+            await axios.patch('/api/user/remove-session', { deviceId })
+                .then((res) => {
+                    // remove device from state
+                    setLoginDevices((prev) => prev?.filter((device) => device.deviceId !== deviceId) || null);
+                    toast.success(res.data?.message);
+                });
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                const status = error.response?.status as number;
+                if (status >= 400 && status < 500) toast.error(error.response?.data.message);
+            } else {
+                toast.error("Failed to logout! Please try again");
+            }
+        }
+        setLoading(false);
+    }
+
 
     return (
         <>
@@ -164,15 +183,25 @@ const SecurityPage = () => {
                     </p>
                 </div>
                 <div>
-                    {loginDevices.length > 0 ? (
-                        loginDevices.map((device, index) => (
-                            <DeviceItem key={index} device={device} />
-                        ))
-                    ) : (
-                        <div className="text-sm text-muted-foreground flex items-center gap-2">
-                            <Smartphone className="w-4 h-4" />
-                            No active sessions found
+                    {!loginDevices &&
+                        <div className='flex items-center justify-center gap-3'>
+                            <Loader />
+                            <span>Fetching sessions</span>
                         </div>
+                    }
+                    {loginDevices && (
+                        loginDevices?.length > 0
+                            ? (
+                                loginDevices.map((device, index) => (
+                                    <DeviceItem key={index} device={device} onLogout={() => handleRemoveSession(device?.deviceId)} isLoading={loading} />
+                                ))
+                            )
+                            : (
+                                <div className="text-sm text-muted-foreground flex items-center gap-2 justify-center">
+                                    <Smartphone className="w-4 h-4" />
+                                    No active sessions found!
+                                </div>
+                            )
                     )}
                 </div>
             </PrimaryCard>
@@ -181,7 +210,7 @@ const SecurityPage = () => {
 };
 
 // define the DeviceItem component
-const DeviceItem = ({ device }: { device: Record<string, any> }) => {
+const DeviceItem = ({ device, onLogout, isLoading }: { device: Record<string, any>, onLogout: () => void, isLoading: boolean }) => {
 
 
     // icon maps
@@ -189,22 +218,28 @@ const DeviceItem = ({ device }: { device: Record<string, any> }) => {
         windows: WindowsLogo,
         android: AndroidLogo,
         chrome: ChromeLogo,
+        'mobile chrome': ChromeLogo,
         iOS: AppleLogo,
         macOS: AppleLogo,
         safari: SafariLogo,
         firefox: FirefoxLogo,
     };
+
     return (
         <div className="flex items-center justify-between p-4 border-b last:border-b-0">
             <div className="flex items-center gap-4">
                 <div className='relative'>
-                    <Image src={iconMap[device.deviceInfo.browserName] || BrowserLogo} alt='' className='w-14 h-14' />
-                    {iconMap[device.deviceInfo.osName] && <Image src={iconMap[device.deviceInfo.osName]} alt='' className='w-8 h-8 absolute -bottom-1 -right-1' />}
+                    <Image src={iconMap[device.deviceInfo.osName?.toLowerCase()] || BrowserLogo} alt='' className='w-14 h-14' draggable={false} />
+                    {iconMap[device.deviceInfo.osName?.toLowerCase()] &&
+                        <Image src={iconMap[device.deviceInfo.browserName?.toLowerCase()]} alt='' className='w-8 h-8 absolute -bottom-1 -right-1' draggable={false} />
+                    }
                 </div>
                 <div>
                     <div className='flex items-center gap-2'>
-                        <h3 className="font-semibold">{device.deviceInfo.deviceName}</h3>
-                        {device.isCurrent && <p className='py-1 px-2 border-1 border-[var(--primary)] rounded-xl text-xs text-[var(--primary)]'>Current</p>}
+                        <h3 className="font-semibold max-sm:text-md">{device.deviceInfo.osName} | {device.deviceInfo.browserName}</h3>
+                        {device.isCurrent &&
+                            <p className='py-1 px-2 border-1 border-green-600 rounded-xl text-xs text-green-600'>Current</p>
+                        }
                     </div>
                     <p className="text-sm text-muted-foreground">
                         Last active: {formatDateStr(device.lastActive).dateStr}
@@ -212,7 +247,7 @@ const DeviceItem = ({ device }: { device: Record<string, any> }) => {
                 </div>
             </div>
             <div>
-                <Button variant='destructive'>
+                <Button variant='destructive' disabled={isLoading || device?.isCurrent} onClick={onLogout}>
                     <span>Logout</span>
                     <LogOut size={15} />
                 </Button>

@@ -267,10 +267,13 @@ export const removeLoginSession = asyncHandler(async (req: NextRequest, context:
 
 // fetch login sessions
 export const getLoginSessions = asyncHandler(async (req: NextRequest) => {
-    const { userId, deviceId } = await req.json();
+    const { userId } = await req.json();
     // or fetch from token
     const logoutToken = await req.cookies.get('logoutToken')?.value || "";
-    const decodedToken = await jwt.verify(logoutToken, process.env.LOGOUT_TOKEN_SECRET);
+    let decodedToken;
+    if (logoutToken)
+        decodedToken = await jwt.verify(logoutToken, process.env.LOGOUT_TOKEN_SECRET);
+
     const verifiedData = decodedToken as jwt.JwtPayload;
 
     if (!userId && !verifiedData) throw new ApiError(401, "Unauthorised request");
@@ -279,13 +282,15 @@ export const getLoginSessions = asyncHandler(async (req: NextRequest) => {
     const user = await User.findById(user_id);
     if (!user) throw new ApiError(402, "Invalid user id");
 
+    const currentRefreshToken = await req.cookies.get('refreshToken')?.value || "";
+
     // include necessary details only
     const sessions = user.sessions?.map((session: any) => ({
         deviceId: session?.deviceId,
         deviceInfo: session?.deviceInfo,
         lastActive: session?.lastActive,
         createdAt: session?.createdAt,
-        isCurrentDevice: session?.deviceId === deviceId
+        isCurrent: session?.token === currentRefreshToken
     }));
 
     return NextResponse.json(new ApiResponse(200, sessions, "Sessions fetched"));

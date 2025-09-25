@@ -625,6 +625,18 @@ const markdownComponents = {
                 language={match[1]}
                 PreTag="div"
                 style={atomDark}
+                wrapLongLines={true}
+                customStyle={{
+                    whiteSpace: "pre-wrap",   // preserve indentation + wrap
+                    wordBreak: "break-word",  // break long words if needed
+                    overflowX: "auto",        // allow scrolling if still needed
+                }}
+                codeTagProps={{
+                    style: {
+                        whiteSpace: "pre-wrap",  // force <code> inside to wrap
+                        wordBreak: "break-word",
+                    },
+                }}
                 {...props}
             >
                 {String(children).replace(/\n$/, "")}

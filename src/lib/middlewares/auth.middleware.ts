@@ -3,6 +3,7 @@ import { Middleware, MiddlewareContext } from "../../../types/middleware";
 import { ApiError } from "../utils/error-handler";
 import jwt from "jsonwebtoken"
 import { User } from "../models/user.model";
+import { cookies } from "next/headers";
 
 export const verifyAuth = async (req: NextRequest, context: MiddlewareContext): Promise<MiddlewareContext> => {
     try {
@@ -23,7 +24,12 @@ export const verifyAuth = async (req: NextRequest, context: MiddlewareContext): 
         if (!user) throw new ApiError(402, "User not found");
 
         // validate sessions
-        if (!user.sessions.some((item: Record<string, any>) => item.token === refreshToken)) throw new ApiError(404, "Session not found");
+        if (!user.sessions.find((item: Record<string, any>) => item.token === refreshToken)) {
+            // clear the cookies
+            (await cookies()).delete('accessToken');
+            (await cookies()).delete('refreshToken');
+            throw new ApiError(404, "Session Expired. Please login again")
+        };
 
         return { ...context, userId: user._id }
     } catch (error) {

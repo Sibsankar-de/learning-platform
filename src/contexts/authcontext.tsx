@@ -50,16 +50,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             } catch (error) {
                 if (axios.isAxiosError(error)) {
                     const status = error.response?.status as number;
-                    if (status === 403) {
-                        fetchUser();
-                    }
+
                 }
 
                 setIsAuthenticated(false);
             }
         };
         checkAuth();
-    }, [user]);
+    }, []);
 
     // fetch user after authentication check
     useEffect(() => {

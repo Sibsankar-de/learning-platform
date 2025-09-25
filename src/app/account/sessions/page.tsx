@@ -132,8 +132,10 @@ const DeviceItem = ({ device, onLogout, isLoading }: { device: Record<string, an
         <div className="flex items-center justify-between p-4 border-b last:border-b-0 w-full">
             <div className="flex items-center gap-4">
                 <div className='relative'>
-                    <Image src={iconMap[device.deviceInfo.browserName?.toLowerCase()] || BrowserLogo} alt='' className='w-14 h-14' />
-                    {iconMap[device.deviceInfo.osName?.toLowerCase()] && <Image src={iconMap[device.deviceInfo.osName?.toLowerCase()]} alt='' className='w-8 h-8 absolute -bottom-1 -right-1' />}
+                    <Image src={iconMap[device.deviceInfo.osName?.toLowerCase()] || BrowserLogo} alt='' className='w-14 h-14' draggable={false} />
+                    {iconMap[device.deviceInfo.osName?.toLowerCase()] &&
+                        <Image src={iconMap[device.deviceInfo.browserName?.toLowerCase()]} alt='' className='w-8 h-8 absolute -bottom-1 -right-1' draggable={false} />
+                    }
                 </div>
                 <div>
                     <div className='flex items-center gap-2'>
@@ -148,7 +150,7 @@ const DeviceItem = ({ device, onLogout, isLoading }: { device: Record<string, an
                 </div>
             </div>
             <div>
-                <Button variant='destructive' onClick={onLogout} disabled={isLoading}>
+                <Button variant='destructive' onClick={onLogout} disabled={isLoading || device?.isCurrent}>
                     <span>Logout</span>
                     <LogOut size={15} />
                 </Button>

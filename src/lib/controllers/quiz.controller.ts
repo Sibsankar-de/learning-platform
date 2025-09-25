@@ -102,8 +102,8 @@ Your output must always be a JSON object. This object will contain a single key,
 
 ## INSTRUCTIONS
 Now generate:
-- A single newFrame object with relevant content and positioning
-- A frameUpdates[] list for currently visible frames
+- A quiz question set based on the provided details
+- Do not add options in the question. only use options in "options" field
 
 **Strictly Provide the Output in a valid JSON format
 
@@ -383,17 +383,22 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
         });
 
         // update progress percent
-        course.percentCompleted = Math.round((course.completedContentCounts.total / course.contentCounts.total) * 100)
+        if (course.contentCounts.total > 0)
+            course.percentCompleted = Math.round((course.completedContentCounts.total / course.contentCounts.total) * 100)
 
         // mark in the coursemap
-        for (const week of course.courseMap) {
-            for (const topic of week.topics) {
-                if (topic.quiz.key === quizKey) {
-                    topic.quiz.isCompleted = true;
-                    topic.quiz.completedOn = attempt.attemptDate;
+        let courseMap = course.courseMap;
+        for (let w = 0; w < courseMap.length; w++) {
+            for (let t = 0; t < courseMap[w].topics.length; t++) {
+                if (courseMap[w].topics[t].quiz.key === quizKey) {
+                    courseMap[w].topics[t].quiz.isCompleted = true;
+                    courseMap[w].topics[t].quiz.completedOn = attempt.attemptDate;
+
+                    break;
                 }
             }
-        };
+        }
+        course.courseMap = courseMap;
 
         // get the next content key (lecture, quiz, or final assessment)
         let nextContent = { key: "", label: "", contentType: "" };
