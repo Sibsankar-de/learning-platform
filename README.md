@@ -4,10 +4,9 @@
 
 ## 🌟 About QuroNest  
 
-**QuroNest** is an **AI-powered smart education platform** designed to **redefine digital learning** by bringing back the interactivity and personalization of real classrooms.  
-
+**QuroNest** is an **AI-powered smart education platform** designed to **redefine digital learning** by bringing back the interactivity and personalization of real classrooms.
 With **AI-generated courses, real-time doubt solving, adaptive quizzes, and deep learning analytics**, QuroNest makes education **personalized, inclusive, and engaging** for learners across the globe.  
-
+👉 **[🌐 Live Demo — quronest.vercel.app](https://quronest.vercel.app)**  
 ---
 
 ## ✨ Key Features  
@@ -90,6 +89,3 @@ npm install
 npm run dev
 ```
 
-
-## Website Link
-QuroNest[quronest.vercel.app]
