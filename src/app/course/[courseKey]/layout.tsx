@@ -149,7 +149,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                                             >
                                                                 <span className="flex items-center justify-center w-6 h-6">
                                                                     {lecture?.isCompleted
-                                                                        ? <BadgeCheck className="w-5 h-5 text-green-400" strokeWidth={2} />
+                                                                        ? <BadgeCheck className="w-5 h-5 text-green-400" strokeWidth={3} />
                                                                         : <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
                                                                     }
                                                                 </span>
@@ -168,7 +168,10 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                                             onClick={() => handleTopicNavigation('quiz', topic.quiz.key)}
                                                         >
                                                             <span className="flex items-center justify-center w-6 h-6">
-                                                                <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                                                                {topic.quiz?.isCompleted
+                                                                        ? <BadgeCheck className="w-5 h-5 text-green-400" strokeWidth={3} />
+                                                                        : <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                                                                    }
                                                             </span>
                                                             <div>
                                                                 <h5 className="text-md line-clamp-2">{topic.quiz.label}</h5>

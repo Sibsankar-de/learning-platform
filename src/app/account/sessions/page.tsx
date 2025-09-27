@@ -58,7 +58,7 @@ export default function Sessions() {
             await axios.post('/api/user/remove-and-login', { sessionDeviceId, deviceId, deviceDetails })
                 .then((res) => {
                     // pass if all details are filled
-                    const isRedirectAllowed = res.data.data.redirectToHome;
+                    const isRedirectAllowed = res.data.data.isRedirectAllowed;
                     if (isRedirectAllowed) {
                         window.location.href = `${window.location.origin}/${redirectUri}`;
                     } else {
@@ -73,8 +73,8 @@ export default function Sessions() {
             } else {
                 toast.error("Login failed! Please try again");
             }
+            setLoading(false);
         }
-        setLoading(false);
     }
 
     return (

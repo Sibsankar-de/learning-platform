@@ -43,7 +43,8 @@ export default function QuizPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
-    if (tab && ((!isSubmitted && tab !== 'attempt') || (isSubmitted && tab !== 'result'))) router.push('/not-found');
+    if (tab && ((!isSubmitted && tab !== 'attempt') || (isSubmitted && tab !== 'result')))
+      router.push(`/course/${quizData?.parentKey}/quiz/${quizData?.quizKey}`);
   }, [tab]);
 
   // update states
@@ -52,6 +53,16 @@ export default function QuizPage() {
     setQuestions(quizData.questions);
     setTimeLeft(quizData.completionTime);
   }, [tab]);
+
+  // suffle the questions and options
+  useEffect(() => {
+    if (!quizData || tab !== 'attempt') return;
+    let shuffledQuestions = quizData.questions.map((q: any) => ({
+      ...q,
+      options: q.options.sort(() => Math.random() - 0.5)
+    })).sort(() => Math.random() - 0.5);
+    setQuestions(shuffledQuestions);
+  }, [quizData, tab]);
 
   // submit state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -284,7 +295,7 @@ export default function QuizPage() {
                 {question?.result?.isAnswerCorrect &&
                   <div className="p-3 mt-6 border-1 border-green-500 rounded-lg">
                     <h5 className="text-sm mb-3 text-green-300">Explaination</h5>
-                    <div>
+                    <div className="whitespace-pre-wrap wrap-break-word">
                       <Markdown text={question?.result?.explaination} />
                     </div>
                   </div>

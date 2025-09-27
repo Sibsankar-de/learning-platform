@@ -387,18 +387,18 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
             course.percentCompleted = Math.round((course.completedContentCounts.total / course.contentCounts.total) * 100)
 
         // mark in the coursemap
-        let courseMap = course.courseMap;
+        let courseMap = course.courseMap, isMarked = false;
         for (let w = 0; w < courseMap.length; w++) {
             for (let t = 0; t < courseMap[w].topics.length; t++) {
                 if (courseMap[w].topics[t].quiz.key === quizKey) {
                     courseMap[w].topics[t].quiz.isCompleted = true;
                     courseMap[w].topics[t].quiz.completedOn = attempt.attemptDate;
-
+                    isMarked = true;
                     break;
                 }
             }
+            if (isMarked) break;
         }
-        course.courseMap = courseMap;
 
         // get the next content key (lecture, quiz, or final assessment)
         let nextContent = { key: "", label: "", contentType: "" };
@@ -471,6 +471,10 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
             label: quiz.title,
             date: attempt.attemptDate || new Date()
         };
+        
+        // update the course map
+        course.courseMap = courseMap;
+        await Course.findByIdAndUpdate(course._id, { courseMap }, { new: true });
     }
 
     await quiz.save({ validateBeforeSave: false });
