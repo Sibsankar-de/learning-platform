@@ -185,7 +185,7 @@ export default function ForgotPasswordPage() {
                     {!isAuthenticated &&
                       <Button
                         variant="outline"
-                        onClick={() => router.push("/auth/login")}
+                        onClick={() => router.push(`/auth/login?email=${email}`)}
                         className="h-12 justify-center"
                       >
                         Back to Login

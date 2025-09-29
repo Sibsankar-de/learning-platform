@@ -19,6 +19,7 @@ function page() {
   // get redirect uri
   const searchParam = useSearchParams();
   const redirectUri = searchParam.get('redirect') || '';
+  const userEmail = searchParam.get('email') || '';
 
   // input handlers
   const [formData, setFormData] = useState<Record<string, any>>({
@@ -28,6 +29,14 @@ function page() {
     rememberMe: false
   });
 
+  // set email if present in query
+  useEffect(() => {
+    if (userEmail) {
+      setFormData(prev => ({ ...prev, userKey: userEmail }));
+    }
+  }, [userEmail]);
+
+  // handle input change
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
