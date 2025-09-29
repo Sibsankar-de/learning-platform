@@ -9,6 +9,7 @@ import jwt, { JwtPayload } from "jsonwebtoken"
 import { MiddlewareContext } from "../../../types/middleware";
 import { deleteFromCloudinary, uploadToCloudinary } from "../utils/coludinary-upload";
 import { sendMail } from "../utils/send-mail";
+import { passwordResetEmailHTML } from "../utils/email-html";
 
 
 // create user
@@ -441,32 +442,16 @@ export const genearteResetPasswordToken = asyncHandler(async (req: NextRequest) 
     const token = await user.generatePasswordResetToken();
     if (!token) throw new ApiError(401, "Unable to get token");
 
-    const emailHtml = `
-    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #eee; border-radius: 8px; padding: 32px 24px; background: #fafbfc;">
-      <h2 style="color: #1a202c; margin-bottom: 16px;">Reset your Buckwise password</h2>
-      <p style="color: #333; margin-bottom: 24px;">
-        We received a request to reset your Buckwise account password. Click the button below to set a new password. This link will expire in <b>1 hour</b>.
-      </p>
-      <a href="${process.env.CORS_ORIGIN}/update-password/reset?token=${token}" style="display: inline-block; background: #2563eb; color: #fff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: bold; margin-bottom: 20px;">
-        Reset Password
-      </a>
-      <p style="color: #555; margin-top: 24px;">
-        Or copy and paste this link into your browser:<br>
-        <a href="${process.env.CORS_ORIGIN}/update-password/reset?token=${token}" style="color: #2563eb;">
-          ${process.env.CORS_ORIGIN}/update-password/reset?token=${token}
-        </a>
-      </p>
-      <p style="color: #888; font-size: 13px; margin-top: 32px;">
-        If you did not request a password reset, you can safely ignore this email.
-      </p>
-      <hr style="margin: 32px 0 16px 0; border: none; border-top: 1px solid #eee;">
-      <div style="color: #aaa; font-size: 12px; text-align: center;">
-        &copy; ${new Date().getFullYear()} Buckwise
-      </div>
-    </div>
-    `
+    // prepare email html
+    const emailHtml = passwordResetEmailHTML({
+        client_uri: process.env.CLIENT_URI,
+        userName: user.firstName,
+        email: user.email,
+        token
+    });
+    // send mail
     await sendMail({
-        subject: "Reset your Buckwise password",
+        subject: "Reset your QuroNest password",
         sendTo: email,
         html: emailHtml
     });

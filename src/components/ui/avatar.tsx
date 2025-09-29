@@ -30,7 +30,7 @@ export function Avatar({ className, src }: { className?: string, src?: string | 
 
   return (
     (profileSrc)
-      ? <div className="flex"><img src={profileSrc} alt="" className={cn('w-10 h-10 rounded-full', className)} draggable={false} /></div>
+      ? <div><img src={profileSrc} alt="" className={cn('w-10 h-10 rounded-full aspect-square', className)} draggable={false} /></div>
       : <div className={cn('w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center', className)}>
         <Loader size={20} />
       </div>

@@ -16,7 +16,7 @@ export async function sendMail({ subject, html, sendTo }: SendMailOptions): Prom
     });
 
     await transporter.sendMail({
-        from: `Buckwise<${process.env.SMTP_USER}>`,
+        from: `Quronest support<${process.env.SMTP_USER}>`,
         to: sendTo,
         subject,
         html,

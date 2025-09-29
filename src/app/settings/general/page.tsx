@@ -137,7 +137,7 @@ const General = () => {
                 </p>
             </div>
             {/* profile image change button */}
-            <div className='mb-7 flex items-center gap-6'>
+            <div className='mb-7 flex items-center max-sm:justify-center gap-3'>
                 <div className='relative w-fit h-fit'>
                     <Avatar className='w-[120px] h-[120px]' src={previewUrl} />
                     <Label
@@ -163,7 +163,7 @@ const General = () => {
                         </div>
                     }
                 </div>
-                <div className='text-md text-[var(--primary)]'>Personalize your account with a profile picture</div>
+                <div className='text-md text-[var(--primary)] max-sm:hidden'>Personalize your account with a profile picture</div>
             </div>
             <form onSubmit={handleSubmit} className="space-y-5 text-sm">
                 {/* First Name & Last Name */}

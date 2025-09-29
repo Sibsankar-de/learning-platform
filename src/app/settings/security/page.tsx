@@ -5,7 +5,7 @@ import { PrimaryCard } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { formatDateStr } from '@/lib/utils/formatDate'
 import { Label } from '@radix-ui/react-label'
-import { Chrome, LogOut, Smartphone } from 'lucide-react'
+import { ChevronRight, Chrome, LogOut, Smartphone } from 'lucide-react'
 import React, { useContext, useEffect, useState } from 'react'
 import AndroidLogo from "@/assets/svg/android-logo.svg"
 import AppleLogo from "@/assets/svg/apple-logo.svg"
@@ -19,9 +19,11 @@ import { toast } from 'react-toastify'
 import axios from 'axios'
 import { Loader } from '@/components/ui/loader'
 import AuthContext from '@/contexts/authcontext'
+import { useRouter } from 'next/navigation'
 
 
 const SecurityPage = () => {
+    const router = useRouter();
     const { user } = useContext(AuthContext)!;
     // form data
     const [formData, setFormData] = useState({
@@ -165,7 +167,11 @@ const SecurityPage = () => {
                     </div>
                 </div>
                 {/* Update Changes */}
-                <div className='flex justify-end items-center'>
+                <div className='flex flex-wrap justify-between items-center'>
+                    <Button variant='outline' className='text-blue-400' onClick={() => router.push('/account/reset-password')}>
+                        <span>Forget password</span>
+                        <ChevronRight size={15} />
+                    </Button>
                     <Button
                         disabled={Object.keys(formData).some((e) => formData[e as keyof typeof formData] === "") || isLoading || formData.confirmNewPassword !== formData.newPassword}
                         onClick={handleUpdatePassword}
@@ -231,15 +237,12 @@ const DeviceItem = ({ device, onLogout, isLoading }: { device: Record<string, an
                 <div className='relative'>
                     <Image src={iconMap[device.deviceInfo.osName?.toLowerCase()] || BrowserLogo} alt='' className='w-14 h-14' draggable={false} />
                     {iconMap[device.deviceInfo.osName?.toLowerCase()] &&
-                        <Image src={iconMap[device.deviceInfo.browserName?.toLowerCase()]} alt='' className='w-8 h-8 absolute -bottom-1 -right-1' draggable={false} />
+                        <Image src={iconMap[device.deviceInfo.browserName?.toLowerCase()] || BrowserLogo} alt='' className='w-8 h-8 absolute -bottom-1 -right-1' draggable={false} />
                     }
                 </div>
                 <div>
                     <div className='flex items-center gap-2'>
                         <h3 className="font-semibold max-sm:text-md">{device.deviceInfo.osName} | {device.deviceInfo.browserName}</h3>
-                        {device.isCurrent &&
-                            <p className='py-1 px-2 border-1 border-green-600 rounded-xl text-xs text-green-600'>Current</p>
-                        }
                     </div>
                     <p className="text-sm text-muted-foreground">
                         Last active: {formatDateStr(device.lastActive).dateStr}
@@ -247,10 +250,13 @@ const DeviceItem = ({ device, onLogout, isLoading }: { device: Record<string, an
                 </div>
             </div>
             <div>
-                <Button variant='destructive' disabled={isLoading || device?.isCurrent} onClick={onLogout}>
-                    <span>Logout</span>
-                    <LogOut size={15} />
-                </Button>
+                {device.isCurrent
+                    ? <p className='py-1 px-2 border-1 border-green-600 rounded-xl text-xs text-green-600'>Current</p>
+                    : <Button variant='destructive' disabled={isLoading || device?.isCurrent} onClick={onLogout}>
+                        <span>Logout</span>
+                        <LogOut size={15} />
+                    </Button>
+                }
             </div>
         </div>
     )
