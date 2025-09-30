@@ -13,7 +13,9 @@ import {
   ChevronRight,
   Mic,
   Send,
-  BotMessageSquare
+  BotMessageSquare,
+  SendHorizontal,
+  ArrowUpFromDot
 } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
 import { Player } from "@/components/Player";
@@ -21,6 +23,7 @@ import { cn } from "@/components/ui/utils";
 import axios from "axios";
 import { useParams, useSearchParams } from "next/navigation";
 import CourseContext from "@/contexts/courseContext";
+import { Textarea } from "@/components/ui/textarea";
 
 
 const mockResources = [
@@ -150,7 +153,7 @@ function LecturePage() {
           }
         }
         setIsCreateRequestCreated(true);
-        
+
         const res = await fetch('/api/content/lecture/create', {
           method: 'post',
           headers: {
@@ -271,63 +274,7 @@ function LecturePage() {
                 <Toggle tabList={lectureNavOptions} activeTab={activeLectureNav} onToggle={e => setActiveLectureNav(e)} className="mb-4" />
 
                 {activeLectureNav === 'discussions' &&
-                  <div className="space-y-4">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Ask a Question</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="flex gap-3">
-                          <div className="flex-1">
-                            <Input
-                              placeholder="Ask a doubt or question about this lesson..."
-                              value={doubtText}
-                              onChange={(e) => setDoubtText(e)}
-                              className="pr-20"
-                            />
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="outline"
-                              className=""
-                            >
-                              <Mic className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              // onClick={handleSubmitDoubt}
-                              disabled={!doubtText.trim()}
-                              className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                            >
-                              <Send className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    {/* Discussion List */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Recent Discussions</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <div className="p-4 border rounded-lg">
-                            <div className="flex gap-3 mb-4">
-                              <div><Avatar className="w-[25px] h-[25px]" /></div>
-                              <div>Lorem ipsum dolor sit amet consectetur adipisicing elit. Nobis, quae?</div>
-                            </div>
-                            <div className="flex gap-3">
-                              <div><BotMessageSquare className="w-[25px] h-[25px]" /></div>
-                              <div className="bg-[var(--primary-transparent)] p-3 rounded-md">
-                                Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat est, obcaecati quibusdam ea impedit deserunt libero quidem autem porro nulla unde, omnis necessitatibus quos aliquam aliquid in harum. Officiis est ad itaque optio quo laudantium adipisci temporibus quaerat, cumque exercitationem repellendus, fugiat laborum nam inventore deserunt aliquam maxime molestiae sint!
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
+                  <DiscussionTab />
                 }
 
                 {activeLectureNav === 'transcript' &&
@@ -383,6 +330,63 @@ function LecturePage() {
           }
         </div >
       </div >
+    </div>
+  )
+};
+
+const DiscussionTab = () => {
+  const [doubtText, setDoubtText] = useState("");
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Ask a Question</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <Textarea
+                placeholder="Ask a doubt or question about this lesson..."
+                onChange={e => setDoubtText(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2 items-end">
+              <Button
+                variant={doubtText.trim().length === 0 ? "outline" : "primary"}
+                className="h-12 w-12 p-0 justify-center rounded-xl"
+              >
+                {doubtText.trim().length === 0
+                  ? <Mic size={20} />
+                  : <ArrowUpFromDot size={20} />
+                }
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Discussion List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Discussions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="p-4 border rounded-lg">
+              <div className="flex gap-3 mb-4">
+                <div><Avatar className="w-[25px] h-[25px]" /></div>
+                <div>Lorem ipsum dolor sit amet consectetur adipisicing elit. Nobis, quae?</div>
+              </div>
+              <div className="flex gap-3">
+                <div><BotMessageSquare className="w-[25px] h-[25px]" /></div>
+                <div className="bg-[var(--primary-transparent)] p-3 rounded-md">
+                  Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat est, obcaecati quibusdam ea impedit deserunt libero quidem autem porro nulla unde, omnis necessitatibus quos aliquam aliquid in harum. Officiis est ad itaque optio quo laudantium adipisci temporibus quaerat, cumque exercitationem repellendus, fugiat laborum nam inventore deserunt aliquam maxime molestiae sint!
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

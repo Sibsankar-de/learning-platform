@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { KeyboardEventHandler, useEffect, useRef, useState } from 'react'
 import { Stage, Layer } from 'react-konva';
 import { Html } from 'react-konva-utils';
 import ReactMarkdown from "react-markdown";
@@ -337,44 +337,61 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
     };
 
     // handle key events
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.code === 'Space') {
-                e.preventDefault();
-                setIsPaused(prev => !prev);
-                if (!isAutoCloseControllers)
-                    setIsAutoCloseControllers(true);
-                setIsHover(true);
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.code === 'Space' || e.code === 'KeyK') {
+            e.preventDefault();
+            setIsPaused(prev => !prev);
+            if (!isAutoCloseControllers)
+                setIsAutoCloseControllers(true);
+            setIsHover(true);
+        }
+        if (e.code === 'ArrowRight') {
+            e.preventDefault();
+            handleFrameSkip('right');
+            if (!isAutoCloseControllers)
+                setIsAutoCloseControllers(true);
+            setIsHover(true);
+        }
+        if (e.code === 'ArrowLeft') {
+            e.preventDefault();
+            handleFrameSkip('left');
+            if (!isAutoCloseControllers)
+                setIsAutoCloseControllers(true);
+            setIsHover(true);
+        }
+        if (e.code === 'KeyM') {
+            e.preventDefault();
+            setIsMuted(prev => !prev);
+            if (!isAutoCloseControllers)
+                setIsAutoCloseControllers(true);
+            setIsHover(true);
+        }
+        if (e.code === 'KeyC') {
+            e.preventDefault();
+            setIsCaptionOpen(prev => !prev);
+            if (!isAutoCloseControllers)
+                setIsAutoCloseControllers(true);
+            setIsHover(true);
+        }
+        if (e.code === 'KeyL') {
+            e.preventDefault();
+            setIsAudioOpen(prev => !prev);
+            if (!isAutoCloseControllers)
+                setIsAutoCloseControllers(true);
+            setIsHover(true);
+        }
+        if (e.code === 'KeyF') {
+            e.preventDefault();
+            if (isFullScreen) {
+                handleMinimize();
+            } else {
+                handleMaximize();
             }
-            if (e.code === 'ArrowRight') {
-                e.preventDefault();
-                handleFrameSkip('right');
-                if (!isAutoCloseControllers)
-                    setIsAutoCloseControllers(true);
-                setIsHover(true);
-            }
-            if (e.code === 'ArrowLeft') {
-                e.preventDefault();
-                handleFrameSkip('left');
-                if (!isAutoCloseControllers)
-                    setIsAutoCloseControllers(true);
-                setIsHover(true);
-            }
-            if (e.code === 'KeyF') {
-                e.preventDefault();
-                if (isFullScreen) {
-                    handleMinimize();
-                } else {
-                    handleMaximize();
-                }
-                if (!isAutoCloseControllers)
-                    setIsAutoCloseControllers(true);
-                setIsHover(true);
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isFullScreen, isAutoCloseControllers]);
+            if (!isAutoCloseControllers)
+                setIsAutoCloseControllers(true);
+            setIsHover(true);
+        }
+    };
 
 
     return (
@@ -389,6 +406,8 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
             onMouseMove={() => setIsHover(true)}
             onContextMenu={(e) => e.preventDefault()}
             onClick={() => setIsHover(true)}
+            onKeyDown={handleKeyDown}
+            tabIndex={0}
         >
 
             {/* player canvas */}

@@ -14,7 +14,9 @@ import {
     BookOpenText,
     NotebookText,
     Logs,
-    BadgeCheck
+    BadgeCheck,
+    ChevronLast,
+    ChevronFirst
 } from "lucide-react";
 import { cn } from "@/components/ui/utils";
 import CourseContext from "@/contexts/courseContext";
@@ -93,13 +95,9 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                         <Button
                                             variant="none"
                                             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                                            className=""
+                                            tooltip="Collapse coursemap"
                                         >
-                                            {sidebarCollapsed ? (
-                                                <ChevronRight className="w-4 h-4" />
-                                            ) : (
-                                                <ChevronLeft className="w-4 h-4" />
-                                            )}
+                                            <ChevronFirst className="w-4 h-4" />
                                         </Button>
                                     </div>
                                 </div>
@@ -169,9 +167,9 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                                         >
                                                             <span className="flex items-center justify-center w-6 h-6">
                                                                 {topic.quiz?.isCompleted
-                                                                        ? <BadgeCheck className="w-5 h-5 text-green-400" strokeWidth={3} />
-                                                                        : <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
-                                                                    }
+                                                                    ? <BadgeCheck className="w-5 h-5 text-green-400" strokeWidth={3} />
+                                                                    : <CircleDashed className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                                                                }
                                                             </span>
                                                             <div>
                                                                 <h5 className="text-md line-clamp-2">{topic.quiz.label}</h5>
@@ -193,9 +191,14 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                 </div>
                 {/* After collapse  */}
                 {sidebarCollapsed &&
-                    <Button variant="outline" className="justify-center h-fit w-fit m-3 fixed z-40" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
+                    <Button
+                        variant="outline"
+                        className="justify-center h-fit w-fit !border-l-0 border-t-0 px-2 fixed z-40 rounded-none rounded-br-md"
+                        onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                        tooltip="Expand coursemap"
+                    >
                         <span>
-                            <Logs size={20} />
+                            <ChevronLast size={20} />
                         </span>
                     </Button>
                 }

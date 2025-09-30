@@ -67,7 +67,7 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
             <React.Fragment>
               {/* Top Controls (Menu + Plus aligned) */}
               <div className="flex items-center gap-2 p-3 py-5">
-                <Button variant="outline" className="h-10" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
+                <Button variant="outline" className="h-10" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} tooltip="Collapse sidebar">
                   <Menu className="w-5 h-5" />
                 </Button>
                 {/* New Chat Button (without plus) */}
@@ -97,6 +97,8 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
                       onClick={() => {
                         setCurrentRoom(room);
                         router.push(`/assistant?tab=${room.roomType}${room?.createType ? `&mode=${room.createType}` : ''}&room=${room._id}`);
+                        if (window.innerWidth <= 768)
+                          setSidebarCollapsed(true);
                       }}
                     >
                       <h3 className="text-sm font-medium line-clamp-1">
@@ -114,12 +116,12 @@ export default function AssistantLayout({ children }: { children: React.ReactNod
           {/* Top Controls (Menu + Plus aligned) */}
           {sidebarCollapsed &&
             <div className="flex items-center gap-2 bg-background w-full p-2 fixed top-[62px] z-30">
-              <Button variant="outline" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
+              <Button variant="outline" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} tooltip="Open sidebar">
                 <Menu className="w-5 h-5" />
               </Button>
 
               {/* Plus visible only in collapsed */}
-              <Button variant="outline" onClick={() => router.push(`/assistant`)}>
+              <Button variant="outline" onClick={() => router.push(`/assistant`)} tooltip="New discussion">
                 <Plus className="w-5 h-5" />
               </Button>
             </div>
