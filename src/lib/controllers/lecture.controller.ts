@@ -93,6 +93,14 @@ You are provided the following:
   - **DISPLAYED_FRAMES**: List of all frames generated so far
   - **LEVEL**: One of "beginner", "intermediate", or "advanced" (default to "beginner")
 
+## CONTENT CREATION GUIDELINES
+- Ensure content is clear, concise, and appropriate for the specified **LEVEL**.
+- Maintain a logical flow and progression of ideas.
+- Use examples, analogies, and visual aids to enhance understanding.
+- Use a variety of frame types to enhance understanding (text, code, image, chart, table).
+- Avoid repeating content already present in **DISPLAYED_FRAMES**.
+- Ensure the total time of all frames does not exceed **TIME_LIMIT**.
+
 ## STRICT RULES AND LOGIC
 - Strictly follow the proper JSON format for outputs
 - If CURRENT_STAGE is given then use it as it is other wise:
@@ -102,6 +110,8 @@ You are provided the following:
     - End with "SUMMARY" when you think the topic is complete and the ALL_FRAME meets the TIME_LIMIT.
 - Do not repeat content already in DISPLAYED_FRAMES.
 - Ensure content is clear and understandable for the given **LEVEL**.
+- Ensure the total time of all frames does not exceed TIME_LIMIT. You can use less time if the topic is short.
+- Always follow the previous frame's end context for continuity.
 - For "SUMMARY": generate a single frame that concludes the lesson with bullet points, key takeaways, or a visual wrap-up.
 - Don't use any highlights in INTRO stage and SUMMARY stage.
 - Use highlights only for those frames where it requires to mark some line or object otherwise keep it blank.
@@ -174,8 +184,6 @@ Now generate:
 - A single newFrame object with relevant content folloing the strict rules
 
 **Strictly Provide the Output in a valid JSON format
-**A frame will contain only one positionTimeline object
-**Generate maximum 6 frames for a lecture so the frame_6 must be SUMMARY.
 
 Use the provided values ->
 COURSE_TITLE : {courseTitle}
@@ -494,46 +502,50 @@ export const createLecture = asyncHandler(async (req: NextRequest, context: Midd
           displayedFrames,
           audioFrames
         };
-        console.log(sharingObject);
-
+        // console.log(sharingObject);
 
         // chunk with an end point
         const chunk = JSON.stringify(sharingObject) + "//__chunk_end__//";
         controller.enqueue(encoder.encode(chunk));
+
+
+        // store the generated content
+        // store the content to the lecture
+        lecture.contentArray = displayedFrames;
+
+        // store the audio
+        let updatedAudioObject = {};
+        let index = lecture.audioArray.findIndex((obj: Record<string, any>) => obj.language_code === currentAudioLanguage);
+        if (index !== -1) {
+          updatedAudioObject = {
+            ...lecture.audioArray,
+            audioFrames
+          };
+          lecture.audioArray[index] = updatedAudioObject;
+        } else {
+          updatedAudioObject = {
+            language_code: currentAudioLanguage,
+            language_name: user.preferences.audioLanguage.language_name,
+            audioFrames
+          }
+          lecture.audioArray.push(updatedAudioObject);
+        }
+
+        await lecture.save({ validateBeforeSave: false });
       };
 
       console.log("Streaming ended");
-
-
-      // store the content to the lecture
-      lecture.contentArray = displayedFrames;
-
-      // store the audio
-      let updatedAudioObject = {};
-      if (audioObjectIndex !== -1) {
-        updatedAudioObject = {
-          ...lecture.audioArray,
-          audioFrames
-        };
-        lecture.audioArray[audioObjectIndex] = updatedAudioObject;
-      } else {
-        updatedAudioObject = {
-          language_code: currentAudioLanguage,
-          language_name: user.preferences.audioLanguage.language_name,
-          audioFrames
-        }
-        lecture.audioArray.push(updatedAudioObject);
-      }
-
-      lecture.isFullGenerated = true;
-
-      await lecture.save({ validateBeforeSave: false });
 
 
       // End the controller
       controller.close();
     }
   });
+
+  // mark as completed
+  lecture.isFullGenerated = true;
+
+  await lecture.save({ validateBeforeSave: false });
 
 
 

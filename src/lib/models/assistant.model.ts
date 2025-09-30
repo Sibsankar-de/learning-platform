@@ -40,6 +40,11 @@ const chatMessageSchema = new Schema({
         ref: "User",
         required: true
     },
+    messageFor: {
+        type: String,
+        enum: ['course', 'test', 'lecture', 'assistant', 'user'],
+        required: true
+    },
     content: {
         type: Object,
         required: true

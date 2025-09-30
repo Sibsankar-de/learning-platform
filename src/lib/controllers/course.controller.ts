@@ -287,6 +287,7 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
   await ChatMessage.create({
     roomId: room._id,
     userId,
+    messageFor: 'user',
     content: {
       message: userPrompt
     },
@@ -297,6 +298,7 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
   const courseMessage = await ChatMessage.create({
     roomId: room._id,
     userId,
+    messageFor: 'course',
     content: {
       courseMap
     },

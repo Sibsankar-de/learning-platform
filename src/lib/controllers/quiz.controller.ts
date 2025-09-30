@@ -61,6 +61,7 @@ Your output must always be a JSON object. This object will contain a single key,
     -   Vary the question types (e.g., direct recall, application of concepts, problem-solving, theoretical understanding).
     -   Format each question using appropriate Markdown. For example, use Markdown code blocks for programming snippets (\`\`\`python ... \`\`\`), and use LaTeX for mathematical expressions ($E=mc^2$).
     -   Always randomize the options. All questions answer option should be randomized.
+    -   Do not write any options in the question. only use options in "options" field.
 
 3.  JSON OUTPUT REQUIREMENTS:
     -   Construct a single, well-formed JSON object.

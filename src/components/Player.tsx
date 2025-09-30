@@ -266,13 +266,13 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
 
     // frame timer countdown
     useEffect(() => {
-        if (currentFrameTimeLeft <= 0) return;
+        if (currentFrameTimeLeft <= 0 || isPaused || isBuffering) return;
         const interval = setInterval(() => {
             if (currentFrameTimeLeft === 2 && !isEndStage) setCurrentFramePosition({ x: -1, y: -1 });
             setCurrentFrameTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
         }, 1000);
         return () => clearInterval(interval);
-    }, [currentFrameTimeLeft]);
+    }, [currentFrameTimeLeft, isPaused, isBuffering, isEndStage]);
 
     // update the end stage status
     useEffect(() => {
@@ -313,6 +313,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
             .padStart(2, "0")}`;
     };
 
+    // handle replay from start
     const handleReplay = () => {
         setScreenTimer(0);
         setCurrentScreenContent(null);
@@ -324,6 +325,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
         setIsPaused(false);
     };
 
+    // handle frame skip
     const handleFrameSkip = (direction: string) => {
         if (direction === 'left' && frameSkipDirection.left) {
             setCurrentScreenFrameIndex(prev => (prev > 1 ? prev - 2 : 0));
@@ -334,6 +336,46 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
         }
     };
 
+    // handle key events
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                setIsPaused(prev => !prev);
+                if (!isAutoCloseControllers)
+                    setIsAutoCloseControllers(true);
+                setIsHover(true);
+            }
+            if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                handleFrameSkip('right');
+                if (!isAutoCloseControllers)
+                    setIsAutoCloseControllers(true);
+                setIsHover(true);
+            }
+            if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                handleFrameSkip('left');
+                if (!isAutoCloseControllers)
+                    setIsAutoCloseControllers(true);
+                setIsHover(true);
+            }
+            if (e.code === 'KeyF') {
+                e.preventDefault();
+                if (isFullScreen) {
+                    handleMinimize();
+                } else {
+                    handleMaximize();
+                }
+                if (!isAutoCloseControllers)
+                    setIsAutoCloseControllers(true);
+                setIsHover(true);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isFullScreen, isAutoCloseControllers]);
+
 
     return (
         <div
@@ -343,7 +385,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
             )}
             // mouse events
             onMouseEnter={() => setIsHover(true)}
-            onMouseLeave={() => setIsHover(false)}
+            onMouseLeave={() => isAutoCloseControllers && setIsHover(false)}
             onMouseMove={() => setIsHover(true)}
             onContextMenu={(e) => e.preventDefault()}
             onClick={() => setIsHover(true)}
@@ -400,7 +442,7 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                             ? <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={handleReplay} tooltip='Replay'>
                                 <Repeat size={30} fill='var(--text-light)' color='var(--text-light)' />
                             </Button>
-                            : <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' onClick={() => setIsPaused(!isPaused)}>
+                            : <Button variant='none' className='backdrop-blur-3xl p-0 w-15 h-15 justify-center' tooltip={isPaused ? 'Play (k)' : 'Pause (k)'} onClick={() => setIsPaused(!isPaused)}>
                                 {isPaused
                                     ? <Play size={30} fill='var(--text-light)' color='var(--text-light)' />
                                     : <Pause size={30} fill='var(--text-light)' color='var(--text-light)' />
@@ -412,46 +454,44 @@ export const Player = ({ width, height, frames }: { width: number, height: numbe
                         </Button>
                     </div>
                 }
-                {!isBuffering &&
-                    <div className='absolute bottom-0 flex items-center justify-between gap-3 w-full px-6 pb-4'>
-                        <div className='flex items-center backdrop-blur-xl bg-[#b7b7b72a] pr-3 rounded-md'>
-                            <span><Dot size={30} className='text-red-400' /></span>
-                            <span>{formatTime(screenTimer)}</span>
-                        </div>
-                        <div className='flex items-center gap-1'>
-                            <div>
-                                <div className='flex items-end justify-center'>
-                                    <LanguageSelectorDropdown openState={isCaptionOpen} onClose={() => setIsCaptionOpen(false)} />
-                                </div>
-                                <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Caption' onClick={() => setIsCaptionOpen(!isCaptionOpen)}>
-                                    <FaClosedCaptioning size={20} color='var(--text-light)' />
-                                </Button>
-                            </div>
-                            <div>
-                                <div className='flex items-end justify-end'>
-                                    <LanguageSelectorDropdown openState={isAudioOpen} onClose={() => setIsAudioOpen(false)} />
-                                </div>
-                                <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Audio language' onClick={() => setIsAudioOpen(!isAudioOpen)}>
-                                    <Music size={20} color='var(--text-light)' />
-                                </Button>
-                            </div>
-
-                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isMuted ? 'Unmute' : 'Mute'} onClick={() => setIsMuted(!isMuted)}>
-                                {isMuted ?
-                                    <VolumeX size={20} color='var(--text-light)' />
-                                    : <Volume2 size={20} color='var(--text-light)' />
-                                }
-                            </Button>
-
-                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isFullScreen ? 'Minimize' : 'Maximize'} onClick={isFullScreen ? handleMinimize : handleMaximize}>
-                                {isFullScreen ?
-                                    <Minimize size={20} color='var(--text-light)' />
-                                    : <Maximize size={20} color='var(--text-light)' />
-                                }
-                            </Button>
-                        </div>
+                <div className='absolute bottom-0 flex items-center justify-between gap-3 w-full px-6 pb-4'>
+                    <div className='flex items-center backdrop-blur-xl bg-[#b7b7b72a] pr-3 rounded-md'>
+                        <span><Dot size={30} className='text-red-400' /></span>
+                        <span>{formatTime(screenTimer)}</span>
                     </div>
-                }
+                    <div className='flex items-center gap-1'>
+                        <div>
+                            <div className='flex items-end justify-center'>
+                                <LanguageSelectorDropdown openState={isCaptionOpen} onClose={() => setIsCaptionOpen(false)} />
+                            </div>
+                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Caption (c)' onClick={() => setIsCaptionOpen(!isCaptionOpen)} disabled={isBuffering}>
+                                <FaClosedCaptioning size={20} color='var(--text-light)' />
+                            </Button>
+                        </div>
+                        <div>
+                            <div className='flex items-end justify-end'>
+                                <LanguageSelectorDropdown openState={isAudioOpen} onClose={() => setIsAudioOpen(false)} />
+                            </div>
+                            <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip='Audio language (l)' onClick={() => setIsAudioOpen(!isAudioOpen)} disabled={isBuffering}>
+                                <Music size={20} color='var(--text-light)' />
+                            </Button>
+                        </div>
+
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isMuted ? 'Unmute (m)' : 'Mute (m)'} onClick={() => setIsMuted(!isMuted)}>
+                            {isMuted ?
+                                <VolumeX size={20} color='var(--text-light)' />
+                                : <Volume2 size={20} color='var(--text-light)' />
+                            }
+                        </Button>
+
+                        <Button variant='none' className='backdrop-blur-3xl p-0 w-10 h-10 justify-center' tooltip={isFullScreen ? 'Minimize (f)' : 'Maximize (f)'} onClick={isFullScreen ? handleMinimize : handleMaximize}>
+                            {isFullScreen ?
+                                <Minimize size={20} color='var(--text-light)' />
+                                : <Maximize size={20} color='var(--text-light)' />
+                            }
+                        </Button>
+                    </div>
+                </div>
                 {isBuffering && <div className='flex justify-center items-center h-full'><Loader size={50} /></div>}
             </div>
         </div>

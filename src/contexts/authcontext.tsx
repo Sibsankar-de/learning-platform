@@ -159,7 +159,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                         <img src="/quronest-logo.png" alt="Quronest" className='w-30 h-30' />
                         <div className='text-sm mt-3 flex items-center gap-2'>
                             <Loader size={10} />
-                            <span>Loading...</span>
+                            <span>Please wait...</span>
                         </div>
                     </div>
                     : children
