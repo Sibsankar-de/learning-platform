@@ -10,7 +10,6 @@ import { Quiz } from "../models/quiz.model";
 import { ApiError } from "../utils/error-handler";
 import { Course } from "../models/course.model";
 import { RunnableSequence } from "@langchain/core/runnables";
-import { generateCourseKey } from "../utils/generate-key";
 
 // configure langchain with deepseek
 // const quizModel = new ChatOpenAI({
