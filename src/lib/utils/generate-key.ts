@@ -1,6 +1,6 @@
 // course key generation utility
 // This function generates a unique key for a course based on its name.
-export const generateCourseKey = (courseName: string): string => {
+export const generateContentKey = (courseName: string): string => {
     // Normalize the course name to lower case and replace spaces with hyphens
     return courseName
         .trim()

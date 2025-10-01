@@ -23,7 +23,7 @@ const pointsBreakdownSchema = new Schema({
     }
 }, { _id: false });
 
-// Course schema
+// Content count schema
 const contentCounts = {
     lectures: {
         type: Number,
@@ -46,6 +46,7 @@ const contentCounts = {
         default: 0
     }
 }
+
 // Course Schema
 const courseSchema = new Schema(
     {
@@ -127,6 +128,10 @@ const courseSchema = new Schema(
                 enum: ['lecture', 'quiz', 'assessment']
             }
         },
+        tags: {
+            type: [String],
+            default: []
+        },
         isCompleted: {
             type: Boolean,
             default: false
@@ -167,12 +172,6 @@ const courseSchema = new Schema(
 // setting devmode
 if (process.env.NODE_ENV === 'development' && models.Course) {
     delete models.Course;
-}
-if (process.env.NODE_ENV === 'development' && models.CourseGenRoom) {
-    delete models.CourseGenRoom;
-}
-if (process.env.NODE_ENV === 'development' && models.CourseGenMessage) {
-    delete models.CourseGenMessage;
 }
 
 const Course = models.Course || mongoose.model('Course', courseSchema);

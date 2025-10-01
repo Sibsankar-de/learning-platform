@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { asyncHandler } from "../utils/asynchandler";
 import { MiddlewareContext } from "../../../types/middleware";
-import OpenAI from "openai";
 import { ApiResponse } from "../utils/response-handler";
 import { ApiError } from "../utils/error-handler";
-import { generateCourseKey } from "../utils/generate-key";
+import { generateContentKey } from "../utils/generate-key";
 import { Course } from "../models/course.model";
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
@@ -102,7 +101,8 @@ Strictly use this JSON schema:
       ]
     }}
   ],
-  "final_assessment": {{ "title": "string", "description": "string" }}
+  "final_assessment": {{ "title": "string", "description": "string" }},
+  "tags": ["relevant", "keywords", "derived", "from", "user", "prompt"]
 }}
 \`\`\`
 
@@ -154,7 +154,8 @@ OUTPUT:
   "final_assessment": {{ 
     "title": "Data Science Capstone Project", 
     "description": "Complete a full-scale data science project from data collection to model deployment, applying all concepts learned during the course." 
-  }}
+  }},
+  "tags": ["relevant", "keywords", "derived", "from", "user", "prompt"]
 }}
 \`\`\`
 
@@ -198,7 +199,8 @@ const CourseMapSchema = z.object({
   final_assessment: z.object({
     title: z.string(),
     description: z.string()
-  })
+  }),
+  tags: z.array(z.string()).optional()
 });
 
 // parse the course map output
@@ -239,18 +241,18 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
   // Add keys and labels to lectures and quizzes
   courseMap.weeks.forEach((week: any, index: number) => {
     week.week_number = index + 1; // Ensure week numbers start from 1
-    week.week_key = generateCourseKey(week.week_title.trim());
+    week.week_key = generateContentKey(week.week_title.trim());
     // update topics array with new lectures and quiz objects
     week.topics = week.topics.map((topic: any) => {
-      topic.topic_key = generateCourseKey(topic.topic_title);
+      topic.topic_key = generateContentKey(topic.topic_title);
       const updatedLectures = topic.lectures.map((lecture: Record<string, any>) => ({
         ...lecture,
         label: lecture.title.trim(),
-        key: generateCourseKey(lecture.title.trim()),
+        key: generateContentKey(lecture.title.trim()),
         isCompleted: false,
         completedOn: null
       }));
-      const updatedQuiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateCourseKey(topic.quiz.title.trim()), isCompleted: false, completedOn: null };
+      const updatedQuiz = { ...topic.quiz, label: topic.quiz.title.trim(), key: generateContentKey(topic.quiz.title.trim()), isCompleted: false, completedOn: null };
       totalLectures += updatedLectures.length;
       totalQuizzes += 1;
       totalLectureTime += updatedLectures.reduce((sum: number, lecture: Record<string, any>) => sum + lecture.time_estimate, 0);
@@ -261,7 +263,7 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
       };
     });
   });
-  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateCourseKey(courseMap.final_assessment.title.trim()), isCompleted: false, completedOn: null };
+  courseMap.final_assessment = { ...courseMap.final_assessment, label: courseMap.final_assessment.title.trim(), key: generateContentKey(courseMap.final_assessment.title.trim()), isCompleted: false, completedOn: null };
 
   // add additional properties to courseMap
   courseMap.course_title = courseMap.course_title.trim();
@@ -342,7 +344,7 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
     throw new ApiError(400, "Invalid course map provided");
   };
 
-  const courseKey = generateCourseKey(courseMap.course_title);
+  const courseKey = generateContentKey(courseMap.course_title);
 
   // check for existed course
   const existedCourse = await Course.findOne({ courseKey, studentId: userId });
@@ -386,7 +388,8 @@ export const createCourse = asyncHandler(async (req: NextRequest, context: Middl
       key: firstContent.key,
       label: firstContent.label,
       contentType: 'lecture',
-    }
+    },
+    tags: courseMap.tags || []
   });
 
   // checkpoint
@@ -424,7 +427,7 @@ export const updateCourse = asyncHandler(async (req: NextRequest, context: Middl
 
   // find the course and update it
   const course = await Course.findByIdAndUpdate(courseId, {
-    key: generateCourseKey(courseMap.course_title),
+    key: generateContentKey(courseMap.course_title),
     studentId: userId,
     title: courseMap.course_title,
     description: courseMap.course_description,

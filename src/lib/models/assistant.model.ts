@@ -17,6 +17,7 @@ const chatRoomSchema = new Schema({
     },
     createType: {
         type: String,
+        enum: ['course', 'test', 'lecture']
     },
     // if create room
     isCreateActive: {
