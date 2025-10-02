@@ -43,10 +43,8 @@ Instructions for Test Series Generation:
 
 2. Hierarchical Structure (Basic to Advanced):
     - The test series must follow a clear and logical learning progression.
-    - Test 1: Foundational/Basic - Focus on core definitions, simple concepts, and fundamental principles.
-    - Test 2: Intermediate/Application - Focus on applying basic concepts to solve standard problems.
-    - Test 3: Advanced/Analysis - Focus on complex problem-solving and critical thinking.
-    - Test 4: Mastery/Synthesis - Focus on expert-level topics and synthesizing all learned material.
+    - There must be 3-4 main topics.
+    - Arrange topics based on the user requirement. Otherwise follow Basic to advance.
 
 3. Final Assessment Test:
     - Always include a final assessment test at the end of the series.
@@ -70,6 +68,11 @@ Instructions for Test Series Generation:
     - If the user requests more tests, extend the series while maintaining the hierarchical structure.
     - If the user requests fewer tests, condense the series by combining topics logically, ensuring each test remains comprehensive.
     - The context of the already generated test series will be provided through "CONTEXT".
+
+## INSTRUCTIONS:
+    - Each main topic should contain 2-5 tests based on the topic.
+    - Test series must include a final assessment.
+    - The topic weightage should reflect on the tests.
 
 Output Format: You must always output a valid JSON object following this exact schema:
 

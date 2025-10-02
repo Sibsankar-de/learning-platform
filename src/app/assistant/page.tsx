@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useContext } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen } from "lucide-react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
@@ -376,7 +376,7 @@ export default function AssistantPage() {
   // handle test series create message
   const handleTestSeriesCreateResponse = async (prompt: string) => {
     try {
-      await axios.post('/api/test/create-map', { userPrompt: prompt, roomId })
+      await axios.post('/api/test-series/create-map', { userPrompt: prompt, roomId })
         .then((res) => {
           const testMessage = res.data.data;
           setMessages([...messages, testMessage]);
@@ -501,7 +501,16 @@ export default function AssistantPage() {
                 <React.Fragment key={index}>
                   {message?.isAIResponse
                     ? tab === 'create'
-                      ? <CourseAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} isContinue={isContinue} />
+                      ? (
+                        <>
+                          {(message?.messageFor === "course" || !message.messageFor) &&
+                            <CourseAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} isContinue={isContinue} />
+                          }
+                          {message.messageFor === "test" &&
+                            <TestSeriesAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} />
+                          }
+                        </>
+                      )
                       : <ChatBubble data={message} />
                     : <ChatBubble data={message} />
                   }
@@ -701,12 +710,12 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
         <p className="mb-4 text-muted-foreground">{courseData.course_description}</p>
         <div className="flex flex-wrap gap-4 items-center">
           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
-            <BookOpenText className="w-5 h-5 text-purple-500" />
+            <Clock className="w-5 h-5 text-purple-500" />
             <span className="font-medium">Duration:</span>
             <span className="font-semibold text-purple-700">{courseData?.duration_weeks} weeks</span>
           </div>
           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
-            <NotebookText className="w-5 h-5 text-pink-500" />
+            <BookOpenText className="w-5 h-5 text-pink-500" />
             <span className="font-medium">{courseData?.totalLectures} lectures</span>
             <span className="mx-1 text-gray-400">|</span>
             <GraduationCap className="w-5 h-5 text-red-500" />
@@ -791,8 +800,8 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
 
 // test series AI response
 const TestSeriesAIBubble = ({ data, onContinueClick }: { data: Record<string, any>, onContinueClick: () => void }) => {
-  const testData = data.content.testMap;
-  const testMap = data.content.testMap.weeks;
+  const testData = data.content.testSeries;
+  const testMap = data.content.testSeries.testMap;
 
   // handle course map
   const [openTopic, setOpenTopic] = useState(false);
@@ -817,7 +826,7 @@ const TestSeriesAIBubble = ({ data, onContinueClick }: { data: Record<string, an
         <p className="mb-4 text-muted-foreground">{testData.test_series_description}</p>
         <div className="flex flex-wrap gap-4 items-center">
           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
-            <BookOpenText className="w-5 h-5 text-purple-500" />
+            <Clock className="w-5 h-5 text-purple-500" />
             <span className="font-medium">Durations:</span>
             <span className="font-semibold text-purple-700">{testData?.duration_days} days</span>
           </div>
