@@ -124,6 +124,10 @@ const quizSchema = new Schema({
     completionTime: {
         type: Number // time in second
     },
+    bestScore: {
+        type: Number,
+        default: 0
+    },
     attempts: {
         type: [attemptSchema],
         default: []

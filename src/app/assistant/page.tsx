@@ -547,15 +547,15 @@ export default function AssistantPage() {
                       <div className="flex items-end">
                         <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
                           <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
-                            <span><Book size={15} /></span>
+                            <span className="text-primary"><Book size={15} /></span>
                             <span>Course</span>
                           </Button>
                           <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
-                            <span><BookOpenText size={15} /></span>
+                            <span className="text-primary"><BookOpenText size={15} /></span>
                             <span>Lecture</span>
                           </Button>
                           <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
-                            <span><NotebookText size={15} /></span>
+                            <span className="text-primary"><NotebookText size={15} /></span>
                             <span>Test series</span>
                           </Button>
                         </DropDown>
@@ -775,10 +775,10 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
         <Button onClick={onContinueClick} disabled={isContinue}>
           {isContinue && <Loader size={15} />}
           {isContinue
-            ? <span>Crafting course...</span>
+            ? <span>Loading...</span>
             : <>
-              <span>Continue to Course</span>
-              <NotebookText size={15} />
+              <span>{data?.isMapUsed ? "Go to course" : "Continue to Course"}</span>
+              <Book size={15} />
             </>}
         </Button>
         <Button variant="outline">
@@ -790,55 +790,93 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
 }
 
 // test series AI response
-// const TestSeriesAIBubble = ({ data }: { data: Record<string, any> }) => {
-//   const testData = data.content.testMap;
-//   const testMap = data.content.testMap.weeks;
-//   return (
-//     <div>
-//       <h5 className="text-[var(--text-light)] mb-3 italic">Your test series is ready!</h5>
-//       {/* test details  */}
-//       <div className="mb-8">
-//         <div className="flex items-center gap-4 mb-4">
-//           <h5 className="font-bold text-2xl">
-//             {testData?.test_series_title}
-//           </h5>
-//         </div>
-//         <p className="mb-4 text-muted-foreground">{testData.test_series_description}</p>
-//         <div className="flex flex-wrap gap-4 items-center">
-//           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
-//             <BookOpenText className="w-5 h-5 text-purple-500" />
-//             <span className="font-medium">Tests:</span>
-//             <span className="font-semibold text-purple-700">{testData?.totalTests} tests</span>
-//           </div>
-//           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
-//             <GraduationCap className="w-5 h-5 text-red-500" />
-//             <span className="font-medium">{testData?.totalQuizzes} quizzes</span>
-//           </div>
-//           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
-//             <Sparkles className="w-5 h-5 text-yellow-500" />
-//             <span className="font-medium">Level:</span>
-//             <Badge className="shadow">{testData?.level}</Badge>
-//           </div>
-//         </div>
-//       </div>
-//       {/* Test series map */}
-//       <div className="mb-10">
-//         <h5 className="mb-3">Your course map: </h5>
-//         <div className="bg-[var(--card)] rounded-2xl p-2 sm:p-4">
-//           {testMap.map((week: Record<string, any>, index: number) => (
-//             <div key={index} className="bg-[var(--primary-transparent)]  rounded-2xl mb-2 border-b overflow-hidden last:border-b">
-//               {/* week component */}
-//               <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenWeek(prev => prev === week.week_key ? null : week.week_key)}>
-//                 <div className="flex items-center justify-between gap-2">
-//                   <div className="font-bold text-[var(--primary)] text-lg">Week {week.week_number}</div>
-//                   <ChevronDown size={15} className={cn(week.week_key === openWeek ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
-//                 </div>
-//                 <div className="line-clamp-1">{week.week_title}</div>
-//               </div>
-//             </div>
-//           ))}
-//         </div>
-//       </div>
-//     </div>
-//   )
-// };
+const TestSeriesAIBubble = ({ data, onContinueClick }: { data: Record<string, any>, onContinueClick: () => void }) => {
+  const testData = data.content.testMap;
+  const testMap = data.content.testMap.weeks;
+
+  // handle course map
+  const [openTopic, setOpenTopic] = useState(false);
+
+  // handle continue
+  const [isContinue, setIsContinue] = useState(false);
+  const handleContinue = async () => {
+    setIsContinue(true);
+    await onContinueClick();
+    setIsContinue(false);
+  }
+  return (
+    <div>
+      <h5 className="text-[var(--text-light)] mb-3 italic">Your test series is ready!</h5>
+      {/* test details  */}
+      <div className="mb-8">
+        <div className="flex items-center gap-4 mb-4">
+          <h5 className="font-bold text-2xl">
+            {testData?.test_series_title}
+          </h5>
+        </div>
+        <p className="mb-4 text-muted-foreground">{testData.test_series_description}</p>
+        <div className="flex flex-wrap gap-4 items-center">
+          <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+            <BookOpenText className="w-5 h-5 text-purple-500" />
+            <span className="font-medium">Durations:</span>
+            <span className="font-semibold text-purple-700">{testData?.duration_days} days</span>
+          </div>
+          <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+            <GraduationCap className="w-5 h-5 text-red-500" />
+            <span className="font-medium">{testData?.totalTests} tests</span>
+          </div>
+          <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+            <Sparkles className="w-5 h-5 text-yellow-500" />
+            <span className="font-medium">Level:</span>
+            <Badge className="shadow">{testData?.level}</Badge>
+          </div>
+        </div>
+      </div>
+      {/* Test series map */}
+      <div className="mb-10">
+        <h5 className="mb-3">Your Test sets: </h5>
+        <div className="bg-[var(--card)] rounded-2xl p-2 sm:p-4">
+          {testMap.map((topic: Record<string, any>, index: number) => (
+            <div key={index} className="bg-[var(--primary-transparent)]  rounded-2xl mb-2 border-b overflow-hidden last:border-b">
+              {/* week component */}
+              <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenTopic(prev => prev === topic.topic_key ? null : topic.topic_key)}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-[var(--primary)] text-lg">Test set {index + 1}</div>
+                  <ChevronDown size={15} className={cn(topic.topic_key === openTopic ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
+                </div>
+                <div className="line-clamp-1">{topic.topic_title}</div>
+              </div>
+
+              <div className={cn(topic.topic_key === openTopic ? 'max-h-[100em] pb-3' : 'max-h-[0em]', 'transition-all duration-400')}>
+                {/* Quiz component  */}
+                {topic.tests.map((test: Record<string, any>, index3: number) => (
+                  <div key={test.key || index3} className="flex items-center gap-2 p-3 hover-active-effect hover:bg-[#5820c01e]">
+                    <span className="flex items-center justify-center w-6 h-6">
+                      <GraduationCap className="w-5 h-5" strokeWidth={2} color="var(--primary)" />
+                    </span>
+                    <h5 className="line-clamp-2">{test.label}</h5>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Buttons */}
+      <div className="flex flex-wrap items-center gap-4">
+        <Button onClick={handleContinue} disabled={isContinue}>
+          {isContinue && <Loader size={15} />}
+          {isContinue
+            ? <span>Loading...</span>
+            : <>
+              <span>{data?.isMapUsed ? "Go to test" : "Start test series"}</span>
+              <NotebookText size={15} />
+            </>}
+        </Button>
+        <Button variant="outline">
+          <span>Modify test sets</span>
+        </Button>
+      </div>
+    </div>
+  )
+};

@@ -345,6 +345,7 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
 
     quiz.numberOfAttempts = quiz.attempts.length;
     quiz.isAttempted = true;
+    quiz.bestScore = Math.max(quiz?.bestScore || 0, score);
 
     // check for if quiz passed
     if (Math.trunc(score) === 100 && !quiz.isPassed) {
@@ -471,7 +472,7 @@ export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: M
             label: quiz.title,
             date: attempt.attemptDate || new Date()
         };
-        
+
         // update the course map
         course.courseMap = courseMap;
         await Course.findByIdAndUpdate(course._id, { courseMap }, { new: true });

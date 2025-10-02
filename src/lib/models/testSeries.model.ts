@@ -71,6 +71,10 @@ const testSeriesSchema = new Schema({
     level: {
         type: String,
     },
+    totalDurationDays: {
+        type: Number,
+        default: 0
+    },
     totalTests: {
         type: Number,
         default: 0
@@ -78,6 +82,9 @@ const testSeriesSchema = new Schema({
     testMap: {
         type: [Schema.Types.Mixed],
         required: true
+    },
+    final_assessment: {
+        type: Object
     },
     contentCounts: contentCounts,
     completedContentCounts: contentCounts,
