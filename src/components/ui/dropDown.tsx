@@ -32,16 +32,19 @@ export const DropDown = ({ children, openState, onClose, className }: DropDownPr
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             const target = event.target as HTMLElement;
-            if (isOpen && boxRef.current && !boxRef.current?.contains(event.target as Node) && onClose) {
-                onClose();
-            }
+            // Small delay to ensure the button click is processed first
+            setTimeout(() => {
+                if (isOpen && boxRef.current && !boxRef.current?.contains(event.target as Node) && onClose) {
+                    onClose();
+                }
+            }, 100);
         };
 
         document.addEventListener('mousedown', handleClickOutside);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
     return (

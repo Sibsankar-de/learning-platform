@@ -5,7 +5,7 @@ import { User } from "../models/user.model";
 import { ApiResponse } from "../utils/response-handler";
 import mongoose from "mongoose";
 import { cookies } from "next/headers";
-import jwt, { JwtPayload } from "jsonwebtoken"
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { MiddlewareContext } from "../../../types/middleware";
 import { deleteFromCloudinary, uploadToCloudinary } from "../utils/coludinary-upload";
 import { sendMail } from "../utils/send-mail";

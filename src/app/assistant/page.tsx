@@ -373,6 +373,28 @@ export default function AssistantPage() {
     }
   };
 
+  // handle test series create message
+  const handleTestSeriesCreateResponse = async (prompt: string) => {
+    try {
+      await axios.post('/api/test/create-map', { userPrompt: prompt, roomId })
+        .then((res) => {
+          const testMessage = res.data.data;
+          setMessages([...messages, testMessage]);
+          if (!roomId) {
+            addParam('room', testMessage.roomId);
+          }
+          // change fetchstate
+          setRoomFetchState(!roomFetchState);
+        });
+    } catch (error) {
+      const errorMessage = {
+        message: "Something went wrong during test series creation. Please retry again.",
+        isErrorMessage: true
+      }
+      setMessages([...messages, errorMessage]);
+    }
+  };
+
   // handle send messeges
   const handleSendMessage = async () => {
     const prompt = inputValue.trim();
@@ -391,7 +413,10 @@ export default function AssistantPage() {
     setInputValue("");
     // handle functions based on tab
     if (tab === 'create') {
-      await handleCourseCreateResponse(prompt);
+      if (createMode === 'course')
+        await handleCourseCreateResponse(prompt);
+      else if (createMode === 'test')
+        await handleTestSeriesCreateResponse(prompt);
     };
 
     setIsTyping(false);
@@ -443,6 +468,10 @@ export default function AssistantPage() {
     setIsContinue(false);
   };
 
+  useEffect(() => {
+    console.log(isCreateDropdownOpen);
+
+  }, [isCreateDropdownOpen]);
   return (
     <React.Fragment>
       {/* Chat Content */}
@@ -535,9 +564,9 @@ export default function AssistantPage() {
                         className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
                         data-tooltip-id="assistant-tooltip"
                         data-tooltip-content={'Create new learning path'}
-                        onClick={() => setIsCreateDropDownOpen(!isCreateDropdownOpen)}
+                        onClick={(e) => setIsCreateDropDownOpen(prev => !prev)}
                       >
-                        <Plus className="w-5 h-5 sm:w-5 sm:h-5" />
+                        <Plus className={cn("w-5 h-5 sm:w-5 sm:h-5 transition-all duration-200", isCreateDropdownOpen ? "rotate-45" : "rotate-0")} />
                         {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
                       </button>
                     </div>
@@ -759,3 +788,57 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
     </div>
   )
 }
+
+// test series AI response
+// const TestSeriesAIBubble = ({ data }: { data: Record<string, any> }) => {
+//   const testData = data.content.testMap;
+//   const testMap = data.content.testMap.weeks;
+//   return (
+//     <div>
+//       <h5 className="text-[var(--text-light)] mb-3 italic">Your test series is ready!</h5>
+//       {/* test details  */}
+//       <div className="mb-8">
+//         <div className="flex items-center gap-4 mb-4">
+//           <h5 className="font-bold text-2xl">
+//             {testData?.test_series_title}
+//           </h5>
+//         </div>
+//         <p className="mb-4 text-muted-foreground">{testData.test_series_description}</p>
+//         <div className="flex flex-wrap gap-4 items-center">
+//           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+//             <BookOpenText className="w-5 h-5 text-purple-500" />
+//             <span className="font-medium">Tests:</span>
+//             <span className="font-semibold text-purple-700">{testData?.totalTests} tests</span>
+//           </div>
+//           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+//             <GraduationCap className="w-5 h-5 text-red-500" />
+//             <span className="font-medium">{testData?.totalQuizzes} quizzes</span>
+//           </div>
+//           <div className="flex items-center gap-2 bg-[var(--card)] px-3 py-2 rounded-lg shadow-sm">
+//             <Sparkles className="w-5 h-5 text-yellow-500" />
+//             <span className="font-medium">Level:</span>
+//             <Badge className="shadow">{testData?.level}</Badge>
+//           </div>
+//         </div>
+//       </div>
+//       {/* Test series map */}
+//       <div className="mb-10">
+//         <h5 className="mb-3">Your course map: </h5>
+//         <div className="bg-[var(--card)] rounded-2xl p-2 sm:p-4">
+//           {testMap.map((week: Record<string, any>, index: number) => (
+//             <div key={index} className="bg-[var(--primary-transparent)]  rounded-2xl mb-2 border-b overflow-hidden last:border-b">
+//               {/* week component */}
+//               <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenWeek(prev => prev === week.week_key ? null : week.week_key)}>
+//                 <div className="flex items-center justify-between gap-2">
+//                   <div className="font-bold text-[var(--primary)] text-lg">Week {week.week_number}</div>
+//                   <ChevronDown size={15} className={cn(week.week_key === openWeek ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
+//                 </div>
+//                 <div className="line-clamp-1">{week.week_title}</div>
+//               </div>
+//             </div>
+//           ))}
+//         </div>
+//       </div>
+//     </div>
+//   )
+// };
