@@ -3,11 +3,12 @@
 import { createContext, useContext } from "react";
 import { Button } from "./../../../../../components/ui/Button";
 import { Card, CardContent } from "./../../../../../components/ui/card";
-import { Clock, Play, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { Clock, Play, BookOpen, ChevronLeft, ChevronRight, Info, CircleCheckBig, RefreshCcw, Award, Target } from "lucide-react";
 import { Loader } from "@/components/ui/loader";
 import { usePathname, useRouter } from "next/navigation";
 import CourseContext from "@/contexts/courseContext";
 import QuizContext from "@/contexts/quizContext";
+import { Badge } from "@/components/ui/badge";
 
 export default function QuizPage() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function QuizPage() {
   const { quizData, isLoading } = useContext(QuizContext)!;
 
   return (
-    <div className="w-full mx-auto h-full">
+    <div className="w-full mx-auto h-full ">
       {/* Header */}
       < div className="p-6 border-b border-border" >
         <div className="max-w-5xl mx-auto">
@@ -51,44 +52,117 @@ export default function QuizPage() {
           </div>
         }
         {quizData &&
-          <Card className="mx-auto max-w-7xl mt-6 pt-6">
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-2 gap-4 text-center">
-                <div className="p-8 bg-primary/10 rounded-lg border-1 border-primary/20  ">
-                  <div className="flex items-center justify-center mb-2">
-                    <BookOpen className="w-6 h-6 text-primary" />
-                  </div>
-                  <p className="text-sm text-muted-foreground">Questions</p>
-                  <p className="text-xl">{quizData.questionsCounts}</p>
-                </div>
-                <div className="p-8 bg-primary/10 rounded-lg
-               border-1 border-primary/20  ">
-                  <div className="flex items-center justify-center mb-2">
-                    <Clock className="w-6 h-6 text-primary" />
-                  </div>
-                  <p className="text-sm text-muted-foreground">Duration</p>
-                  <p className="text-xl">{quizData.completionTime / 60} min</p>
-                </div>
+          <div className="max-w-7xl mx-auto px-6 py-8 h-full">
+            {/* status */}
+            {quizData?.isAttempted && <div className="flex justify-end">
+              <Badge variant={'outline'} className="text-md p-2">
+                <span>Current status:</span>{quizData.isPassed ? <span className="text-green-600"> Passed</span> : <span className="text-amber-600 font-medium"> Failed</span>}
+              </Badge>
+            </div>}
+            {/* info in cards */}
+            <div className="space-y-6 mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <Card className="border-primary/20 bg-gradient-to-br from-amber-500/5 to-primary/5">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Questions</p>
+                        <p className="text-xl font-semibold">{quizData.questionsCounts}</p>
+                      </div>
+                      <div className="flex items-center justify-center bg-[#702e8a82] h-12 w-12 rounded-xl">
+                        <BookOpen className="w-6 h-6 text-primary" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-primary/20 bg-gradient-to-br from-green-500/5 to-blue-500/5">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Duration</p>
+                        <p className="text-xl font-semibold">{quizData.completionTime / 60} min</p>
+                      </div>
+                      <div className="flex items-center justify-center bg-[#2a3f8d82] h-12 w-12 rounded-xl">
+                        <Clock className="w-6 h-6 text-[#155dfc]" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-primary/20 bg-gradient-to-br from-amber-500/5 to-primary/5">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Attempts</p>
+                        <p className="text-xl font-semibold">{quizData.attempts} </p>
+                      </div>
+                      <div className="flex items-center justify-center bg-[#00a63d38] h-12 w-12 rounded-xl">
+                        <RefreshCcw className="w-6 h-6 text-[#00a63e]" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-primary/20 bg-gradient-to-br from-amber-500/5 to-primary/5">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Best Score</p>
+                        <p className="text-xl font-semibold">{quizData.bestScore}</p>
+                      </div>
+                      <div className="flex items-center justify-center bg-[#d0870033] h-12 w-12 rounded-xl">
+                        <Target className="w-6 h-6 text-[#d08700]" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
+
+              {/* test instruction */}
               <div className="p-6 bg-primary/5 rounded-lg border border-primary/20">
-                <h4 className="font-medium mb-2">Instructions:</h4>
-                <ul className="lg:text-md text-sm text-muted-foreground space-y-1">
-                  <li>• All questions are displayed in a scrollable form</li>
-                  <li>• You can answer questions in any order</li>
-                  <li>• Submit when you've answered all questions</li>
-                  <li>• Passing score: 100%</li>
-                  <li>• Time limit: {quizData.completionTime / 60} minutes</li>
-                </ul>
+                <div className="flex items-center gap-2 text-lg font-semibold">
+                  <span className='text-[var(--primary)]'><Info className="w-6 h-6 text-primary" /></span>
+                  <h2>Test Instructions</h2>
+                </div>
+                <div className="grid lg:grid-cols-2 sm:grid-cols-1 mt-4">
+                  <ul className="lg:text-md text-sm text-muted-foreground space-y-1">
+                    <li className="flex items-center gap-2">
+                      <span><CircleCheckBig className="text-green-600" size={15} /></span> All questions are displayed in a scrollable form
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span><CircleCheckBig className="text-green-600" size={15} /></span>You can answer questions in any order
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span><CircleCheckBig className="text-green-600" size={15} /></span> Review your answers before submission
+                    </li>
+                  </ul>
+
+                  <ul className="lg:text-md text-sm text-muted-foreground space-y-1">
+                    <li className="flex items-center gap-2">
+                      <span><RefreshCcw className="text-yellow-600 " size={15} /></span> Unlimited attempts available
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span><Award className="text-[#ff6900]" size={15} /></span>Your best score will be recorded
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span><Target className="text-[#2b7fff] " size={15} /></span> Aim to {quizData.bestScore === 100 ? "maintain" : "beat"} your previous score of {quizData?.bestScore}
+                    </li>
+                  </ul>
+                </div>
               </div>
-              <Button
-                className="lg:w-[30vw] min-h-16 mx-auto w-full bg-primary hover:bg-primary/90 text-primary-foreground flex  justify-center"
-                onClick={() => router.push(pathname + '/test?tab=attempt')}
-              >
-                <Play className="w-5 h-5 " />
-                Start Quiz
-              </Button>
-            </CardContent>
-          </Card>
+              {/* start test button */}
+              <div className="py-4 sticky bottom-0 bg-[var(--background)] mt-4">
+                <Button
+                  className="lg:w-[30vw] min-h-13 mx-auto w-full bg-primary hover:bg-primary/90 text-primary-foreground flex  justify-center"
+                  onClick={() => router.push(pathname + '/test?tab=attempt')}
+                >
+                  <Play className="w-5 h-5 " />
+                  {quizData?.isAttempted ? "Retake Quiz" : "Start Quiz"}
+                </Button>
+              </div>
+            </div>
+          </div>
         }
       </div>
 

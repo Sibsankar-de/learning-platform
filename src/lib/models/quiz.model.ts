@@ -133,7 +133,8 @@ const quizSchema = new Schema({
         default: []
     },
     numberOfAttempts: {
-        type: Number
+        type: Number,
+        default: 0
     },
     completionDate: {
         estimated: {

@@ -62,6 +62,10 @@ const chatMessageSchema = new Schema({
         type: Boolean,
         default: false
     },
+    isModified: {
+        type: Boolean,
+        default: false
+    },
 }, { timestamps: true });
 
 // setting devmode

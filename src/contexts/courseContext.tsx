@@ -73,7 +73,6 @@ export const CourseProvider = ({ children }: { children: React.ReactNode }) => {
     // set current content
     // selected content
     const [currentContent, setCurrentContent] = useState<Record<string, any> | null>(null);
-    const [currentTopic, setCurrentTopic] = useState('');
     const [navigationDirections, setNavigationDirections] = useState({ prev: false, next: false });
 
     useEffect(() => {
@@ -85,7 +84,7 @@ export const CourseProvider = ({ children }: { children: React.ReactNode }) => {
             courseMap.forEach((w: any) => {
                 w.topics.forEach((t: any) => {
                     const lecInd = t.lectures.findIndex((lec: any) => lec.key === content.key)
-                    if (lecInd || t.quiz.key === content.key) {
+                    if (lecInd !== -1 || t.quiz.key === content.key) {
                         content.contentTopic = t.topic_title;
                         content.deadLine = w.completion_deadline;
                     }

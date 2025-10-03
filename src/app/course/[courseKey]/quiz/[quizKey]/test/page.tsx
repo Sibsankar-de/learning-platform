@@ -142,7 +142,7 @@ export default function QuizPage() {
           focusChangeTimes
         }
       }
-      await axios.post('/api/content/quiz/check-answer', payLoad)
+      await axios.post('/api/content/quiz/check-answer?checkFor=course', payLoad)
         .then((res) => {
           const data = res.data.data;
           const results = data.result;

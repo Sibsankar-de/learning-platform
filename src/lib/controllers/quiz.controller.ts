@@ -10,6 +10,7 @@ import { Quiz } from "../models/quiz.model";
 import { ApiError } from "../utils/error-handler";
 import { Course } from "../models/course.model";
 import { RunnableSequence } from "@langchain/core/runnables";
+import { TestSeries } from "../models/testSeries.model";
 
 // configure langchain with deepseek
 // const quizModel = new ChatOpenAI({
@@ -52,7 +53,7 @@ Your output must always be a JSON object. This object will contain a single key,
     -   **LEVEL**: The difficulty level of the questions. Possible values are "beginner," "intermediate," or "advanced." If this is not provided, default to "intermediate."
 
 2.  QUESTION GENERATION:
-    -   Generate a total of 7 to 10 questions.
+    -   Generate {no_of_questions} questions. Do not generate more than the limit.
     -   The questions must be directly related to the QUIZ_TOPIC.
     -   Draw on knowledge from the TOPICS_COMPLETED to create questions that build upon previously learned material.
     -   Avoid questions that require knowledge of TOPICS_REMAINING.
@@ -108,6 +109,7 @@ Now generate:
 **Strictly Provide the Output in a valid JSON format
 
 ## USE THE PROVIDED PARAMETERS->
+NO_OF_QUESTIONS : {no_of_questions},
 TOPICS_COMPLETED : {topics_completed},
 TOPICS_REMAINING : {topics_remaining},
 QUIZ_TOPIC : {quiz_topic},
@@ -143,8 +145,64 @@ function formatPrompt(obj: any) {
     return JSON.stringify(obj).replaceAll("{", "{{").replaceAll("}", "}}");
 };
 
+// generate quiz
+const generateQuiz = async ({ topics_completed, topics_remaining, quiz_topic, level, no_of_questions, quiz_title, quiz_description }: Record<string, any>) => {
+    // Set the sequences
+    const lectureChain = RunnableSequence.from([
+        quizPromptTemplate,
+        quizModel.withConfig({
+            response_format: { type: "json_object" } // Force JSON output
+        })
+    ]).pipe(quizParser);
+
+    // generate quiz questions using the model
+    const output = await lectureChain.invoke({
+        topics_completed: formatPrompt(topics_completed),
+        topics_remaining: formatPrompt(topics_remaining),
+        quiz_topic: formatPrompt(quiz_topic),
+        level: formatPrompt(level),
+        quiz_title: formatPrompt(quiz_title),
+        quiz_description: formatPrompt(quiz_description),
+        no_of_questions: formatPrompt(no_of_questions),
+    });
+
+    if (!output || output.quiz_questions.length === 0) {
+        throw new ApiError(406, "Failed to generate quiz");
+    }
+
+    // parse the output
+    const generatedContent = output.quiz_questions;
+
+    // separate the questions and solutions
+    let questions: Record<string, any> = [];
+    let solutions: Record<string, any> = [];
+
+    // store the questions and solutions from the output
+    generatedContent.forEach((item) => {
+        questions.push({
+            id: item.id,
+            question: item.question,
+            options: item.options.map((opt, index) => ({ id: index + 1, value: opt }))
+        });
+
+        solutions.push({
+            questionId: item.id,
+            question: item.question,
+            answer: {
+                optionId: item.answer_index + 1,
+                optionIndex: item.answer_index,
+                value: item.options[item.answer_index],
+                explaination: item.answer_explanation
+            }
+        })
+    });
+
+    return { generatedContent, questions, solutions };
+};
+
+// course quiz handler
 // create and get quiz
-export const createQuiz = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+export const createCourseQuiz = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
     const { quizKey, courseId, quizDetails } = await req.json();
     // quizDetails: title, description, completionTime, completionDate, level
@@ -160,8 +218,8 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
         w.topics.forEach((t: any) => {
             if (t.quiz.key === quizKey) {
                 isQuizFound = true;
+                return;
             }
-            return;
         });
         if (isQuizFound) return;
     });
@@ -221,54 +279,21 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
             }
         }
     };
-    // Set the sequences
-    const lectureChain = RunnableSequence.from([
-        quizPromptTemplate,
-        quizModel.withConfig({
-            response_format: { type: "json_object" } // Force JSON output
-        })
-    ]).pipe(quizParser);
 
-    // generate quiz questions using the model
-    const output = await lectureChain.invoke({
-        topics_completed: formatPrompt(coveredTopics),
-        topics_remaining: formatPrompt(upcomingTopics),
-        quiz_topic: formatPrompt(quizTopics),
-        level: formatPrompt(level),
-        quiz_title: formatPrompt(quiztitle),
-        quiz_description: formatPrompt(quizDescription),
+    // generate the quiz questions using the model
+    const { questions, solutions } = await generateQuiz({
+        topics_completed: coveredTopics,
+        topics_remaining: upcomingTopics,
+        quiz_topic: quizTopics,
+        level,
+        no_of_questions: '7 to 10',
+        quiz_title: quiztitle,
+        quiz_description: quizDescription
     });
 
-    if (!output || output.quiz_questions.length === 0) {
+    if (!questions || questions.length === 0) {
         throw new ApiError(406, "Failed to generate quiz");
     }
-
-    // parse the output
-    const generatedContent = output.quiz_questions;
-
-    // separate the questions and solutions
-    let questions: Record<string, any> = [];
-    let solutions: Record<string, any> = [];
-
-    // store the questions and solutions from the output
-    generatedContent.forEach((item) => {
-        questions.push({
-            id: item.id,
-            question: item.question,
-            options: item.options.map((opt, index) => ({ id: index + 1, value: opt }))
-        });
-
-        solutions.push({
-            questionId: item.id,
-            question: item.question,
-            answer: {
-                optionId: item.answer_index + 1,
-                optionIndex: item.answer_index,
-                value: item.options[item.answer_index],
-                explaination: item.answer_explanation
-            }
-        })
-    });
 
     // save to the quiz model
     quiz.questions = questions;
@@ -285,7 +310,327 @@ export const createQuiz = asyncHandler(async (req: NextRequest, context: Middlew
 });
 
 // check quiz answers
-export const checkQuizAnswers = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+export const checkCourseQuizAnswers = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { quizKey, courseId, attempt } = await req.json();
+    // Validate the input
+    if (!quizKey || !courseId || !attempt || !attempt.answers) throw new ApiError(400, "Some fields are missing");
+    // attempt: answers, focusChangeTimes, timeTaken, attemptDate
+
+    // find the course
+    const course = await Course.findOne({ _id: courseId, studentId: userId });
+    if (!course) throw new ApiError(404, "Course not found");
+
+    // find the quiz
+    const quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: courseId });
+    if (!quiz) throw new ApiError(404, "Quiz not found");
+
+    // check the answers from the quiz solutions
+    const userAnswers = attempt.answers; // attempt.answers is a list with {questionId, optionId}
+    const solutions = quiz.solutions;
+    const questions = quiz.questions;
+
+    if (userAnswers.length !== solutions.length) throw new ApiError(402, "Answer all the questions");
+
+    // collect the results
+    let result: Record<string, any>[] = [], correctCount = 0;
+
+    userAnswers.forEach((answer: any) => {
+        // find the answer from the solutions list
+        const checkedAnswer = solutions.find((e: any) => e.questionId === answer.questionId);
+        let isAnswerCorrect = false;
+        if (checkedAnswer.answer.optionId === answer.optionId) {
+            isAnswerCorrect = true;
+            // increament the correct answer count
+            correctCount++;
+        };
+
+        result.push({
+            questionId: answer.questionId,
+            optionId: answer.optionId,
+            optionValue: questions.find((q: any) => q.id === answer.questionId)?.options.find((o: any) => o.id === answer.optionId)?.value || "",
+            isAnswerCorrect,
+            explaination: isAnswerCorrect ? checkedAnswer.answer.explaination : ""
+        });
+    });
+
+    // eavluate score
+    const score = Number(((100 / solutions.length) * correctCount).toFixed(2));
+
+    // update the attempt
+    quiz.attempts.push({
+        id: quiz.attempts.length + 1,
+        result,
+        timeTaken: attempt.timeTaken,
+        score,
+        isAllCorrect: solutions.length === correctCount,
+        attemptDate: attempt.attemptDate,
+        focusChangeTimes: attempt?.focusChangeTimes || 0
+    });
+
+    quiz.numberOfAttempts = quiz.attempts.length;
+    quiz.isAttempted = true;
+    quiz.bestScore = Math.max(quiz?.bestScore || 0, score);
+
+    // check for if quiz passed
+    if (Math.trunc(score) === 100 && !quiz.isPassed) {
+        quiz.isPassed = true;
+        // add the completion date if all questions are true
+        quiz.completionDate.actual = attempt.attemptDate;
+        // set the attention score
+        quiz.attentionScore = getAttentionScore(attempt?.focusChangeTimes || 0);
+
+        // evaluate points
+        const points = calculateQuizPoint(
+            quiz.numberOfAttempts,
+            attempt.timeTaken,
+            attempt.focusChangeTimes || 0,
+            attempt.attemptDate,
+            quiz.completionDate.estimated,
+            { attempts: 0.25, time: 0.25, attention: 0.25, deadline: 0.25 }
+        );
+
+        // update content counts
+        course.completedContentCounts = {
+            ...course.completedContentCounts,
+            quiz: course.completedContentCounts.quiz + 1,
+            total: course.completedContentCounts.total + 1
+        };
+
+        // update the course points
+        course.totalPionts += points;
+        course.pointsBreakdown.push({
+            label: 'quiz',
+            contentDetails: {
+                key: quizKey,
+                title: quiz.title
+            },
+            points
+        });
+
+        // update progress percent
+        if (course.contentCounts.total > 0)
+            course.percentCompleted = Math.round((course.completedContentCounts.total / course.contentCounts.total) * 100)
+
+        // mark in the coursemap
+        let courseMap = course.courseMap, isMarked = false;
+        for (let w = 0; w < courseMap.length; w++) {
+            for (let t = 0; t < courseMap[w].topics.length; t++) {
+                if (courseMap[w].topics[t].quiz.key === quizKey) {
+                    courseMap[w].topics[t].quiz.isCompleted = true;
+                    courseMap[w].topics[t].quiz.completedOn = attempt.attemptDate;
+                    isMarked = true;
+                    break;
+                }
+            }
+            if (isMarked) break;
+        }
+
+        // get the next content key (lecture, quiz, or final assessment)
+        let nextContent = { key: "", label: "", contentType: "" };
+        let foundCurrent = false;
+
+        for (let w = 0; w < course.courseMap.length; w++) {
+            const week = course.courseMap[w];
+            for (let t = 0; t < week.topics.length; t++) {
+                const topic = week.topics[t];
+                // Find the current quiz in the topic
+                if (topic.quiz && topic.quiz.key === quizKey) {
+                    foundCurrent = true;
+                }
+                // If foundCurrent, look for the next lecture or quiz in this topic
+                if (foundCurrent) {
+                    // Find next lecture after quiz
+                    let foundQuiz = false;
+                    for (let l = 0; l < topic.lectures.length; l++) {
+                        const lec = topic.lectures[l];
+                        if (!foundQuiz) {
+                            // Find the lecture after the quiz
+                            foundQuiz = true;
+                            continue;
+                        }
+                        nextContent.key = lec.key;
+                        nextContent.label = lec.label;
+                        nextContent.contentType = 'lecture';
+                        break;
+                    }
+                    // If no next lecture, look for next quiz in this topic (if multiple quizzes)
+                    if (nextContent.key.length === 0 && Array.isArray(topic.quiz)) {
+                        for (let q = 0; q < topic.quiz.length; q++) {
+                            const nextQuiz = topic.quiz[q];
+                            if (nextQuiz.key !== quizKey && !nextQuiz.isCompleted) {
+                                nextContent.key = nextQuiz.key;
+                                nextContent.label = nextQuiz.label;
+                                nextContent.contentType = 'quiz';
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (nextContent.key.length > 0) break;
+            }
+            if (nextContent.key.length > 0) break;
+        };
+        // If no next lecture or quiz, check for final assessment
+        if (nextContent.key.length === 0 && course.finalAssesment && !course.finalAssesment.isCompleted) {
+            nextContent.key = course.finalAssesment.key;
+            nextContent.label = course.finalAssesment.label;
+            nextContent.contentType = 'assessment';
+        };
+        // If everything is completed, set to ""
+        if (nextContent.key.length === 0) {
+            nextContent.key = "";
+            nextContent.label = "";
+            nextContent.contentType = "";
+        };
+
+        // add next content to the course
+        course.nextContent = {
+            key: nextContent.key,
+            label: nextContent.label,
+            contentType: nextContent.contentType
+        };
+        // add the last completed content
+        course.lastCompletedContent = {
+            id: quiz._id,
+            key: quizKey,
+            label: quiz.title,
+            date: attempt.attemptDate || new Date()
+        };
+
+        // update the course map
+        course.courseMap = courseMap;
+        await Course.findByIdAndUpdate(course._id, { courseMap }, { new: true });
+    }
+
+    await quiz.save({ validateBeforeSave: false });
+    await course.save({ validateBeforeSave: false });
+
+    const report = {
+        result,
+        correctCount,
+        isPassed: correctCount === questions.length,
+        score,
+        courseMap: course.courseMap,
+        progress: course.percentCompleted
+    }
+
+    return NextResponse.json(new ApiResponse(200, report, "Quiz attempt updated successfully"));
+});
+
+// Test series quiz handler
+// create and get quiz
+export const createTestSeriesQuiz = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { quizKey, testSeriesId, quizDetails } = await req.json();
+    // quizDetails: title, description, completionTime, completionDate, level, noOfQuestions
+    // Validate the input
+    if (!quizKey || !testSeriesId || !quizDetails) throw new ApiError(400, "Some fields are missing");
+
+    const testSeries = await TestSeries.findById(testSeriesId);
+    if (!testSeries) throw new ApiError(404, "Test series not found");
+
+    // find valid quiz key
+    let isQuizFound = false;
+    testSeries.testMap?.forEach((t: any) => {
+        t.tests.forEach((test: any) => {
+            if (test.key === quizKey) {
+                isQuizFound = true;
+                return;
+            }
+        });
+        if (isQuizFound) return;
+    });
+
+    if (!isQuizFound) throw new ApiError(405, "Invalid quiz key");
+
+    // find and return the quiz if already generated
+    let quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: testSeriesId }).select("-solutions -attempts");
+    if (quiz) {
+        if (quiz.isAllQuestionsGenerated)
+            return NextResponse.json(new ApiResponse(200, quiz, "Quiz generated successfully"));
+        // delete and re generate if not there
+        else {
+            await Quiz.findByIdAndDelete(quiz._id);
+        }
+    }
+
+    // claculate completion time
+    const completionTime = (Math.ceil((quizDetails.noOfQuestions * 3) / 10) * 10) * 60 || 30 * 60;
+    // if quiz not found, create a new one
+    if (!quiz) {
+        quiz = await Quiz.create({
+            quizKey,
+            parentType: 'test',
+            parentId: testSeriesId,
+            parentKey: testSeries.testSeriesKey,
+            studentId: userId,
+            title: quizDetails.title,
+            description: quizDetails.description,
+            maxScore: 100,
+            completionTime: completionTime,
+            completionDate: {
+                estimated: quizDetails.completionDate,
+            },
+        });
+    };
+
+    // test series topic and coverup details
+    const testMap = testSeries.testMap;
+    let quiztitle = quizDetails.title || "";
+    let quizDescription = quizDetails.description || "";
+    let coveredTopics = [];
+    let upcomingTopics = [];
+    let level = quizDetails.level || "Intermediate";
+    let quizTopics = [];
+
+    // Listing topics
+    for (const topic of testMap) {
+        const tests = topic.tests.map((t: any) => t.label);
+        if (quizTopics?.length === 0) {
+            coveredTopics.push(...tests);
+        }
+        if (quizTopics?.length > 0) {
+            upcomingTopics.push(...tests);
+        }
+        const currentQuiz = topic.tests.find((q: any) => q.key === quizKey);
+        if (currentQuiz) {
+            quizTopics = currentQuiz.covered_concepts
+        }
+    }
+
+
+    // generate the quiz questions using the model
+    const { questions, solutions } = await generateQuiz({
+        topics_completed: coveredTopics,
+        topics_remaining: upcomingTopics,
+        quiz_topic: quizTopics,
+        level,
+        no_of_questions: quizDetails.noOfQuestions || '10 to 15',
+        quiz_title: quiztitle,
+        quiz_description: quizDescription
+    });
+
+    if (!questions || questions.length === 0) {
+        throw new ApiError(406, "Failed to generate quiz");
+    }
+
+    // save to the quiz model
+    quiz.questions = questions;
+    quiz.solutions = solutions;
+    quiz.questionsCounts = questions.length;
+
+    quiz.isAllQuestionsGenerated = true;
+
+    await quiz.save({ validateBeforeSave: false });
+
+    const fetchedQuiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: testSeriesId }).select("-solutions -attempts");
+
+    return NextResponse.json(new ApiResponse(200, fetchedQuiz, "Quiz generated successfully"));
+});
+
+// check quiz answers
+export const checkTestSeriesQuizAnswers = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
     const { quizKey, courseId, attempt } = await req.json();
     // Validate the input

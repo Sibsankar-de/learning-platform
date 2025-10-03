@@ -148,7 +148,7 @@ const courseSchema = new Schema(
             type: [pointsBreakdownSchema],
             default: []
         },
-        cirtificateId: {
+        certificateId: {
             type: mongoose.Types.ObjectId,
             ref: "Certificate"
         },

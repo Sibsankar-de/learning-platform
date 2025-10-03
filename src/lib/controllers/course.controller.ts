@@ -459,7 +459,7 @@ export const getCourse = asyncHandler(async (req: NextRequest, context: Middlewa
 
   if (!courseKey) throw new ApiError(400, "Coursekey is required");
 
-  const course = await Course.findOne({ courseKey, studentId: userId });
+  const course = await Course.findOne({ courseKey, studentId: userId }).select('-pointsBreakdown -generatedFrom');;
 
   if (!course) throw new ApiError(404, "Course not found");
 

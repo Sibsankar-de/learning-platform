@@ -122,7 +122,7 @@ export default function CourseLayout({ children }: { children: React.ReactNode }
                                                 <div className="font-bold text-[var(--primary)] text-lg">Week {week.week_number}</div>
                                                 <ChevronDown size={15} className={cn(week.week_key === openWeek ? 'rotate-180' : 'rotate-0', 'transition-all duration-400')} />
                                             </div>
-                                            <div className="line-clamp-1">Error handeling and others.</div>
+                                            <div className="line-clamp-1">{week.week_title}</div>
                                         </div>
 
                                         <div className={cn(week.week_key === openWeek ? 'max-h-[100em]' : 'max-h-[0em]', 'transition-all duration-400')}>

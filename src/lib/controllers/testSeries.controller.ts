@@ -345,3 +345,18 @@ export const createTestSeries = asyncHandler(async (req: NextRequest, context: M
 
     return NextResponse.json(new ApiResponse(200, { testSeriesKey }, "Test series created"));
 });
+
+// get the test series
+export const getTestSeries = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { searchParams } = new URL(req.url);
+    const testSeriesKey = searchParams.get('testSeriesKey');
+
+    if (!testSeriesKey) throw new ApiError(400, "testSeriesKey is required");
+
+    const testSeries = await TestSeries.findOne({ testSeriesKey, studentId: userId }).select('-pointsBreakdown -generatedFrom');
+
+    if (!testSeries) throw new ApiError(404, "testSeries not found");
+
+    return NextResponse.json(new ApiResponse(200, testSeries, "testSeries fetched"));
+});

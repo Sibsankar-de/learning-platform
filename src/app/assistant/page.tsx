@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useContext } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock } from "lucide-react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
@@ -14,239 +14,6 @@ import { Loader } from "@/components/ui/loader";
 import AssistantRoomContext from "@/contexts/assistantRoomContext";
 import { DropDown } from "@/components/ui/dropDown";
 
-const mockData = {
-  "course_title": "Machine Learning for Absolute Beginners",
-  "course_description": "A foundational course introducing core machine learning concepts, algorithms, and practical applications through hands-on exercises and projects.",
-  "duration_weeks": 3,
-  "level": "Beginner",
-  "weeks": [
-    {
-      "week_number": 1,
-      "week_title": "Machine Learning Essentials",
-      "topics": [
-        {
-          "topic_title": "Introduction to AI & Machine Learning",
-          "key": "introduction-to-ai-machine-learning",
-          "lectures": [
-            {
-              "label": "What is Machine Learning? Real-world Applications",
-              "Key": "what-is-machine-learning-real-world-applications"
-            },
-            {
-              "label": "Types of Machine Learning: Supervised vs Unsupervised",
-              "Key": "types-of-machine-learning-supervised-vs-unsupervised"
-            },
-            {
-              "label": "Understanding Data in ML: Features and Labels",
-              "Key": "understanding-data-in-ml-features-and-labels"
-            }
-          ],
-          "quiz": {
-            "label": "ML Concepts Quiz",
-            "Key": "ml-concepts-quiz"
-          }
-        },
-        {
-          "topic_title": "Setting Up for ML",
-          "key": "setting-up-for-ml",
-          "lectures": [
-            {
-              "label": "Python Basics for ML (Jupyter Notebooks)",
-              "Key": "python-basics-for-ml-jupyter-notebooks"
-            },
-            {
-              "label": "Essential Libraries: NumPy and Pandas",
-              "Key": "essential-libraries-numpy-and-pandas"
-            },
-            {
-              "label": "Your First ML Project Walkthrough",
-              "Key": "your-first-ml-project-walkthrough"
-            }
-          ],
-          "quiz": {
-            "label": "Environment Setup Quiz",
-            "Key": "environment-setup-quiz"
-          }
-        },
-        {
-          "topic_title": "Data Fundamentals",
-          "key": "data-fundamentals",
-          "lectures": [
-            {
-              "label": "Data Preprocessing Techniques",
-              "Key": "data-preprocessing-techniques"
-            },
-            {
-              "label": "Handling Missing Values",
-              "Key": "handling-missing-values"
-            },
-            {
-              "label": "Basic Data Visualization",
-              "Key": "basic-data-visualization"
-            }
-          ],
-          "quiz": {
-            "label": "Data Handling Quiz",
-            "Key": "data-handling-quiz"
-          }
-        }
-      ],
-      "key": "machine-learning-essentials"
-    },
-    {
-      "week_number": 2,
-      "week_title": "Core Machine Learning Algorithms",
-      "topics": [
-        {
-          "topic_title": "Supervised Learning Basics",
-          "key": "supervised-learning-basics",
-          "lectures": [
-            {
-              "label": "Understanding Regression vs Classification",
-              "Key": "understanding-regression-vs-classification"
-            },
-            {
-              "label": "Linear Regression Implementation",
-              "Key": "linear-regression-implementation"
-            },
-            {
-              "label": "Model Evaluation Metrics",
-              "Key": "model-evaluation-metrics"
-            }
-          ],
-          "quiz": {
-            "label": "Supervised Learning Quiz",
-            "Key": "supervised-learning-quiz"
-          }
-        },
-        {
-          "topic_title": "Classification Algorithms",
-          "key": "classification-algorithms",
-          "lectures": [
-            {
-              "label": "Logistic Regression Explained",
-              "Key": "logistic-regression-explained"
-            },
-            {
-              "label": "Decision Trees Basics",
-              "Key": "decision-trees-basics"
-            },
-            {
-              "label": "Model Training Process",
-              "Key": "model-training-process"
-            }
-          ],
-          "quiz": {
-            "label": "Classification Quiz",
-            "Key": "classification-quiz"
-          }
-        },
-        {
-          "topic_title": "Unsupervised Learning",
-          "key": "unsupervised-learning",
-          "lectures": [
-            {
-              "label": "Introduction to Clustering",
-              "Key": "introduction-to-clustering"
-            },
-            {
-              "label": "K-Means Algorithm",
-              "Key": "k-means-algorithm"
-            },
-            {
-              "label": "Dimensionality Reduction Concepts",
-              "Key": "dimensionality-reduction-concepts"
-            }
-          ],
-          "quiz": {
-            "label": "Unsupervised Learning Quiz",
-            "Key": "unsupervised-learning-quiz"
-          }
-        }
-      ],
-      "key": "core-machine-learning-algorithms"
-    },
-    {
-      "week_number": 3,
-      "week_title": "Practical Applications & Next Steps",
-      "topics": [
-        {
-          "topic_title": "Real-world ML Implementation",
-          "key": "real-world-ml-implementation",
-          "lectures": [
-            {
-              "label": "Building an End-to-End ML Pipeline",
-              "Key": "building-an-end-to-end-ml-pipeline"
-            },
-            {
-              "label": "Common Pitfalls in ML Projects",
-              "Key": "common-pitfalls-in-ml-projects"
-            },
-            {
-              "label": "Model Deployment Basics",
-              "Key": "model-deployment-basics"
-            }
-          ],
-          "quiz": {
-            "label": "Implementation Quiz",
-            "Key": "implementation-quiz"
-          }
-        },
-        {
-          "topic_title": "Advancing Your ML Skills",
-          "key": "advancing-your-ml-skills",
-          "lectures": [
-            {
-              "label": "Introduction to Neural Networks",
-              "Key": "introduction-to-neural-networks"
-            },
-            {
-              "label": "Exploring Popular ML Libraries",
-              "Key": "exploring-popular-ml-libraries"
-            },
-            {
-              "label": "Choosing Your Next Learning Path",
-              "Key": "choosing-your-next-learning-path"
-            }
-          ],
-          "quiz": {
-            "label": "Advanced Concepts Quiz",
-            "Key": "advanced-concepts-quiz"
-          }
-        },
-        {
-          "topic_title": "Final Project Workshop",
-          "key": "final-project-workshop",
-          "lectures": [
-            {
-              "label": "Project Requirements Analysis",
-              "Key": "project-requirements-analysis"
-            },
-            {
-              "label": "Data Collection & Preparation",
-              "Key": "data-collection-preparation"
-            },
-            {
-              "label": "Model Building & Evaluation",
-              "Key": "model-building-evaluation"
-            }
-          ],
-          "quiz": {
-            "label": "Project Checkpoint",
-            "Key": "project-checkpoint"
-          }
-        }
-      ],
-      "key": "practical-applications-next-steps"
-    }
-  ],
-  "final_assessment": {
-    "label": "Complete Machine Learning Project with Report",
-    "Key": "complete-machine-learning-project-with-report"
-  },
-  "totalLectures": 27,
-  "totalQuizzes": 9
-}
 
 export default function AssistantPage() {
   const router = useRouter();
@@ -349,7 +116,7 @@ export default function AssistantPage() {
     if (roomId) {
       fetchMessages();
     };
-  }, [roomId, tab]);
+  }, [roomIdParam, tab]);
 
   // handle course create message
   const handleCourseCreateResponse = async (prompt: string) => {
@@ -477,7 +244,7 @@ export default function AssistantPage() {
       {/* Chat Content */}
       <div className="flex-1 flex flex-col">
         <ScrollArea className="flex-1 px-3 sm:px-4 py-4 sm:py-6">
-          <div ref={scrollAreaRef} className={cn("max-w-4xl mx-auto space-y-6 sm:mt-12 mt-30", (messages.length > 0 || (roomId && isMessagesLoading)) && "min-h-screen")}>
+          <div ref={scrollAreaRef} className={cn("max-w-4xl mx-auto space-y-6 mt-12", (messages.length > 0 || (roomId && isMessagesLoading)) && "min-h-screen")}>
             {/* Assistant Welcome */}
             {(messages?.length === 0 && !isMessagesLoading) && (
               <div className="flex justify-center sm:justify-start mt-6 sm:mt-12 px-3 sm:px-6">
@@ -507,7 +274,7 @@ export default function AssistantPage() {
                             <CourseAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} isContinue={isContinue} />
                           }
                           {message.messageFor === "test" &&
-                            <TestSeriesAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} />
+                            <TestSeriesAIBubble data={message} />
                           }
                         </>
                       )
@@ -781,27 +548,35 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <Button onClick={onContinueClick} disabled={isContinue}>
-          {isContinue && <Loader size={15} />}
-          {isContinue
-            ? <span>Loading...</span>
-            : <>
-              <span>{data?.isMapUsed ? "Go to course" : "Continue to Course"}</span>
-              <Book size={15} />
-            </>}
-        </Button>
-        <Button variant="outline">
-          <span>Modify course</span>
-        </Button>
+        {!data?.isModified &&
+          <Button onClick={onContinueClick} disabled={isContinue}>
+            {isContinue && <Loader size={15} />}
+            {isContinue
+              ? <span>Loading...</span>
+              : <>
+                <span>{data?.isMapUsed ? "Go to course" : "Continue to Course"}</span>
+                <Book size={15} />
+              </>}
+          </Button>
+        }
+        {/* Allow modification if map is not used */}
+        {!data?.isMapUsed &&
+          <Button variant="outline">
+            <span>Modify course</span>
+          </Button>
+        }
       </div>
     </div>
   )
 }
 
 // test series AI response
-const TestSeriesAIBubble = ({ data, onContinueClick }: { data: Record<string, any>, onContinueClick: () => void }) => {
+const TestSeriesAIBubble = ({ data }: { data: Record<string, any> }) => {
+  const router = useRouter();
+  // test series data
   const testData = data.content.testSeries;
   const testMap = data.content.testSeries.testMap;
+  const finalAssessment = data.content.testSeries.final_assessment;
 
   // handle course map
   const [openTopic, setOpenTopic] = useState(false);
@@ -809,10 +584,30 @@ const TestSeriesAIBubble = ({ data, onContinueClick }: { data: Record<string, an
   // handle continue
   const [isContinue, setIsContinue] = useState(false);
   const handleContinue = async () => {
+    if (!data || !data?._id) return;
     setIsContinue(true);
-    await onContinueClick();
-    setIsContinue(false);
+    // continue if already test series created
+    if (data?.isMapUsed) {
+      router.push(`/test-series/${testData.test_series_key}`);
+      return;
+    }
+
+    try {
+      const payLoads = {
+        roomId: data.roomId,
+        messageId: data._id
+      };
+
+      await axios.post('/api/test-series/create', payLoads)
+        .then((res) => {
+          const testSeriesKey = res.data.data.courseKey;
+          router.push(`/test-series/${testSeriesKey}`)
+        });
+    } catch (error) {
+      setIsContinue(false);
+    }
   }
+
   return (
     <div>
       <h5 className="text-[var(--text-light)] mb-3 italic">Your test series is ready!</h5>
@@ -847,7 +642,7 @@ const TestSeriesAIBubble = ({ data, onContinueClick }: { data: Record<string, an
         <div className="bg-[var(--card)] rounded-2xl p-2 sm:p-4">
           {testMap.map((topic: Record<string, any>, index: number) => (
             <div key={index} className="bg-[var(--primary-transparent)]  rounded-2xl mb-2 border-b overflow-hidden last:border-b">
-              {/* week component */}
+              {/* Topic component */}
               <div className="p-3 cursor-pointer hover-active-effect" onClick={() => setOpenTopic(prev => prev === topic.topic_key ? null : topic.topic_key)}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-bold text-[var(--primary)] text-lg">Test set {index + 1}</div>
@@ -869,22 +664,44 @@ const TestSeriesAIBubble = ({ data, onContinueClick }: { data: Record<string, an
               </div>
             </div>
           ))}
+
+          {/* final assessment */}
+          {finalAssessment &&
+            <div className="bg-[var(--primary-transparent)]  rounded-2xl mb-2 border-b overflow-hidden last:border-b">
+              {/* Topic component */}
+              <div className="p-3 cursor-pointer hover-active-effect">
+                <div className="flex items-center gap-2">
+                  <div><BookCheck size={25} className="text-red-400" /></div>
+                  <div>
+                    <div className="font-bold text-[var(--primary)] text-lg flex items-center gap-2 ">Final assessment</div>
+                    <div className="line-clamp-1">{finalAssessment.title}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
         </div>
       </div>
       {/* Buttons */}
       <div className="flex flex-wrap items-center gap-4">
-        <Button onClick={handleContinue} disabled={isContinue}>
-          {isContinue && <Loader size={15} />}
-          {isContinue
-            ? <span>Loading...</span>
-            : <>
-              <span>{data?.isMapUsed ? "Go to test" : "Start test series"}</span>
-              <NotebookText size={15} />
-            </>}
-        </Button>
-        <Button variant="outline">
-          <span>Modify test sets</span>
-        </Button>
+        {!data?.isModified &&
+          <Button onClick={handleContinue} disabled={isContinue}>
+            {isContinue && <Loader size={15} />}
+            {isContinue
+              ? <span>Loading...</span>
+              : <>
+                <span>{data?.isMapUsed ? "Go to test" : "Start test series"}</span>
+                <NotebookText size={15} />
+              </>}
+          </Button>
+        }
+        {/* Allow modification if map is not used */}
+        {!data?.isMapUsed &&
+          <Button variant="outline">
+            <span>Modify Test sets</span>
+          </Button>
+        }
       </div>
     </div>
   )
