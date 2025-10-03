@@ -19,7 +19,7 @@ export default function QuizPage() {
     const { quizData, isLoading } = useContext(QuizContext)!;
 
     return (
-        <div className="w-full mx-auto h-full">
+        <div className="w-full mx-auto h-full ">
             {/* Header */}
             < div className="p-6 border-b border-border" >
                 <div className="max-w-5xl mx-auto">
