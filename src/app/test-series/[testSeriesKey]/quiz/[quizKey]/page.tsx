@@ -96,7 +96,7 @@ export default function QuizPage() {
                                         <div className="flex items-center justify-between">
                                             <div>
                                                 <p className="text-sm text-muted-foreground">Attempts</p>
-                                                <p className="text-xl font-semibold">{quizData.attempts} </p>
+                                                <p className="text-xl font-semibold">{quizData.numberOfAttempts} </p>
                                             </div>
                                             <div className="flex items-center justify-center bg-[#00a63d38] h-12 w-12 rounded-xl">
                                                 <RefreshCcw className="w-6 h-6 text-[#00a63e]" />
