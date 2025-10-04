@@ -6,7 +6,7 @@ import { NextRequest } from "next/server"
 
 export const POST = withDbAndCors(async (req: NextRequest) => {
     const { searchParams } = new URL(req.url);
-    const checkFor = searchParams.get('createFor') || 'course'; // course or test
+    const checkFor = searchParams.get('checkFor') || 'course'; // course or test
     const context = await runMiddlewares(req, [verifyAuth]);
     if (checkFor === 'test') {
         return checkTestSeriesQuizAnswers(req, context);

@@ -488,6 +488,23 @@ input[type="number"] {
   animation: gradientShift 4s linear infinite;
 }
 
+/* Timer red indicator */
+@keyframes timer-flash {
+
+  0%,
+  100% {
+    color: #982a02;
+  }
+
+  50% {
+    background-color: var(--foreground);
+  }
+}
+
+.timer-flash {
+  animation: timer-flash 3s ease-in-out infinite;
+}
+
 
 /* 404 Page Animations */
 @keyframes float {

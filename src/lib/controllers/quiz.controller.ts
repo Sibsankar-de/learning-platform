@@ -200,6 +200,80 @@ const generateQuiz = async ({ topics_completed, topics_remaining, quiz_topic, le
     return { generatedContent, questions, solutions };
 };
 
+// check quiz answers
+const checkQuizAnswers = async ({ quizId, attempt }: Record<string, any>) => {
+    const quiz = await Quiz.findById(quizId);
+
+    const userAnswers = attempt.answers; // attempt.answers is a list with {questionId, optionId}
+    const solutions = quiz.solutions;
+    const questions = quiz.questions;
+
+    if (userAnswers.length !== solutions.length) throw new ApiError(402, "Answer all the questions");
+
+    // collect the results
+    let result: Record<string, any>[] = [], correctCount = 0;
+
+    userAnswers.forEach((answer: any) => {
+        // find the answer from the solutions list
+        const checkedAnswer = solutions.find((e: any) => e.questionId === answer.questionId);
+        let isAnswerCorrect = false;
+        if (checkedAnswer.answer.optionId === answer.optionId) {
+            isAnswerCorrect = true;
+            // increament the correct answer count
+            correctCount++;
+        };
+
+        result.push({
+            questionId: answer.questionId,
+            optionId: answer.optionId,
+            optionValue: questions.find((q: any) => q.id === answer.questionId)?.options.find((o: any) => o.id === answer.optionId)?.value || "",
+            isAnswerCorrect,
+            explaination: isAnswerCorrect ? checkedAnswer.answer.explaination : ""
+        });
+    });
+
+    // eavluate score
+    const score = Number(((100 / solutions.length) * correctCount).toFixed(2));
+
+    // update the attempt
+    quiz.attempts.push({
+        id: quiz.attempts.length + 1,
+        result,
+        timeTaken: attempt.timeTaken,
+        score,
+        isAllCorrect: solutions.length === correctCount,
+        attemptDate: attempt.attemptDate,
+        focusChangeTimes: attempt?.focusChangeTimes || 0
+    });
+
+    quiz.numberOfAttempts = quiz.numberOfAttempts + 1;
+    quiz.isAttempted = true;
+    quiz.bestScore = Math.max(quiz?.bestScore || 0, score);
+
+    let points;
+    if (Math.trunc(score) === 100 && !quiz.isPassed) {
+        quiz.isPassed = true;
+        // add the completion date if all questions are true
+        quiz.completionDate.actual = attempt.attemptDate;
+        // set the attention score
+        quiz.attentionScore = getAttentionScore(attempt?.focusChangeTimes || 0);
+
+        // evaluate points
+        points = calculateQuizPoint(
+            quiz.numberOfAttempts,
+            attempt.timeTaken,
+            attempt.focusChangeTimes || 0,
+            attempt.attemptDate,
+            quiz.completionDate.estimated,
+            { attempts: 0.25, time: 0.25, attention: 0.25, deadline: 0.25 }
+        );
+    }
+    // save the quiz
+    await quiz.save({ validateBeforeSave: false });
+
+    return { result, score, points, questions, solutions, correctCount }
+}
+
 // course quiz handler
 // create and get quiz
 export const createCourseQuiz = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
@@ -312,84 +386,27 @@ export const createCourseQuiz = asyncHandler(async (req: NextRequest, context: M
 // check quiz answers
 export const checkCourseQuizAnswers = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { quizKey, courseId, attempt } = await req.json();
+    const { quizKey, parentId, attempt } = await req.json();
     // Validate the input
-    if (!quizKey || !courseId || !attempt || !attempt.answers) throw new ApiError(400, "Some fields are missing");
+    if (!quizKey || !parentId || !attempt || !attempt.answers) throw new ApiError(400, "Some fields are missing");
     // attempt: answers, focusChangeTimes, timeTaken, attemptDate
 
     // find the course
-    const course = await Course.findOne({ _id: courseId, studentId: userId });
+    const course = await Course.findOne({ _id: parentId, studentId: userId });
     if (!course) throw new ApiError(404, "Course not found");
 
     // find the quiz
-    const quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: courseId });
+    const quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId });
     if (!quiz) throw new ApiError(404, "Quiz not found");
 
     // check the answers from the quiz solutions
-    const userAnswers = attempt.answers; // attempt.answers is a list with {questionId, optionId}
-    const solutions = quiz.solutions;
-    const questions = quiz.questions;
-
-    if (userAnswers.length !== solutions.length) throw new ApiError(402, "Answer all the questions");
-
-    // collect the results
-    let result: Record<string, any>[] = [], correctCount = 0;
-
-    userAnswers.forEach((answer: any) => {
-        // find the answer from the solutions list
-        const checkedAnswer = solutions.find((e: any) => e.questionId === answer.questionId);
-        let isAnswerCorrect = false;
-        if (checkedAnswer.answer.optionId === answer.optionId) {
-            isAnswerCorrect = true;
-            // increament the correct answer count
-            correctCount++;
-        };
-
-        result.push({
-            questionId: answer.questionId,
-            optionId: answer.optionId,
-            optionValue: questions.find((q: any) => q.id === answer.questionId)?.options.find((o: any) => o.id === answer.optionId)?.value || "",
-            isAnswerCorrect,
-            explaination: isAnswerCorrect ? checkedAnswer.answer.explaination : ""
-        });
+    const { questions, result, score, points, correctCount } = await checkQuizAnswers({
+        quizId: quiz._id,
+        attempt
     });
-
-    // eavluate score
-    const score = Number(((100 / solutions.length) * correctCount).toFixed(2));
-
-    // update the attempt
-    quiz.attempts.push({
-        id: quiz.attempts.length + 1,
-        result,
-        timeTaken: attempt.timeTaken,
-        score,
-        isAllCorrect: solutions.length === correctCount,
-        attemptDate: attempt.attemptDate,
-        focusChangeTimes: attempt?.focusChangeTimes || 0
-    });
-
-    quiz.numberOfAttempts = quiz.attempts.length;
-    quiz.isAttempted = true;
-    quiz.bestScore = Math.max(quiz?.bestScore || 0, score);
 
     // check for if quiz passed
-    if (Math.trunc(score) === 100 && !quiz.isPassed) {
-        quiz.isPassed = true;
-        // add the completion date if all questions are true
-        quiz.completionDate.actual = attempt.attemptDate;
-        // set the attention score
-        quiz.attentionScore = getAttentionScore(attempt?.focusChangeTimes || 0);
-
-        // evaluate points
-        const points = calculateQuizPoint(
-            quiz.numberOfAttempts,
-            attempt.timeTaken,
-            attempt.focusChangeTimes || 0,
-            attempt.attemptDate,
-            quiz.completionDate.estimated,
-            { attempts: 0.25, time: 0.25, attention: 0.25, deadline: 0.25 }
-        );
-
+    if (Math.trunc(score) === 100 && !quiz.isPassed && points) {
         // update content counts
         course.completedContentCounts = {
             ...course.completedContentCounts,
@@ -511,8 +528,11 @@ export const checkCourseQuizAnswers = asyncHandler(async (req: NextRequest, cont
         correctCount,
         isPassed: correctCount === questions.length,
         score,
-        courseMap: course.courseMap,
-        progress: course.percentCompleted
+        map: course.courseMap,
+        progress: course.percentCompleted,
+        numberOfAttempts: quiz.numberOfAttempts,
+        bestScore: quiz.bestScore,
+        isAttempted: quiz.isAttempted
     }
 
     return NextResponse.json(new ApiResponse(200, report, "Quiz attempt updated successfully"));
@@ -632,94 +652,37 @@ export const createTestSeriesQuiz = asyncHandler(async (req: NextRequest, contex
 // check quiz answers
 export const checkTestSeriesQuizAnswers = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userId } = context!;
-    const { quizKey, courseId, attempt } = await req.json();
+    const { quizKey, parentId, attempt } = await req.json();
     // Validate the input
-    if (!quizKey || !courseId || !attempt || !attempt.answers) throw new ApiError(400, "Some fields are missing");
+    if (!quizKey || !parentId || !attempt || !attempt.answers) throw new ApiError(400, "Some fields are missing");
     // attempt: answers, focusChangeTimes, timeTaken, attemptDate
 
-    // find the course
-    const course = await Course.findOne({ _id: courseId, studentId: userId });
-    if (!course) throw new ApiError(404, "Course not found");
+    // find the test series
+    const testSeries = await TestSeries.findOne({ _id: parentId, studentId: userId });
+    if (!testSeries) throw new ApiError(404, "Test series not found");
 
     // find the quiz
-    const quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId: courseId });
+    const quiz = await Quiz.findOne({ quizKey, studentId: userId, parentId });
     if (!quiz) throw new ApiError(404, "Quiz not found");
 
     // check the answers from the quiz solutions
-    const userAnswers = attempt.answers; // attempt.answers is a list with {questionId, optionId}
-    const solutions = quiz.solutions;
-    const questions = quiz.questions;
-
-    if (userAnswers.length !== solutions.length) throw new ApiError(402, "Answer all the questions");
-
-    // collect the results
-    let result: Record<string, any>[] = [], correctCount = 0;
-
-    userAnswers.forEach((answer: any) => {
-        // find the answer from the solutions list
-        const checkedAnswer = solutions.find((e: any) => e.questionId === answer.questionId);
-        let isAnswerCorrect = false;
-        if (checkedAnswer.answer.optionId === answer.optionId) {
-            isAnswerCorrect = true;
-            // increament the correct answer count
-            correctCount++;
-        };
-
-        result.push({
-            questionId: answer.questionId,
-            optionId: answer.optionId,
-            optionValue: questions.find((q: any) => q.id === answer.questionId)?.options.find((o: any) => o.id === answer.optionId)?.value || "",
-            isAnswerCorrect,
-            explaination: isAnswerCorrect ? checkedAnswer.answer.explaination : ""
-        });
+    const { questions, result, score, points, correctCount } = await checkQuizAnswers({
+        quizId: quiz._id,
+        attempt
     });
-
-    // eavluate score
-    const score = Number(((100 / solutions.length) * correctCount).toFixed(2));
-
-    // update the attempt
-    quiz.attempts.push({
-        id: quiz.attempts.length + 1,
-        result,
-        timeTaken: attempt.timeTaken,
-        score,
-        isAllCorrect: solutions.length === correctCount,
-        attemptDate: attempt.attemptDate,
-        focusChangeTimes: attempt?.focusChangeTimes || 0
-    });
-
-    quiz.numberOfAttempts = quiz.attempts.length;
-    quiz.isAttempted = true;
-    quiz.bestScore = Math.max(quiz?.bestScore || 0, score);
 
     // check for if quiz passed
-    if (Math.trunc(score) === 100 && !quiz.isPassed) {
-        quiz.isPassed = true;
-        // add the completion date if all questions are true
-        quiz.completionDate.actual = attempt.attemptDate;
-        // set the attention score
-        quiz.attentionScore = getAttentionScore(attempt?.focusChangeTimes || 0);
-
-        // evaluate points
-        const points = calculateQuizPoint(
-            quiz.numberOfAttempts,
-            attempt.timeTaken,
-            attempt.focusChangeTimes || 0,
-            attempt.attemptDate,
-            quiz.completionDate.estimated,
-            { attempts: 0.25, time: 0.25, attention: 0.25, deadline: 0.25 }
-        );
-
+    if (Math.trunc(score) === 100 && !quiz.isPassed && points) {
         // update content counts
-        course.completedContentCounts = {
-            ...course.completedContentCounts,
-            quiz: course.completedContentCounts.quiz + 1,
-            total: course.completedContentCounts.total + 1
+        testSeries.completedContentCounts = {
+            ...testSeries.completedContentCounts,
+            quiz: testSeries.completedContentCounts.quiz + 1,
+            total: testSeries.completedContentCounts.total + 1
         };
 
-        // update the course points
-        course.totalPionts += points;
-        course.pointsBreakdown.push({
+        // update the points
+        testSeries.totalPionts += points;
+        testSeries.pointsBreakdown.push({
             label: 'quiz',
             contentDetails: {
                 key: quizKey,
@@ -729,89 +692,71 @@ export const checkTestSeriesQuizAnswers = asyncHandler(async (req: NextRequest, 
         });
 
         // update progress percent
-        if (course.contentCounts.total > 0)
-            course.percentCompleted = Math.round((course.completedContentCounts.total / course.contentCounts.total) * 100)
+        if (testSeries.contentCounts.total > 0)
+            testSeries.percentCompleted = Math.round((testSeries.completedContentCounts.total / testSeries.contentCounts.total) * 100)
 
         // mark in the coursemap
-        let courseMap = course.courseMap, isMarked = false;
-        for (let w = 0; w < courseMap.length; w++) {
-            for (let t = 0; t < courseMap[w].topics.length; t++) {
-                if (courseMap[w].topics[t].quiz.key === quizKey) {
-                    courseMap[w].topics[t].quiz.isCompleted = true;
-                    courseMap[w].topics[t].quiz.completedOn = attempt.attemptDate;
+        let testMap = testSeries.testMap, isMarked = false;
+        testMap.forEach((t: any) => {
+            t.tests.forEach((test: any) => {
+                if (test.key === quizKey) {
+                    test.isCompleted = true;
+                    test.completedOn = attempt.attemptDate;
                     isMarked = true;
-                    break;
+                    return;
                 }
-            }
-            if (isMarked) break;
-        }
+            });
+            if (isMarked) return;
+        })
 
-        // get the next content key (lecture, quiz, or final assessment)
+        // get the next content key (test or final assessment) for test series
         let nextContent = { key: "", label: "", contentType: "" };
         let foundCurrent = false;
 
-        for (let w = 0; w < course.courseMap.length; w++) {
-            const week = course.courseMap[w];
-            for (let t = 0; t < week.topics.length; t++) {
-                const topic = week.topics[t];
-                // Find the current quiz in the topic
-                if (topic.quiz && topic.quiz.key === quizKey) {
+        for (let t = 0; t < testSeries.testMap.length; t++) {
+            const topic = testSeries.testMap[t];
+            for (let i = 0; i < topic.tests.length; i++) {
+                const test = topic.tests[i];
+                // Find the current quiz in the tests
+                if (test.key === quizKey) {
                     foundCurrent = true;
+                    continue;
                 }
-                // If foundCurrent, look for the next lecture or quiz in this topic
-                if (foundCurrent) {
-                    // Find next lecture after quiz
-                    let foundQuiz = false;
-                    for (let l = 0; l < topic.lectures.length; l++) {
-                        const lec = topic.lectures[l];
-                        if (!foundQuiz) {
-                            // Find the lecture after the quiz
-                            foundQuiz = true;
-                            continue;
-                        }
-                        nextContent.key = lec.key;
-                        nextContent.label = lec.label;
-                        nextContent.contentType = 'lecture';
-                        break;
-                    }
-                    // If no next lecture, look for next quiz in this topic (if multiple quizzes)
-                    if (nextContent.key.length === 0 && Array.isArray(topic.quiz)) {
-                        for (let q = 0; q < topic.quiz.length; q++) {
-                            const nextQuiz = topic.quiz[q];
-                            if (nextQuiz.key !== quizKey && !nextQuiz.isCompleted) {
-                                nextContent.key = nextQuiz.key;
-                                nextContent.label = nextQuiz.label;
-                                nextContent.contentType = 'quiz';
-                                break;
-                            }
-                        }
-                    }
+                // If foundCurrent, look for the next test that is not completed
+                if (foundCurrent && !test.isCompleted) {
+                    nextContent.key = test.key;
+                    nextContent.label = test.label;
+                    nextContent.contentType = 'quiz';
+                    break;
                 }
-                if (nextContent.key.length > 0) break;
             }
             if (nextContent.key.length > 0) break;
-        };
-        // If no next lecture or quiz, check for final assessment
-        if (nextContent.key.length === 0 && course.finalAssesment && !course.finalAssesment.isCompleted) {
-            nextContent.key = course.finalAssesment.key;
-            nextContent.label = course.finalAssesment.label;
+        }
+        // If no next test, check for final assessment
+        if (
+            nextContent.key.length === 0 &&
+            testSeries.finalAssesment &&
+            !testSeries.finalAssesment.isCompleted
+        ) {
+            nextContent.key = testSeries.finalAssesment.key;
+            nextContent.label = testSeries.finalAssesment.label;
             nextContent.contentType = 'assessment';
-        };
+        }
         // If everything is completed, set to ""
         if (nextContent.key.length === 0) {
             nextContent.key = "";
             nextContent.label = "";
             nextContent.contentType = "";
-        };
+        }
 
-        // add next content to the course
-        course.nextContent = {
+        // add next content to the test series
+        testSeries.nextContent = {
             key: nextContent.key,
             label: nextContent.label,
             contentType: nextContent.contentType
         };
         // add the last completed content
-        course.lastCompletedContent = {
+        testSeries.lastCompletedContent = {
             id: quiz._id,
             key: quizKey,
             label: quiz.title,
@@ -819,20 +764,23 @@ export const checkTestSeriesQuizAnswers = asyncHandler(async (req: NextRequest, 
         };
 
         // update the course map
-        course.courseMap = courseMap;
-        await Course.findByIdAndUpdate(course._id, { courseMap }, { new: true });
+        testSeries.testMap = testMap;
+        await TestSeries.findByIdAndUpdate(testSeries._id, { testMap }, { new: true });
     }
 
     await quiz.save({ validateBeforeSave: false });
-    await course.save({ validateBeforeSave: false });
+    await testSeries.save({ validateBeforeSave: false });
 
     const report = {
         result,
         correctCount,
         isPassed: correctCount === questions.length,
         score,
-        courseMap: course.courseMap,
-        progress: course.percentCompleted
+        map: testSeries.testMap,
+        progress: testSeries.percentCompleted,
+        numberOfAttempts: quiz.numberOfAttempts,
+        bestScore: quiz.bestScore,
+        isAttempted: quiz.isAttempted
     }
 
     return NextResponse.json(new ApiResponse(200, report, "Quiz attempt updated successfully"));
