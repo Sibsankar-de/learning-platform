@@ -11,8 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import axios from "axios";
 import AuthContext from "@/contexts/authcontext";
 import { Loader } from "@/components/ui/loader";
-import AssistantRoomContext from "@/contexts/assistantRoomContext";
 import { DropDown } from "@/components/ui/dropDown";
+import AssistantRoomContext from "./assistantLayoutContext";
 
 
 export default function AssistantPage() {
@@ -26,7 +26,7 @@ export default function AssistantPage() {
   // fetch user
   const { user } = useContext(AuthContext)!;
   // get parent data
-  const { roomFetchState, setRoomFetchState, setCurrentRoom } = useContext(AssistantRoomContext)!;
+  const { setCurrentRoom, roomList, setRoomList } = useContext(AssistantRoomContext)!;
 
   // tab type
   const [tab, setTab] = useState('');
@@ -34,6 +34,7 @@ export default function AssistantPage() {
   const [roomId, setRoomId] = useState('');
 
   useEffect(() => {
+    // update params states
     if (!tabParam)
       setTab('assistant');
     else if (tabParam === 'create' && !mode) {
@@ -49,7 +50,7 @@ export default function AssistantPage() {
       }
     }
 
-    if (roomIdParam !== null) setRoomId(roomIdParam)
+    if (roomIdParam !== null) setRoomId(roomIdParam);
   }, [tabParam, roomIdParam, mode]);
 
   // add params to url without re-renders
@@ -61,6 +62,16 @@ export default function AssistantPage() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
+  // create dummy room for room list
+  const getDummyRoom = (id: string, title: string, roomType: string, createType: string) => {
+    return {
+      _id: id,
+      title,
+      roomType,
+      createType
+    }
+  }
+
   // handle create dropdown
   const [isCreateDropdownOpen, setIsCreateDropDownOpen] = useState(false);
   const handleCreateNav = (opt: string) => {
@@ -68,7 +79,6 @@ export default function AssistantPage() {
     router.push(`/assistant?tab=create&mode=${opt}`);
     setIsCreateDropDownOpen(false);
   }
-
 
   // handle messages and room
   const [messages, setMessages] = useState<Record<string, any>[]>([]);
@@ -91,10 +101,11 @@ export default function AssistantPage() {
   const [isMessagesLoading, setIsMessagesLoading] = useState(false);
   // refresh the messages list
   useEffect(() => {
+    if (roomIdParam) return;
     setMessages([]);
     if (!roomIdParam)
       setRoomId('');
-  }, [tab, roomIdParam]);
+  }, [tabParam, roomIdParam, mode]);
 
   // fetch messages when roomid changes
   useEffect(() => {
@@ -113,7 +124,7 @@ export default function AssistantPage() {
       setIsMessagesLoading(false);
     };
 
-    if (roomId) {
+    if (roomIdParam) {
       fetchMessages();
     };
   }, [roomIdParam, tab]);
@@ -124,12 +135,15 @@ export default function AssistantPage() {
       await axios.post('/api/course/create-map', { userPrompt: prompt, roomId })
         .then((res) => {
           const courseMessage = res.data.data;
-          setMessages([...messages, courseMessage]);
           if (!roomId) {
             addParam('room', courseMessage.roomId);
+
+            // add new room if not exists
+            const newRoom = getDummyRoom(courseMessage.roomId, courseMessage?.content?.courseMap?.course_title || "", 'create', 'course');
+            setRoomList([newRoom, ...(roomList || [])]);
           }
-          // change fetchstate
-          setRoomFetchState(!roomFetchState);
+          // add in the message list
+          setMessages([...messages, courseMessage]);
         });
     } catch (error) {
       const errorMessage = {
@@ -146,12 +160,14 @@ export default function AssistantPage() {
       await axios.post('/api/test-series/create-map', { userPrompt: prompt, roomId })
         .then((res) => {
           const testMessage = res.data.data;
-          setMessages([...messages, testMessage]);
           if (!roomId) {
             addParam('room', testMessage.roomId);
+            // add new room if not exists
+            const newRoom = getDummyRoom(testMessage.roomId, testMessage?.content?.testSeries?.test_series_title || "", 'create', 'test');
+            setRoomList([newRoom, ...(roomList || [])]);
           }
-          // change fetchstate
-          setRoomFetchState(!roomFetchState);
+          // add new message
+          setMessages([...messages, testMessage]);
         });
     } catch (error) {
       const errorMessage = {
@@ -211,34 +227,7 @@ export default function AssistantPage() {
     }
   }, [messages]);
 
-  // handle continue to course
-  const [isContinue, setIsContinue] = useState(false);
-  const handleContinueToCourse = async (messageId: string) => {
-    if (!roomId || !messageId) return;
-    console.log(messageId);
 
-    try {
-      setIsContinue(true);
-      const payLoads = {
-        roomId,
-        messageId
-      };
-
-      await axios.post('/api/course/create', payLoads)
-        .then((res) => {
-          const courseKey = res.data.data.courseKey;
-          router.push(`/course/${courseKey}`)
-        });
-    } catch (error) {
-
-    }
-    setIsContinue(false);
-  };
-
-  useEffect(() => {
-    console.log(isCreateDropdownOpen);
-
-  }, [isCreateDropdownOpen]);
   return (
     <React.Fragment>
       {/* Chat Content */}
@@ -271,7 +260,7 @@ export default function AssistantPage() {
                       ? (
                         <>
                           {(message?.messageFor === "course" || !message.messageFor) &&
-                            <CourseAIBubble data={message} onContinueClick={() => handleContinueToCourse(message._id)} isContinue={isContinue} />
+                            <CourseAIBubble data={message} />
                           }
                           {message.messageFor === "test" &&
                             <TestSeriesAIBubble data={message} />
@@ -457,12 +446,42 @@ const ChatBubble = ({ data }: { data: Record<string, any> }) => (
 );
 
 // course gen AI response
-const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<string, any>, onContinueClick: () => void, isContinue: boolean }) => {
+const CourseAIBubble = ({ data }: { data: Record<string, any> }) => {
+  const router = useRouter();
+
   const courseData = data.content.courseMap;
   const courseMap = data.content.courseMap.weeks;
   // handle course map
   const [openWeek, setOpenWeek] = useState(false);
   const [openTopic, setOpenTopic] = useState(false);
+
+  // handle continue to course
+  const [isContinue, setIsContinue] = useState(false);
+  const handleContinueToCourse = async () => {
+    if (!data || !data?._id) return;
+    setIsContinue(true);
+    // continue if already test series created
+    if (data?.isMapUsed) {
+      router.push(`/course/${courseData.course_key}`);
+      return;
+    }
+
+    try {
+      const payLoads = {
+        roomId: data.roomId,
+        messageId: data._id
+      };
+
+      await axios.post('/api/course/create', payLoads)
+        .then((res) => {
+          const courseKey = res.data.data.courseKey;
+          router.push(`/course/${courseKey}`)
+        });
+    } catch (error) {
+
+    }
+    setIsContinue(false);
+  };
 
   return (
     <div>
@@ -549,7 +568,7 @@ const CourseAIBubble = ({ data, onContinueClick, isContinue }: { data: Record<st
       </div>
       <div className="flex flex-wrap items-center gap-4">
         {!data?.isModified &&
-          <Button onClick={onContinueClick} disabled={isContinue}>
+          <Button onClick={handleContinueToCourse} disabled={isContinue}>
             {isContinue && <Loader size={15} />}
             {isContinue
               ? <span>Loading...</span>
