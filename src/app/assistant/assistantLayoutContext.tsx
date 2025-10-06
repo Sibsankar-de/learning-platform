@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Plus, Menu, Book, BookOpen, NotebookText, NotebookPen, Hash } from "lucide-react";
+import { Plus, Menu, Book, BookOpen, NotebookText, NotebookPen, Hash, Trash2 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/card";
 import { ScrollArea } from "../../components/ui/scroll-area";
@@ -9,6 +9,7 @@ import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/components/ui/utils";
 import { Loader } from "@/components/ui/loader";
+import { PopupBox } from "@/components/PopupBox";
 
 interface AssistantRoomContextType {
     currentRoom: Record<string, any> | null;
@@ -55,14 +56,14 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
         }
     }, [roomId, roomList]);
 
-    // icons map for activity list
-    const iconMap: Record<string, any> = {
-        'course': <Book size={15} />,
-        'lecture': <BookOpen size={15} />,
-        'test': <NotebookText size={15} />,
-        'noteBook': <NotebookPen size={15} />,
-        'discussion': <Hash size={15} />,
+    // handle room deletion 
+    const [deleteRoomId, setDeleteRoomId] = useState<string | null>(null);
+    const handleRoomRemove = () => {
+        if (!deleteRoomId) return;
+        setRoomList(prev => [...(prev?.filter((e: any) => e._id !== deleteRoomId) || [])]);
+        setDeleteRoomId(null);
     }
+
     return (
         <AssistantRoomContext.Provider value={{ setRoomList, currentRoom, setCurrentRoom, roomList }}>
             <div className={`min-h-screen bg-background flex transition-all duration-300`}>
@@ -94,28 +95,21 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                                         </div>
                                     }
                                     {roomList?.map((room, index) => (
-                                        <Card
+                                        <RoomItemComponent
                                             key={index}
-                                            className={cn(
-                                                "p-3 cursor-pointer border-0 hover:bg-primary/10 bg-[var(--primary-transparent)] transition-colors",
-                                                (roomId && room._id === currentRoom?._id) && "bg-primary/10"
-                                            )}
-                                            onClick={() => {
+                                            roomId={roomId}
+                                            currentRoom={currentRoom}
+                                            room={room}
+                                            onClickRoom={() => {
                                                 setCurrentRoom(room);
                                                 router.push(`/assistant?tab=${room.roomType}${room?.createType ? `&mode=${room.createType}` : ''}&room=${room._id}`);
                                                 if (window.innerWidth <= 768)
                                                     setSidebarCollapsed(true);
                                             }}
-                                        >
-                                            <h3 className="flex items-center gap-2">
-                                                <span className="text-primary">
-                                                    {iconMap[room?.createType || room?.roomType]}
-                                                </span>
-                                                <h3 className="text-sm font-medium line-clamp-1">
-                                                    {room.title}
-                                                </h3>
-                                            </h3>
-                                        </Card>
+                                            onClickRemove={(id) => {
+                                                setDeleteRoomId(id);
+                                            }}
+                                        />
                                     ))}
                                 </div>
                             </ScrollArea>
@@ -144,8 +138,79 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                     </div>
                 </div>
             </div>
+
+            {/* Delete confirmation popup */}
+            <PopupBox openState={deleteRoomId ? true : false} onClose={() => setDeleteRoomId(null)} className="space-y-6 px-6 w-[25em] max-sm:w-[90vw]">
+                <div>
+                    <h5 className="text-2xl font-semibold mb-2">Comfirm to Remove!</h5>
+                    <p className="text-sm">You can not recover this room chats after deletion! Courses or Tests will not be deleted by this action</p>
+                </div>
+                <div className="flex items-center gap-2 justify-end">
+                    <Button variant="none" onClick={() => setDeleteRoomId(null)}>
+                        Cancel
+                    </Button>
+                    <Button variant="outline" className="text-red-400" onClick={handleRoomRemove}>
+                        <Trash2 size={15} />
+                        <span>Remove</span>
+                    </Button>
+                </div>
+            </PopupBox>
         </AssistantRoomContext.Provider>
     )
 };
+
+const RoomItemComponent = ({ roomId, room, currentRoom, onClickRoom, onClickRemove }: { roomId: string | null, room: Record<string, any>, currentRoom: Record<string, any> | null, onClickRoom: () => void, onClickRemove: (id: string) => void }) => {
+
+    const [isHovered, setIsHovered] = useState(false);
+
+    // icons map for activity list
+    const iconMap: Record<string, any> = {
+        'course': <Book size={15} />,
+        'lecture': <BookOpen size={15} />,
+        'test': <NotebookText size={15} />,
+        'noteBook': <NotebookPen size={15} />,
+        'discussion': <Hash size={15} />,
+    }
+    return (
+        <>
+            <Card
+                className={cn(
+                    "p-3 cursor-pointer border-0 hover:bg-primary/10 bg-[var(--primary-transparent)] transition-colors relative flex items-center flex-row",
+                    (roomId && room._id === currentRoom?._id) && "bg-primary/10"
+                )}
+                onClick={onClickRoom}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+            >
+                <h3 className="flex items-center gap-2">
+                    <span className="text-primary">
+                        {iconMap[room?.createType || room?.roomType]}
+                    </span>
+                    <h3 className="text-sm font-medium line-clamp-1">
+                        {room.title}
+                    </h3>
+                </h3>
+                {/* Room delete button */}
+                {isHovered &&
+                    <div className="absolute right-1 h-[calc(100%-5px)]">
+                        <Button
+                            variant="none"
+                            className="bg-[var(--card)] p-1 text-red-400 w-10 h-full flex items-center justify-center rounded-xl"
+                            tooltip="Remove room"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onClickRemove(room._id)
+                            }}
+                        >
+                            <Trash2 size={15} />
+                        </Button>
+                    </div>
+                }
+            </Card>
+
+
+        </>
+    )
+}
 
 export default AssistantRoomContext;

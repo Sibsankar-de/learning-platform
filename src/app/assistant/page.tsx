@@ -101,25 +101,25 @@ export default function AssistantPage() {
   const [isMessagesLoading, setIsMessagesLoading] = useState(false);
   // refresh the messages list
   useEffect(() => {
-    if (roomIdParam) return;
     setMessages([]);
     if (!roomIdParam)
       setRoomId('');
-  }, [tabParam, roomIdParam, mode]);
+  }, [tabParam, mode]);
 
   // fetch messages when roomid changes
   useEffect(() => {
     const fetchMessages = async () => {
+      setMessages([]);
       setIsMessagesLoading(true);
       try {
-        await axios.get(`/api/assistant/get-room-chats?roomId=${roomId}`)
+        await axios.get(`/api/assistant/get-room-chats?roomId=${roomIdParam}`)
           .then((res) => {
             const list = res.data.data;
             if (list)
               setMessages(list);
           })
       } catch (error) {
-
+        router.push('/assistant');
       };
       setIsMessagesLoading(false);
     };
@@ -619,7 +619,7 @@ const TestSeriesAIBubble = ({ data }: { data: Record<string, any> }) => {
 
       await axios.post('/api/test-series/create', payLoads)
         .then((res) => {
-          const testSeriesKey = res.data.data.courseKey;
+          const testSeriesKey = res.data.data.testSeriesKey;
           router.push(`/test-series/${testSeriesKey}`)
         });
     } catch (error) {

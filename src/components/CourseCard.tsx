@@ -6,6 +6,7 @@ import { Button } from './ui/Button'
 import { CalendarDays, CirclePlay, Dot, ShieldCheck, SkipForward } from "lucide-react";
 import { useRouter } from 'next/navigation'
 import { formatDateStr } from '@/lib/utils/formatDate';
+import Link from 'next/link';
 
 export const CourseCard = ({ course }: { course: Record<string, any> }) => {
 
@@ -17,14 +18,17 @@ export const CourseCard = ({ course }: { course: Record<string, any> }) => {
                 <img
                     src={course?.thumbnail}
                     alt={course?.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover cursor-pointer"
+                    onClick={() => router.push(`/course/${course?.courseKey}`)}
                 />
             </div>
 
             <div className={clsx("flex flex-col justify-center gap-1 w-full")}>
                 <div className={clsx("flex justify-between items-center max-sm:flex-col max-sm:items-start gap-2")}>
                     <div>
-                        <h3 className='text-lg font-semibold line-clamp-2 cursor-pointer' onClick={() => router.push(`/course/${course?.courseKey}`)}>{course?.title}</h3>
+                        <Link href={`/course/${course?.courseKey}`} className='hover:text-primary'>
+                            <h3 className='text-lg font-semibold line-clamp-2 cursor-pointer'>{course?.title}</h3>
+                        </Link>
                         <div className='flex items-center text-gray-400'>
                             <div className="text-sm text-gray-400 flex gap-2 items-center">
                                 <CalendarDays size={"1em"} />
