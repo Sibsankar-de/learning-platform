@@ -149,7 +149,7 @@ const testSeriesParser = StructuredOutputParser.fromZodSchema(testSeriesMapSchem
 // create test series map
 export const createTestSeriesMap = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
     const { userPrompt } = await req.json();
-    const { userId, suggestion, roomId } = context!;
+    const { userId, suggestion, suggestionMessageId, roomId } = context!;
     if (!userPrompt) throw new ApiError(400, "User prompt is required");
 
     // setup the chain
@@ -247,6 +247,11 @@ export const createTestSeriesMap = asyncHandler(async (req: NextRequest, context
         isAIResponse: true
     });
 
+    // update the suggestion message
+    if (suggestionMessageId && suggestion) {
+        await ChatMessage.findByIdAndUpdate(suggestionMessageId, { isModified: true }, { new: true });
+    }
+
 
     return NextResponse.json(new ApiResponse(200, testSeriesMessage, "test series generated successfully"));
 });
@@ -342,6 +347,7 @@ export const createTestSeries = asyncHandler(async (req: NextRequest, context: M
     await ChatMessage.findByIdAndUpdate(messageId, {
         isMapUsed: true
     }, { new: true });
+
 
     return NextResponse.json(new ApiResponse(200, { testSeriesKey }, "Test series created"));
 });

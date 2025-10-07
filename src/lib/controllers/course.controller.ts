@@ -209,7 +209,7 @@ const courseMapParser = StructuredOutputParser.fromZodSchema(CourseMapSchema);
 // Function to create a course
 export const createCourseMap = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
   const userId = context?.userId!;
-  const { userPrompt, suggestion, roomId } = await req.json();
+  const { userPrompt, suggestion, suggestionMessageId, roomId } = await req.json();
   if (!userPrompt) throw new ApiError(400, "Prompt is required to create a course");
 
   // setup the chain
@@ -306,6 +306,11 @@ export const createCourseMap = asyncHandler(async (req: NextRequest, context: Mi
     },
     isAIResponse: true
   });
+
+  // update the suggestion message
+  if (suggestionMessageId && suggestion) {
+    await ChatMessage.findByIdAndUpdate(suggestionMessageId, { isModified: true }, { new: true });
+  }
 
 
   return NextResponse.json(new ApiResponse(200, courseMessage, "Coursemap created successfully"));

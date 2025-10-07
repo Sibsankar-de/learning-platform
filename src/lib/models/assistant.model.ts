@@ -10,6 +10,10 @@ const chatRoomSchema = new Schema({
     title: {
         type: String
     },
+    chatCounts: {
+        type: Number,
+        default: 0
+    },
     roomType: {
         type: String,
         enum: ['create', 'assistant'],
@@ -50,10 +54,6 @@ const chatMessageSchema = new Schema({
         type: Object,
         required: true
     },
-    isCourseGenMessage: {
-        type: Boolean,
-        default: false
-    },
     isAIResponse: {
         type: Boolean,
         default: false
@@ -67,6 +67,19 @@ const chatMessageSchema = new Schema({
         default: false
     },
 }, { timestamps: true });
+
+// auto inc the count
+chatMessageSchema.post('save', async function (doc) {
+    try {
+        const ChatRoomModel = mongoose.model('ChatRoom');
+        await ChatRoomModel.findByIdAndUpdate(
+            doc.roomId,
+            { $inc: { chatCounts: 1 } }
+        );
+    } catch (error) {
+        
+    }
+});
 
 // setting devmode
 if (process.env.NODE_ENV === 'development' && models.ChatRoom) {

@@ -43,10 +43,23 @@ export const getRooms = asyncHandler(async (req: NextRequest, context: Middlewar
         },
         {
             $sort: {
-                createdAt: -1
+                updatedAt: -1
             }
         }
     ]);
 
     return NextResponse.json(new ApiResponse(200, rooms, "Rooms fetched"));
+});
+
+// remove a room
+export const removeRoom = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { roomId } = await req.json();
+
+    if (!roomId) throw new ApiError(400, "Room id is required");
+
+    // delete the room
+    await ChatRoom.findOneAndDelete({ _id: roomId, userId });
+
+    return NextResponse.json(new ApiResponse(200, {}, "Room removed"));
 });

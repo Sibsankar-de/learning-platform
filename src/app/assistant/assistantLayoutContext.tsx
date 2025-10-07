@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/components/ui/utils";
 import { Loader } from "@/components/ui/loader";
 import { PopupBox } from "@/components/PopupBox";
+import { toast } from "react-toastify";
 
 interface AssistantRoomContextType {
     currentRoom: Record<string, any> | null;
@@ -58,9 +59,20 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
 
     // handle room deletion 
     const [deleteRoomId, setDeleteRoomId] = useState<string | null>(null);
-    const handleRoomRemove = () => {
+    const [isRemoving, setIsRemoving] = useState(false);
+    const handleRoomRemove = async () => {
         if (!deleteRoomId) return;
-        setRoomList(prev => [...(prev?.filter((e: any) => e._id !== deleteRoomId) || [])]);
+        try {
+            setIsRemoving(true);
+            await axios.post('/api/assistant/remove-room', { roomId: deleteRoomId })
+                .then(() => {
+                    // remove the room
+                    setRoomList(prev => [...(prev?.filter((e: any) => e._id !== deleteRoomId) || [])]);
+                });
+        } catch (error) {
+            toast.error("Failed to remove the room");
+        }
+        setIsRemoving(false);
         setDeleteRoomId(null);
     }
 
@@ -109,6 +121,7 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                                             onClickRemove={(id) => {
                                                 setDeleteRoomId(id);
                                             }}
+                                            isRemoving={isRemoving}
                                         />
                                     ))}
                                 </div>
@@ -146,10 +159,10 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                     <p className="text-sm">You can not recover this room chats after deletion! Courses or Tests will not be deleted by this action</p>
                 </div>
                 <div className="flex items-center gap-2 justify-end">
-                    <Button variant="none" onClick={() => setDeleteRoomId(null)}>
+                    <Button variant="none" onClick={() => setDeleteRoomId(null)} disabled={isRemoving}>
                         Cancel
                     </Button>
-                    <Button variant="outline" className="text-red-400" onClick={handleRoomRemove}>
+                    <Button variant="outline" className="text-red-400" onClick={handleRoomRemove} disabled={isRemoving}>
                         <Trash2 size={15} />
                         <span>Remove</span>
                     </Button>
@@ -159,7 +172,7 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
     )
 };
 
-const RoomItemComponent = ({ roomId, room, currentRoom, onClickRoom, onClickRemove }: { roomId: string | null, room: Record<string, any>, currentRoom: Record<string, any> | null, onClickRoom: () => void, onClickRemove: (id: string) => void }) => {
+const RoomItemComponent = ({ roomId, room, currentRoom, onClickRoom, onClickRemove, isRemoving }: { roomId: string | null, room: Record<string, any>, currentRoom: Record<string, any> | null, onClickRoom: () => void, onClickRemove: (id: string) => void, isRemoving: boolean }) => {
 
     const [isHovered, setIsHovered] = useState(false);
 
@@ -197,6 +210,7 @@ const RoomItemComponent = ({ roomId, room, currentRoom, onClickRoom, onClickRemo
                             variant="none"
                             className="bg-[var(--card)] p-1 text-red-400 w-10 h-full flex items-center justify-center rounded-xl"
                             tooltip="Remove room"
+                            disabled={isRemoving}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onClickRemove(room._id)

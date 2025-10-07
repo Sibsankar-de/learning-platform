@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useContext } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck } from "lucide-react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck, AudioLines } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
@@ -26,7 +26,7 @@ export default function AssistantPage() {
   // fetch user
   const { user } = useContext(AuthContext)!;
   // get parent data
-  const { setCurrentRoom, roomList, setRoomList } = useContext(AssistantRoomContext)!;
+  const { setCurrentRoom, roomList, setRoomList, currentRoom } = useContext(AssistantRoomContext)!;
 
   // tab type
   const [tab, setTab] = useState('');
@@ -82,8 +82,9 @@ export default function AssistantPage() {
 
   // handle messages and room
   const [messages, setMessages] = useState<Record<string, any>[]>([]);
+  const [modificationContext, setModificationContext] = useState<Record<string, any> | null>(null);
   const [inputValue, setInputValue] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -102,8 +103,11 @@ export default function AssistantPage() {
   // refresh the messages list
   useEffect(() => {
     setMessages([]);
-    if (!roomIdParam)
+    setModificationContext(null);
+    if (!roomIdParam) {
       setRoomId('');
+      setCurrentRoom(null);
+    }
   }, [tabParam, mode]);
 
   // fetch messages when roomid changes
@@ -115,8 +119,15 @@ export default function AssistantPage() {
         await axios.get(`/api/assistant/get-room-chats?roomId=${roomIdParam}`)
           .then((res) => {
             const list = res.data.data;
-            if (list)
+            if (list && list.length > 0) {
               setMessages(list);
+              // set the last message as context for create type rooms
+              const lastMessage = list[list.length - 1];
+              console.log(lastMessage);
+
+              if (tab === 'create' && lastMessage?.isAIResponse && !lastMessage.isMapUsed)
+                setModificationContext(lastMessage);
+            }
           })
       } catch (error) {
         router.push('/assistant');
@@ -131,8 +142,17 @@ export default function AssistantPage() {
 
   // handle course create message
   const handleCourseCreateResponse = async (prompt: string) => {
+    let payLoads: Record<string, any> = {
+      userPrompt: prompt,
+      roomId
+    }
+    // add the context for modifications
+    if (modificationContext) {
+      payLoads.suggestion = modificationContext?.content?.courseMap;
+      payLoads.suggestionMessageId = modificationContext?._id
+    }
     try {
-      await axios.post('/api/course/create-map', { userPrompt: prompt, roomId })
+      await axios.post('/api/course/create-map', payLoads)
         .then((res) => {
           const courseMessage = res.data.data;
           if (!roomId) {
@@ -143,21 +163,30 @@ export default function AssistantPage() {
             setRoomList([newRoom, ...(roomList || [])]);
           }
           // add in the message list
-          setMessages([...messages, courseMessage]);
+          setMessages(prev => ([...prev, courseMessage]));
         });
     } catch (error) {
       const errorMessage = {
         message: "Something went wrong during course map creation. Please retry again.",
         isErrorMessage: true
       }
-      setMessages([...messages, errorMessage]);
+      setMessages(prev => ([...prev, errorMessage]));
     }
   };
 
   // handle test series create message
   const handleTestSeriesCreateResponse = async (prompt: string) => {
+    let payLoads: Record<string, any> = {
+      userPrompt: prompt,
+      roomId
+    }
+    // add the context for modifications
+    if (modificationContext) {
+      payLoads.suggestion = modificationContext?.content?.courseMap;
+      payLoads.suggestionMessageId = modificationContext?._id
+    }
     try {
-      await axios.post('/api/test-series/create-map', { userPrompt: prompt, roomId })
+      await axios.post('/api/test-series/create-map', payLoads)
         .then((res) => {
           const testMessage = res.data.data;
           if (!roomId) {
@@ -167,14 +196,14 @@ export default function AssistantPage() {
             setRoomList([newRoom, ...(roomList || [])]);
           }
           // add new message
-          setMessages([...messages, testMessage]);
+          setMessages(prev => ([...prev, testMessage]));
         });
     } catch (error) {
       const errorMessage = {
         message: "Something went wrong during test series creation. Please retry again.",
         isErrorMessage: true
       }
-      setMessages([...messages, errorMessage]);
+      setMessages(prev => ([...prev, errorMessage]));
     }
   };
 
@@ -185,6 +214,7 @@ export default function AssistantPage() {
 
     // add user messages into messages list
     const userMessage = {
+      _id: messages?.length || 0,
       content: {
         message: prompt
       },
@@ -192,7 +222,7 @@ export default function AssistantPage() {
     };
     setMessages([...messages, userMessage]);
 
-    setIsTyping(true);
+    setIsGenerating(true);
     setInputValue("");
     // handle functions based on tab
     if (tab === 'create') {
@@ -202,7 +232,7 @@ export default function AssistantPage() {
         await handleTestSeriesCreateResponse(prompt);
     };
 
-    setIsTyping(false);
+    setIsGenerating(false);
 
     // focus to input
     textareaRef.current?.focus();
@@ -227,6 +257,17 @@ export default function AssistantPage() {
     }
   }, [messages]);
 
+  // handle textarea placeholder
+  const [textAreaPlaceHolder, setTextAreaPlaceholder] = useState("");
+  useEffect(() => {
+    if (tab === "create") {
+      if (modificationContext) setTextAreaPlaceholder("Write modification follow-up...");
+      else if (currentRoom?.isCreateActive) setTextAreaPlaceholder("Ask any doubts...");
+      else setTextAreaPlaceholder("Create your personalized learning path");
+    } else {
+      setTextAreaPlaceholder("Ask me anything about your courses...")
+    }
+  }, [tab, modificationContext, currentRoom, createMode]);
 
   return (
     <React.Fragment>
@@ -260,10 +301,16 @@ export default function AssistantPage() {
                       ? (
                         <>
                           {(message?.messageFor === "course" || !message.messageFor) &&
-                            <CourseAIBubble data={message} />
+                            <CourseAIBubble
+                              data={message}
+                              onClickModify={() => textareaRef.current?.focus()}
+                            />
                           }
                           {message.messageFor === "test" &&
-                            <TestSeriesAIBubble data={message} />
+                            <TestSeriesAIBubble
+                              data={message}
+                              onClickModify={() => textareaRef.current?.focus()}
+                            />
                           }
                         </>
                       )
@@ -277,7 +324,7 @@ export default function AssistantPage() {
             })}
 
             {/* Typing Indicator */}
-            {isTyping && <TypingIndicator />}
+            {isGenerating && <TypingIndicator />}
 
             <div ref={messagesEndRef} />
           </div>
@@ -300,64 +347,74 @@ export default function AssistantPage() {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyDown={handleKeyPress}
-                    placeholder={tab === "create" ? "Generate your learning path" : "Ask me anything about your courses..."}
+                    placeholder={textAreaPlaceHolder}
                     className="w-full resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 bg-transparent leading-relaxed"
-                    disabled={isTyping}
+                    disabled={isGenerating || isMessagesLoading}
                   />
 
                   {/* Action Buttons */}
-                  <div className="flex items-center gap-1 mt-1 flex-wrap">
-                    <div>
-                      {/* Create drop down */}
-                      <div className="flex items-end">
-                        <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
-                          <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
-                            <span className="text-primary"><Book size={15} /></span>
-                            <span>Course</span>
-                          </Button>
-                          <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
-                            <span className="text-primary"><BookOpenText size={15} /></span>
-                            <span>Lecture</span>
-                          </Button>
-                          <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
-                            <span className="text-primary"><NotebookText size={15} /></span>
-                            <span>Test series</span>
-                          </Button>
-                        </DropDown>
+                  <div className="flex justify-between items-end">
+                    <div className="flex items-center gap-1 mt-1 flex-wrap">
+                      <div>
+                        {/* Create drop down */}
+                        <div className="flex items-end">
+                          <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
+                            <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
+                              <span className="text-primary"><Book size={15} /></span>
+                              <span>Course</span>
+                            </Button>
+                            <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
+                              <span className="text-primary"><BookOpenText size={15} /></span>
+                              <span>Lecture</span>
+                            </Button>
+                            <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
+                              <span className="text-primary"><NotebookText size={15} /></span>
+                              <span>Test series</span>
+                            </Button>
+                          </DropDown>
+                        </div>
+                        <button
+                          className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
+                          data-tooltip-id="assistant-tooltip"
+                          data-tooltip-content={'Create new learning path'}
+                          onClick={(e) => setIsCreateDropDownOpen(prev => !prev)}
+                        >
+                          <Plus className={cn("w-5 h-5 sm:w-5 sm:h-5 transition-all duration-200", isCreateDropdownOpen ? "rotate-45" : "rotate-0")} />
+                          {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
+                        </button>
                       </div>
                       <button
-                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
+                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'notebook' && 'bg-primary/20')}
                         data-tooltip-id="assistant-tooltip"
-                        data-tooltip-content={'Create new learning path'}
-                        onClick={(e) => setIsCreateDropDownOpen(prev => !prev)}
+                        data-tooltip-content={'Discussion notebook'}
+                        onClick={() => router.push('/notebook')}
                       >
-                        <Plus className={cn("w-5 h-5 sm:w-5 sm:h-5 transition-all duration-200", isCreateDropdownOpen ? "rotate-45" : "rotate-0")} />
-                        {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
+                        <NotebookPen className="w-5 h-5 sm:w-5 sm:h-5" />
+                      </button>
+                      <button
+                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'assistant' && 'bg-primary/20')}
+                        data-tooltip-id="assistant-tooltip"
+                        data-tooltip-content={'Course follow up'}
+                        onClick={() => tab !== 'assistant' && router.push('/assistant?tab=assistant')}
+                      >
+                        <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
                       </button>
                     </div>
-                    <button
-                      className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'notebook' && 'bg-primary/20')}
-                      data-tooltip-id="assistant-tooltip"
-                      data-tooltip-content={'Discussion notebook'}
-                      onClick={() => router.push('/notebook')}
-                    >
-                      <NotebookPen className="w-5 h-5 sm:w-5 sm:h-5" />
-                    </button>
-                    <button
-                      className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'assistant' && 'bg-primary/20')}
-                      data-tooltip-id="assistant-tooltip"
-                      data-tooltip-content={'Course follow up'}
-                      onClick={() => tab !== 'assistant' && router.push('/assistant?tab=assistant')}
-                    >
-                      <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
-                    </button>
+                    <div>
+                      {inputValue.length > 0
+                        ? <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isGenerating} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
+                          <ArrowUpFromDot className="w-5 h-5" strokeWidth={3} />
+                        </Button>
+                        : <Button disabled={inputValue.trim().length > 0} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
+                          <AudioLines className="w-5 h-5" strokeWidth={3} />
+                        </Button>
+                      }
+                    </div>
                   </div>
                 </div>
 
                 {/* Send Button */}
-                <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isTyping} className="w-[50px] h-[50px] rounded-full">
-                  <ArrowUpFromDot className="w-8 h-8" strokeWidth={3} />
-                </Button>
+
               </div>
             </div>
           </div>
@@ -416,7 +473,6 @@ const TypingIndicator = () => {
   );
 };
 
-
 const ErrorIndicator = ({ data }: { data: Record<string, any> }) => {
   return (
     <div className="text-red-400 p-3 bg-[var(--primary-transparent)] border-red-300 border-1 rounded-xl flex items-center gap-3">
@@ -446,7 +502,7 @@ const ChatBubble = ({ data }: { data: Record<string, any> }) => (
 );
 
 // course gen AI response
-const CourseAIBubble = ({ data }: { data: Record<string, any> }) => {
+const CourseAIBubble = ({ data, onClickModify }: { data: Record<string, any>, onClickModify: () => void }) => {
   const router = useRouter();
 
   const courseData = data.content.courseMap;
@@ -579,18 +635,22 @@ const CourseAIBubble = ({ data }: { data: Record<string, any> }) => {
           </Button>
         }
         {/* Allow modification if map is not used */}
-        {!data?.isMapUsed &&
-          <Button variant="outline">
+        {!data?.isModified && (!data?.isMapUsed ?
+          <Button variant="outline" onClick={onClickModify}>
             <span>Modify course</span>
           </Button>
-        }
+          :
+          <Button variant="outline" onClick={onClickModify}>
+            <span>Ask a doubt</span>
+          </Button>
+        )}
       </div>
     </div>
   )
 }
 
 // test series AI response
-const TestSeriesAIBubble = ({ data }: { data: Record<string, any> }) => {
+const TestSeriesAIBubble = ({ data, onClickModify }: { data: Record<string, any>, onClickModify: () => void }) => {
   const router = useRouter();
   // test series data
   const testData = data.content.testSeries;
@@ -716,11 +776,15 @@ const TestSeriesAIBubble = ({ data }: { data: Record<string, any> }) => {
           </Button>
         }
         {/* Allow modification if map is not used */}
-        {!data?.isMapUsed &&
-          <Button variant="outline">
+        {!data?.isModified && (!data?.isMapUsed ?
+          <Button variant="outline" onClick={onClickModify}>
             <span>Modify Test sets</span>
           </Button>
-        }
+          :
+          <Button variant="outline" onClick={onClickModify}>
+            <span>Ask a doubt</span>
+          </Button>
+        )}
       </div>
     </div>
   )
