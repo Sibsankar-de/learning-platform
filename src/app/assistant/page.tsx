@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useContext } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck, AudioLines } from "lucide-react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck, AudioLines, TextSelect } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,15 +13,19 @@ import AuthContext from "@/contexts/authcontext";
 import { Loader } from "@/components/ui/loader";
 import { DropDown } from "@/components/ui/dropDown";
 import AssistantRoomContext from "./assistantLayoutContext";
+import { useNavigation } from "@/hooks/navigation-control";
 
 
 export default function AssistantPage() {
   const router = useRouter();
-  const pathname = usePathname();
+  const { addParam } = useNavigation();
   const searchParams = useSearchParams();
+  // search params
   const tabParam = searchParams.get('tab');
   const mode = searchParams.get('mode');
   const roomIdParam = searchParams.get('room');
+  const contentId = searchParams.get('contentId');
+  const contentType = searchParams.get('contentType');
 
   // fetch user
   const { user } = useContext(AuthContext)!;
@@ -36,7 +40,7 @@ export default function AssistantPage() {
   useEffect(() => {
     // update params states
     if (!tabParam)
-      setTab('assistant');
+      setTab('ask');
     else if (tabParam === 'create' && !mode) {
       setTab(tabParam);
       setCreateMode('course');
@@ -52,15 +56,6 @@ export default function AssistantPage() {
 
     if (roomIdParam !== null) setRoomId(roomIdParam);
   }, [tabParam, roomIdParam, mode]);
-
-  // add params to url without re-renders
-  const addParam = (key: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set(key, value);
-
-    // Update URL without rerender
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
 
   // create dummy room for room list
   const getDummyRoom = (id: string, title: string, roomType: string, createType: string) => {
@@ -83,12 +78,14 @@ export default function AssistantPage() {
   // handle messages and room
   const [messages, setMessages] = useState<Record<string, any>[]>([]);
   const [modificationContext, setModificationContext] = useState<Record<string, any> | null>(null);
+  const [selectedContent, setSelectedContent] = useState<Record<string, any> | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // handle text area
   useEffect(() => {
     const maxHeight = 150; // px, adjust as needed
     if (textareaRef.current) {
@@ -139,6 +136,36 @@ export default function AssistantPage() {
       fetchMessages();
     };
   }, [roomIdParam, tab]);
+
+  // fetch selected content on selection
+  const [isSelectionLoading, setIsSelectionLoading] = useState(false);
+  const handleSelect = async (content: any) => {
+    let id = content._id;
+    let type = content.type;
+    if (!id || !type) return;
+    // add the things to param
+    addParam('contentType', type);
+    addParam('contentId', id);
+
+    // fetch content
+    try {
+      setIsSelectionLoading(true);
+      await axios.get(`/api/assistant/get-content?id=${id}&type=${type}`)
+        .then((res) => {
+          const data = res.data.data
+          setSelectedContent({ ...data, type });
+        })
+    } catch (error) {
+
+    }
+    setIsSelectionLoading(false);
+  }
+  // fetch content on load
+  useEffect(() => {
+    setSelectedContent(null);
+    if (!contentId || contentType) return;
+    handleSelect({ _id: contentId, type: contentType });
+  }, [contentId, contentType, tab]);
 
   // handle course create message
   const handleCourseCreateResponse = async (prompt: string) => {
@@ -265,21 +292,37 @@ export default function AssistantPage() {
       else if (currentRoom?.isCreateActive) setTextAreaPlaceholder("Ask any doubts...");
       else setTextAreaPlaceholder("Create your personalized learning path");
     } else {
-      setTextAreaPlaceholder("Ask me anything about your courses...")
+      setTextAreaPlaceholder(`Ask me anything about your ${selectedContent?.type}...`)
     }
-  }, [tab, modificationContext, currentRoom, createMode]);
+  }, [tab, modificationContext, currentRoom, createMode, selectedContent]);
 
   return (
     <React.Fragment>
-      {/* Chat Content */}
       <div className="flex-1 flex flex-col">
+
+        {/* Selected content badge for ask */}
+        {selectedContent &&
+          <div className="p-2 fixed top-[62px] right-0 z-30">
+            <Badge variant={'outline'} className="text-md font-normal p-2 px-3 flex items-center gap-2 rounded-2xl md:max-w-lg max-w-[60vw]">
+              <div>
+                {selectedContent.type === 'course'
+                  ? <Book size={17} className="text-blue-400" />
+                  : <NotebookText size={17} className="text-green-400" />
+                }
+              </div>
+              <div className="line-clamp-1">{selectedContent.title}</div>
+            </Badge>
+          </div>
+        }
+
+        {/* Chat Content */}
         <ScrollArea className="flex-1 px-3 sm:px-4 py-4 sm:py-6">
           <div ref={scrollAreaRef} className={cn("max-w-4xl mx-auto space-y-6 mt-12", (messages.length > 0 || (roomId && isMessagesLoading)) && "min-h-screen")}>
             {/* Assistant Welcome */}
             {(messages?.length === 0 && !isMessagesLoading) && (
-              <div className="flex justify-center sm:justify-start mt-6 sm:mt-12 px-3 sm:px-6">
+              <div className="flex justify-center sm:justify-start mt-6 sm:mt-10 px-3 sm:px-6">
                 <div className="flex gap-3 w-full max-w-[95%] sm:max-w-[80%]">
-                  <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[8vh] sm:mt-[12vh] lg:mt-[14vh]">
+                  <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[5vh] sm:mt-[8vh] lg:mt-[10vh]">
                     <p className="whitespace-pre-wrap text-[2.9rem] sm:text-5xl lg:text-6xl font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text text-center sm:text-left leading-snug">
                       Hello {user?.firstName}!
                     </p>
@@ -331,94 +374,99 @@ export default function AssistantPage() {
         </ScrollArea>
 
         {/* Input Area */}
-        <div
-          className={`transition-all duration-500 ${(messages.length > 0 || (roomId && isMessagesLoading))
-            ? "sticky bottom-0"
-            : "flex-2 flex items-end justify-start"
-            }`}
-        >
-          <div className="bg-background/80 w-full backdrop-blur-sm">
-            <div className={`max-w-4xl w-full mx-auto px-2 sm:px-4 ${messages?.length === 0 ? "py-0" : "py-1"}`}>
-              <div className="flex items-end justify-center p-2 sm:p-3 rounded-[10px] gap-2 sm:gap-3">
-                {/* Input Box */}
-                <div className="flex-1 relative rounded-[10px] transition-colors p-2 linear-background">
-                  <textarea
-                    ref={textareaRef}
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    onKeyDown={handleKeyPress}
-                    placeholder={textAreaPlaceHolder}
-                    className="w-full resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 bg-transparent leading-relaxed"
-                    disabled={isGenerating || isMessagesLoading}
-                  />
 
-                  {/* Action Buttons */}
-                  <div className="flex justify-between items-end">
-                    <div className="flex items-center gap-1 mt-1 flex-wrap">
-                      <div>
-                        {/* Create drop down */}
-                        <div className="flex items-end">
-                          <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
-                            <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
-                              <span className="text-primary"><Book size={15} /></span>
-                              <span>Course</span>
-                            </Button>
-                            <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
-                              <span className="text-primary"><BookOpenText size={15} /></span>
-                              <span>Lecture</span>
-                            </Button>
-                            <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
-                              <span className="text-primary"><NotebookText size={15} /></span>
-                              <span>Test series</span>
-                            </Button>
-                          </DropDown>
+        {isSelectionLoading
+          ? <div className="max-w-4xl w-full mx-auto p-4 flex items-center gap-2"><Loader size={10} /> <span>Loading content...</span></div>
+          : (tab === "ask" && !selectedContent)
+            ? <ContentSelector onSelect={handleSelect} />
+            : <div
+              className={`transition-all duration-500 ${(messages.length > 0 || (roomId && isMessagesLoading))
+                ? "sticky bottom-0"
+                : "flex-2 flex items-end justify-start"
+                }`}
+            >
+              <div className="bg-background/80 w-full backdrop-blur-sm">
+                <div className={`max-w-4xl w-full mx-auto px-2 sm:px-4 ${messages?.length === 0 ? "py-0" : "py-1"}`}>
+                  <div className="flex items-end justify-center p-2 sm:p-3 rounded-[10px] gap-2 sm:gap-3">
+
+                    {/* Input Box */}
+                    <div className="flex-1 relative rounded-[10px] transition-colors p-2 linear-background">
+                      <textarea
+                        ref={textareaRef}
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={handleKeyPress}
+                        placeholder={textAreaPlaceHolder}
+                        className="w-full resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 bg-transparent leading-relaxed"
+                        disabled={isGenerating || isMessagesLoading}
+                      />
+
+                      {/* Action Buttons */}
+                      <div className="flex justify-between items-end">
+                        <div className="flex items-center gap-1 mt-1 flex-wrap">
+                          <div>
+                            {/* Create drop down */}
+                            <div className="flex items-end">
+                              <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
+                                <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
+                                  <span className="text-primary"><Book size={15} /></span>
+                                  <span>Course</span>
+                                </Button>
+                                <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
+                                  <span className="text-primary"><BookOpenText size={15} /></span>
+                                  <span>Lecture</span>
+                                </Button>
+                                <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
+                                  <span className="text-primary"><NotebookText size={15} /></span>
+                                  <span>Test series</span>
+                                </Button>
+                              </DropDown>
+                            </div>
+                            <button
+                              className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
+                              data-tooltip-id="assistant-tooltip"
+                              data-tooltip-content={'Create new learning path'}
+                              onClick={(e) => setIsCreateDropDownOpen(prev => !prev)}
+                            >
+                              <Plus className={cn("w-5 h-5 sm:w-5 sm:h-5 transition-all duration-200", isCreateDropdownOpen ? "rotate-45" : "rotate-0")} />
+                              {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
+                            </button>
+                          </div>
+                          <button
+                            className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'notebook' && 'bg-primary/20')}
+                            data-tooltip-id="assistant-tooltip"
+                            data-tooltip-content={'Discussion notebook'}
+                            onClick={() => router.push('/notebook')}
+                          >
+                            <NotebookPen className="w-5 h-5 sm:w-5 sm:h-5" />
+                          </button>
+                          <button
+                            className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'ask' && 'bg-primary/20')}
+                            data-tooltip-id="assistant-tooltip"
+                            data-tooltip-content={'Ask anything'}
+                            onClick={() => tab !== 'ask' && router.push('/assistant?tab=ask')}
+                          >
+                            <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
+                          </button>
                         </div>
-                        <button
-                          className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
-                          data-tooltip-id="assistant-tooltip"
-                          data-tooltip-content={'Create new learning path'}
-                          onClick={(e) => setIsCreateDropDownOpen(prev => !prev)}
-                        >
-                          <Plus className={cn("w-5 h-5 sm:w-5 sm:h-5 transition-all duration-200", isCreateDropdownOpen ? "rotate-45" : "rotate-0")} />
-                          {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
-                        </button>
+                        <div>
+                          {inputValue.length > 0
+                            ? <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isGenerating} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
+                              <ArrowUpFromDot className="w-5 h-5" strokeWidth={3} />
+                            </Button>
+                            : <Button disabled={inputValue.trim().length > 0} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
+                              <AudioLines className="w-5 h-5" strokeWidth={3} />
+                            </Button>
+                          }
+                        </div>
                       </div>
-                      <button
-                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'notebook' && 'bg-primary/20')}
-                        data-tooltip-id="assistant-tooltip"
-                        data-tooltip-content={'Discussion notebook'}
-                        onClick={() => router.push('/notebook')}
-                      >
-                        <NotebookPen className="w-5 h-5 sm:w-5 sm:h-5" />
-                      </button>
-                      <button
-                        className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'assistant' && 'bg-primary/20')}
-                        data-tooltip-id="assistant-tooltip"
-                        data-tooltip-content={'Course follow up'}
-                        onClick={() => tab !== 'assistant' && router.push('/assistant?tab=assistant')}
-                      >
-                        <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
-                      </button>
                     </div>
-                    <div>
-                      {inputValue.length > 0
-                        ? <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isGenerating} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
-                          <ArrowUpFromDot className="w-5 h-5" strokeWidth={3} />
-                        </Button>
-                        : <Button disabled={inputValue.trim().length > 0} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
-                          <AudioLines className="w-5 h-5" strokeWidth={3} />
-                        </Button>
-                      }
-                    </div>
+
                   </div>
                 </div>
-
-                {/* Send Button */}
-
               </div>
             </div>
-          </div>
-        </div>
+        }
       </div>
 
       <Tooltip
@@ -789,3 +837,86 @@ const TestSeriesAIBubble = ({ data, onClickModify }: { data: Record<string, any>
     </div>
   )
 };
+
+// assistant page content selector
+const ContentSelector = ({ onSelect }: { onSelect: ((data: any) => void) }) => {
+  const router = useRouter();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // fetch content list
+  const [contentList, setContentList] = useState<Record<string, any>[] | null>(null);
+  useEffect(() => {
+    (async () => {
+      try {
+        await axios.get("/api/assistant/content-list")
+          .then(res => {
+            const list = res.data.data;
+            if (list) setContentList(list);
+          })
+      } catch (error) {
+
+      }
+    })();
+  }, []);
+
+  return (
+    <div className="max-w-4xl w-full mx-auto p-4">
+      <div className="bg-card/30 p-4 rounded-xl mb-6">
+        <h5 className="text-xl flex items-center gap-3 mb-4">
+          <TextSelect className="text-primary" />
+          Get your learning doubts resolved
+        </h5>
+        <div className="relative">
+          <Button variant="none" className="bg-card/40 p-3 rounded-xl w-full justify-between cursor-pointer" onClick={() => setIsDropdownOpen(prev => !prev)}>
+            <span>Select a Course or Test Series to ask doubt</span>
+            <ChevronDown size={15} className={cn("transition-all duration-200", isDropdownOpen ? "rotate-180" : "rotate-0")} />
+          </Button>
+          <DropDown openState={isDropdownOpen} className="w-full mt-2 !border-0" onClose={() => setIsDropdownOpen(false)}>
+            <div className="p-1 overflow-y-auto">
+              {!contentList && <div className="text-center p-3">Loading contents...</div>}
+              {contentList?.map((item: any, index: number) => (
+                <div
+                  key={index}
+                  className="p-3 flex items-center gap-2 text-lg cursor-pointer hover:bg-primary/20 rounded-xl"
+                  onClick={() => {
+                    onSelect(item);
+                    setIsDropdownOpen(false);
+                  }}
+                >
+                  {item?.type === 'course'
+                    ? <Book size={17} className="text-blue-400" />
+                    : <NotebookText size={17} className="text-green-400" />
+                  }
+                  <div className="line-clamp-2">{item?.title}</div>
+                </div>
+              ))}
+              {contentList?.length === 0 &&
+                <div className="flex flex-col justify-center">
+                  <p className="mb-2">No contents found!</p>
+                  <Button>
+                    <Plus size={15} />
+                    Create course
+                  </Button>
+                </div>
+              }
+            </div>
+          </DropDown>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <Button variant="outline" className="rounded-3xl" onClick={() => router.push('/assistant?tab=create&mode=course')}>
+          <Book size={15} className="text-blue-400" />
+          Create course
+        </Button>
+        <Button variant="outline" className="rounded-3xl" onClick={() => router.push('/assistant?tab=create&mode=test')}>
+          <NotebookText size={15} className="text-green-400" />
+          Create Tests
+        </Button>
+        <Button variant="outline" className="rounded-3xl" onClick={() => router.push('/notebook')}>
+          <NotebookPen size={15} className="text-primary" />
+          Discussion notebook
+        </Button>
+      </div>
+    </div>
+  )
+}
+

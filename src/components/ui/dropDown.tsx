@@ -37,7 +37,7 @@ export const DropDown = ({ children, openState, onClose, className }: DropDownPr
                 if (isOpen && boxRef.current && !boxRef.current?.contains(event.target as Node) && onClose) {
                     onClose();
                 }
-            }, 100);
+            }, 250);
         };
 
         document.addEventListener('mousedown', handleClickOutside);

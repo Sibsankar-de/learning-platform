@@ -78,7 +78,7 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
 
     return (
         <AssistantRoomContext.Provider value={{ setRoomList, currentRoom, setCurrentRoom, roomList }}>
-            <div className={`min-h-screen bg-background flex transition-all duration-300`}>
+            <div className={`min-h-[calc(100dvh-62px)] bg-background flex transition-all duration-300`}>
                 {/* Sidebar */}
                 <div className={`fixed lg:sticky top-[62px] left-0 z-50 h-[calc(100vh-62px)] transition-all duration-300 flex flex-col shrink-0 overflow-x-hidden ${sidebarCollapsed ? "w-0" : "w-[100vw] sm:w-80"} bg-[var(--card)]`}>
 
@@ -90,7 +90,7 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                                     <Menu className="w-5 h-5" />
                                 </Button>
                                 {/* New Chat Button (without plus) */}
-                                <Button className="justify-center w-full h-10" onClick={() => router.push('/assistant?tab=assistant')}>
+                                <Button className="justify-center w-full h-10" onClick={() => router.push('/assistant?tab=ask')}>
                                     <Plus className="w-5 h-5" />
                                     <span>New Chat</span>
                                 </Button>

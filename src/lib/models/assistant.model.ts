@@ -16,7 +16,7 @@ const chatRoomSchema = new Schema({
     },
     roomType: {
         type: String,
-        enum: ['create', 'assistant'],
+        enum: ['create', 'ask', 'notebook'],
         required: true
     },
     createType: {
@@ -30,6 +30,16 @@ const chatRoomSchema = new Schema({
     },
     activeCreateId: {
         type: mongoose.Types.ObjectId,
+    },
+    // if ask room
+    askFor: {
+        contentType: {
+            type: String,
+            enum: ['course', 'test', 'lecture']
+        },
+        contentId: {
+            type: mongoose.Types.ObjectId,
+        }
     }
 }, { timestamps: true });
 
@@ -47,7 +57,7 @@ const chatMessageSchema = new Schema({
     },
     messageFor: {
         type: String,
-        enum: ['course', 'test', 'lecture', 'assistant', 'user'],
+        enum: ['course', 'test', 'lecture', 'ask', 'user'],
         required: true
     },
     content: {
@@ -77,7 +87,7 @@ chatMessageSchema.post('save', async function (doc) {
             { $inc: { chatCounts: 1 } }
         );
     } catch (error) {
-        
+
     }
 });
 
