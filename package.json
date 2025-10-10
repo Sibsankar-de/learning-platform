@@ -36,6 +36,7 @@
     "@radix-ui/react-tabs": "^1.1.12",
     "@radix-ui/react-toggle-group": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.7",
+    "ai": "^5.0.68",
     "axios": "^1.11.0",
     "bcrypt": "^6.0.0",
     "canvas": "^3.2.0",

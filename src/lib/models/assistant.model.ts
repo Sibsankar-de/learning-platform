@@ -19,11 +19,11 @@ const chatRoomSchema = new Schema({
         enum: ['create', 'ask', 'notebook'],
         required: true
     },
+    // if create room
     createType: {
         type: String,
         enum: ['course', 'test', 'lecture']
     },
-    // if create room
     isCreateActive: {
         type: Boolean,
         default: false
@@ -40,6 +40,10 @@ const chatRoomSchema = new Schema({
         contentId: {
             type: mongoose.Types.ObjectId,
         }
+    },
+    chatSummary: {
+        type: String,
+        default: ""
     }
 }, { timestamps: true });
 
@@ -57,7 +61,7 @@ const chatMessageSchema = new Schema({
     },
     messageFor: {
         type: String,
-        enum: ['course', 'test', 'lecture', 'ask', 'user'],
+        enum: ['course', 'test', 'lecture', 'ask', 'user', 'error'],
         required: true
     },
     content: {
