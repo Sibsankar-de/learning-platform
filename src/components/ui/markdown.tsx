@@ -8,8 +8,9 @@ import { atomDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
 import "katex/dist/katex.min.css";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
+import { cn } from './utils';
 
-export const Markdown = ({ text }: { text: string }) => {
+export const Markdown = ({ text, expanded = false }: { text: string, expanded?: boolean }) => {
     return (
         <ReactMarkdown
             children={text}
@@ -30,6 +31,9 @@ export const Markdown = ({ text }: { text: string }) => {
                                 whiteSpace: "pre-wrap",   // preserve indentation + wrap
                                 wordBreak: "break-word",  // break long words if needed
                                 overflowX: "auto",        // allow scrolling if still needed
+                                borderRadius: "12px",
+                                marginTop: expanded ? "1em" : "0.7em",
+                                marginBottom: expanded ? "2em" : "0.7em"
                             }}
                             codeTagProps={{
                                 style: {
@@ -57,14 +61,21 @@ export const Markdown = ({ text }: { text: string }) => {
                 td: ({ node, ...props }) => (
                     <td className='border-1 border-gray-500 py-[6px] px-[10px]' {...props} />
                 ),
-                p: (props: any) => <p className="leading-relaxed" {...props} />,
+                // text tag handler
+                h1: (props: any) => <h1 className={cn(expanded ? "text-3xl font-bold mb-4" : "mb-1")} {...props} />,
+                h2: (props: any) => <h2 className={cn(expanded ? "text-2xl font-semibold mb-3" : "mb-1")} {...props} />,
+                h3: (props: any) => <h3 className={cn(expanded ? "text-xl font-semibold mb-2" : "mb-1")} {...props} />,
+                h4: (props: any) => <h4 className={cn(expanded ? "text-lg font-semibold mb-2" : "mb-1")} {...props} />,
+                h5: (props: any) => <h5 className={cn("text-base font-semibold mb-1")} {...props} />,
+                h6: (props: any) => <h6 className={cn("text-sm font-semibold mb-1")} {...props} />,
+                p: (props: any) => <p className="leading-relaxed mb-1" {...props} />,
                 ul: (props: any) => <ul className="list-disc list-inside my-2 pl-4" {...props} />,
                 ol: (props: any) => <ol className="list-decimal list-inside my-2 pl-4" {...props} />,
                 li: (props: any) => <li className="my-1" {...props} />,
                 blockquote: (props: any) => (
                     <blockquote className="border-l-4 border-gray-600 pl-3 italic text-gray-400 my-3" {...props} />
                 ),
-                hr: (props: any) => <hr className="my-4 border-gray-700" {...props} />,
+                hr: (props: any) => <hr className="my-6 border-gray-700" {...props} />,
                 strong: (props: any) => <strong className="font-semibold" {...props} />,
                 em: (props: any) => <em className="italic" {...props} />,
             }}

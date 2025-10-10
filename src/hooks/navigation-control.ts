@@ -8,11 +8,15 @@ export const useNavigation = () => {
 
     // add params to url without re-renders
     const addParam = (key: string, value: string) => {
-        const params = new URLSearchParams(searchParams ? searchParams.toString() : "");
-        params.set(key, value);
+        const pathname = window.location.pathname;
+        const searchParams = new URLSearchParams(window.location.search);
+        searchParams.set(key, value);
 
-        // Update URL without rerender
-        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        const newUrl = `${pathname}?${searchParams.toString()}`;
+
+        // This updates the URL in the address bar
+        // Without navigation, re-render, or scroll reset
+        window.history.replaceState(null, "", newUrl);
     };
 
     return { addParam };

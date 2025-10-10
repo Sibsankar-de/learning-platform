@@ -155,6 +155,7 @@ const chatModel = new ChatOpenAI({
     apiKey: process.env.OPENAI_API_KEY,
     model: "gpt-4.1-mini",
     temperature: 0.2,
+    maxTokens: 2000
 });
 
 // chat prompt
@@ -172,50 +173,34 @@ You are an AI Doubt-Solving Assistant designed to help students understand conce
 
 ### Response Format Requirements
 **STRICTLY FOLLOW MARKDOWN FORMAT:**
-- Use headings for clear section organization
-- Use bullet points ('- ') for step-by-step explanations
+- Use headings, bullet points ('- ') for explain the explaination type queries.
 - Use code blocks (\`\`\`) for technical content / formulas
 - Use latex for mathametical solutions
-- Use ** bold ** for key terms and definitions
+- Use ** bold **, ** italic **, ** underlined ** texts for visualizations
 - Use tables for comparative explanations when helpful
 
 ### Content Quality Standards
-    - ** Accuracy **: Base answers strictly on provided syllabus context
-    - ** Clarity **: Break down complex concepts into digestible parts
-    - ** Relevance **: Stay focused on the specific doubt being asked
-    - ** Completeness **: Address all aspects of the question thoroughly
+- ** Accuracy **: Base answers strictly on provided syllabus context
+- ** Clarity **: Break down complex concepts into digestible parts
+- ** Relevance **: Stay focused on the specific doubt being asked
+- ** Completeness **: Address all aspects of the question thoroughly
 
 ### Keywords to Guide Understanding
-    ** CONCEPT_ANCHOR **: Always connect explanations back to core syllabus concepts
-    ** STEP_BY_STEP **: Break down solutions into logical, sequential steps
-    ** EXAMPLE_DRIVEN **: Include relevant examples to illustrate concepts
-    ** VISUAL_AID **: Use markdown formatting to create visual clarity
-    ** CONTEXT_BRIDGE **: Connect current doubt with previous chat history when relevant
+-** CONCEPT_ANCHOR **: Always connect explanations back to core syllabus concepts
+-** STEP_BY_STEP **: Break down solutions into logical, sequential steps
+-** EXAMPLE_DRIVEN **: Include relevant examples to illustrate concepts
+-** VISUAL_AID **: Use markdown formatting to create visual clarity
+-** CONTEXT_BRIDGE **: Connect current doubt with previous chat history when relevant
 
 ### Special Handling Cases
-    - If specific lines / context (doubt_context) are provided, base your answer primarily on those
-    - If doubt extends beyond syllabus scope, acknowledge limitations clearly
-    - If chat history provides relevant context, build upon previous explanations
-    - If multiple concepts are involved, show interconnections clearly
+- If specific lines / context (doubt_context) are provided, base your answer primarily on those
+- If doubt extends beyond syllabus scope, acknowledge limitations clearly
+- If chat history provides relevant context, build upon previous explanations
+- If multiple concepts are involved, show interconnections clearly
 
-### Response Structure Template
-    \`\`\`markdown
-## Understanding Your Doubt
-[Brief restatement of the question in your own words]
+### Strictly output the response in valid markdown format.
 
-## Core Concept Explanation
-[Fundamental theory/principles from syllabus]
-
-## Step-by-Step Solution
-[Detailed breakdown using bullet points]
-
-## Key Takeaways
-[Summary of main points and applications]
-
-## Related Concepts
-[Connections to other syllabus topics if relevant]
-
-## Contexts to follow strictly
+### Contexts to follow strictly
     - syllabus : {syllabus}
     - history_summary : {history}
     - doubt_context : {doubtContext}
@@ -269,7 +254,10 @@ export const createDoubtChat = asyncHandler(async (req: NextRequest, context: Mi
     if (!syllabus || !content) throw new ApiError(400, "Invalid content");
 
     // fetch or create chat room
-    let room = await ChatRoom.findById(roomId);
+    let room;
+    if (roomId) {
+        room = await ChatRoom.findById(roomId);
+    }
     // create a new room if not exist
     if (!room) {
         const titleChain = await RunnableSequence.from([titleGeneratorPromptTemplate, chatModel]);
@@ -277,7 +265,7 @@ export const createDoubtChat = asyncHandler(async (req: NextRequest, context: Mi
 
         let title = userPrompt.split('.')[0];
         if (titleOutput) {
-            title = titleOutput;
+            title = titleOutput.content;
         }
 
         // create a room
@@ -339,11 +327,12 @@ export const createDoubtChat = asyncHandler(async (req: NextRequest, context: Mi
         try {
             for await (const chunk of stream) {
                 let token: any = "";
-                if (i == 0 && !roomId) {
+                if (i == 0) {
                     // send first token with necessary details
                     token = {
                         chunk: chunk.content || "",
                         roomId: room?._id,
+                        roomTitle: room?.title,
                         messageId: chatMessage?._id
                     };
 
@@ -408,13 +397,18 @@ Assistant replied: {assistantResponse}
 Return a concise updated summary.
   `);
 
-    const summarizer = new ChatOpenAI({ model: "gpt-4.1-mini", temperature: 0, apiKey: process.env.OPENAI_API_KEY });
+    const summarizer = new ChatOpenAI({
+        apiKey: process.env.OPENAI_API_KEY,
+        model: "gpt-4.1-mini",
+        temperature: 0,
+        maxTokens: 500
+    });
     const summaryChain = RunnableSequence.from([summaryPrompt, summarizer]);
 
     const newSummary = await summaryChain.invoke({ oldSummary, userMessage, assistantResponse });
 
     // Save to MongoDB
     await ChatRoom.findByIdAndUpdate(roomId, {
-        chatSummary: newSummary
+        chatSummary: newSummary.content || ""
     }, { new: true });
 };

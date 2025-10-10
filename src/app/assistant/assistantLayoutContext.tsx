@@ -78,7 +78,7 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
 
     return (
         <AssistantRoomContext.Provider value={{ setRoomList, currentRoom, setCurrentRoom, roomList }}>
-            <div className={`min-h-[calc(100dvh-62px)] bg-background flex transition-all duration-300`}>
+            <div className={`h-[calc(100dvh-62px)] bg-background flex transition-all duration-300`}>
                 {/* Sidebar */}
                 <div className={`fixed lg:sticky top-[62px] left-0 z-50 h-[calc(100vh-62px)] transition-all duration-300 flex flex-col shrink-0 overflow-x-hidden ${sidebarCollapsed ? "w-0" : "w-[100vw] sm:w-80"} bg-[var(--card)]`}>
 
@@ -113,8 +113,9 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                                             currentRoom={currentRoom}
                                             room={room}
                                             onClickRoom={() => {
+                                                const askFor = room?.askFor;
                                                 setCurrentRoom(room);
-                                                router.push(`/assistant?tab=${room.roomType}${room?.createType ? `&mode=${room.createType}` : ''}&room=${room._id}`);
+                                                router.push(`/assistant?tab=${room.roomType}${room?.createType ? `&mode=${room.createType}` : ''}&room=${room._id}${askFor ? `&contentType=${askFor.contentType}&contentId=${askFor.contentId}` : ""}`);
                                                 if (window.innerWidth <= 768)
                                                     setSidebarCollapsed(true);
                                             }}
@@ -130,7 +131,7 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                     )}
                 </div>
 
-                <div className="w-full flex flex-col">
+                <div className="w-full">
                     {/* Top Controls (Menu + Plus aligned) */}
                     {sidebarCollapsed &&
                         <div className="flex items-center gap-2 bg-background w-full p-2 fixed top-[62px] z-30">
@@ -182,7 +183,7 @@ const RoomItemComponent = ({ roomId, room, currentRoom, onClickRoom, onClickRemo
         'lecture': <BookOpen size={15} />,
         'test': <NotebookText size={15} />,
         'noteBook': <NotebookPen size={15} />,
-        'discussion': <Hash size={15} />,
+        'ask': <Hash size={15} />,
     }
     return (
         <>

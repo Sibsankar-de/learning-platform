@@ -14,6 +14,7 @@ import { Loader } from "@/components/ui/loader";
 import { DropDown } from "@/components/ui/dropDown";
 import AssistantRoomContext from "./assistantLayoutContext";
 import { useNavigation } from "@/hooks/navigation-control";
+import { Markdown } from "@/components/ui/markdown";
 
 
 export default function AssistantPage() {
@@ -57,16 +58,6 @@ export default function AssistantPage() {
     if (roomIdParam !== null) setRoomId(roomIdParam);
   }, [tabParam, roomIdParam, mode]);
 
-  // create dummy room for room list
-  const getDummyRoom = (id: string, title: string, roomType: string, createType: string) => {
-    return {
-      _id: id,
-      title,
-      roomType,
-      createType
-    }
-  }
-
   // handle create dropdown
   const [isCreateDropdownOpen, setIsCreateDropDownOpen] = useState(false);
   const handleCreateNav = (opt: string) => {
@@ -81,7 +72,8 @@ export default function AssistantPage() {
   const [selectedContent, setSelectedContent] = useState<Record<string, any> | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [askResponse, setAskResponse] = useState<Record<string, any>>({});
+  const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -89,7 +81,8 @@ export default function AssistantPage() {
   useEffect(() => {
     const maxHeight = 150; // px, adjust as needed
     if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
+      const initHeight = "50px";
+      textareaRef.current.style.height = initHeight;
       const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
       textareaRef.current.style.height = `${newHeight}px`;
       textareaRef.current.style.overflowY = textareaRef.current.scrollHeight > maxHeight ? "auto" : "hidden";
@@ -105,7 +98,7 @@ export default function AssistantPage() {
       setRoomId('');
       setCurrentRoom(null);
     }
-  }, [tabParam, mode]);
+  }, [tabParam, mode, contentId, contentType]);
 
   // fetch messages when roomid changes
   useEffect(() => {
@@ -163,9 +156,23 @@ export default function AssistantPage() {
   // fetch content on load
   useEffect(() => {
     setSelectedContent(null);
-    if (!contentId || contentType) return;
+    if (!contentId || !contentType) return;
     handleSelect({ _id: contentId, type: contentType });
   }, [contentId, contentType, tab]);
+
+  // add new room to rrom list
+  function addNewRoom(title: string, id: string, roomType: string, createType?: string, askFor?: any) {
+    const newRoom = {
+      _id: id,
+      title,
+      roomType,
+      createType,
+      askFor
+    };
+    addParam('room', id);
+    setRoomList([newRoom, ...(roomList || [])]);
+    setRoomId(id);
+  }
 
   // handle course create message
   const handleCourseCreateResponse = async (prompt: string) => {
@@ -183,11 +190,7 @@ export default function AssistantPage() {
         .then((res) => {
           const courseMessage = res.data.data;
           if (!roomId) {
-            addParam('room', courseMessage.roomId);
-
-            // add new room if not exists
-            const newRoom = getDummyRoom(courseMessage.roomId, courseMessage?.content?.courseMap?.course_title || "", 'create', 'course');
-            setRoomList([newRoom, ...(roomList || [])]);
+            addNewRoom(courseMessage.roomId, courseMessage?.content?.courseMap?.course_title || "", 'create', 'course');
           }
           // add in the message list
           setMessages(prev => ([...prev, courseMessage]));
@@ -217,10 +220,7 @@ export default function AssistantPage() {
         .then((res) => {
           const testMessage = res.data.data;
           if (!roomId) {
-            addParam('room', testMessage.roomId);
-            // add new room if not exists
-            const newRoom = getDummyRoom(testMessage.roomId, testMessage?.content?.testSeries?.test_series_title || "", 'create', 'test');
-            setRoomList([newRoom, ...(roomList || [])]);
+            addNewRoom(testMessage.roomId, testMessage?.content?.testSeries?.test_series_title || "", 'create', 'test');
           }
           // add new message
           setMessages(prev => ([...prev, testMessage]));
@@ -233,6 +233,90 @@ export default function AssistantPage() {
       setMessages(prev => ([...prev, errorMessage]));
     }
   };
+
+  // handle ask doubt message
+  const handleAskDoubt = async (prompt: string, contentId: string, contentType: string) => {
+    if (!prompt || !contentId || !contentType) return;
+
+    try {
+      const res = await fetch("/api/assistant/ask-doubt", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userPrompt: prompt,
+          contentId,
+          contentType,
+          roomId,
+          doubtContext: ""
+        }),
+      });
+
+      if (!res.body) throw new Error("No response body");
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let done = false;
+
+      // Read chunks as they arrive
+      let i = 0;
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+        done = doneReading;
+
+        const token = decoder.decode(value, { stream: true });
+        let chunkValue = "";
+        if (i === 0) {
+          // parse the first token
+          const parsedToken = JSON.parse(token);
+          chunkValue = parsedToken?.chunk || "";
+          // add the room
+          if (!roomId) {
+            addNewRoom(parsedToken?.roomTitle, parsedToken?.roomId, "ask", "", { contentType: selectedContent?.type, contentId: selectedContent?._id });
+          }
+          // set new message
+          const newMessage = {
+            _id: parsedToken?.messageId || messages.length,
+            roomId: parsedToken?.roomId,
+            content: {
+              message: chunkValue,
+            },
+            isAIResponse: true
+          };
+          setMessages(prev => ([...prev, newMessage]));
+          setAskResponse(newMessage);
+        } else {
+          chunkValue = token;
+          // update the response
+          setAskResponse(prev => ({
+            ...prev,
+            content: {
+              message: prev.content.message + chunkValue,
+            }
+          }))
+        }
+        // increament
+        i++;
+      }
+    } catch (err) {
+      console.error("Error reading stream:", err);
+      setIsGenerating(false);
+    }
+  }
+
+  // update the message list on change the askResponse
+  useEffect(() => {
+    if (askResponse && Object.keys(askResponse).length > 0) {
+      let updatedList = messages;
+      const ind = updatedList.findIndex((m: any) => m?._id === askResponse?._id);
+      if (ind !== -1) {
+        updatedList[ind] = askResponse;
+      }
+      setMessages(updatedList);
+    }
+  }, [askResponse]);
+
 
   // handle send messeges
   const handleSendMessage = async () => {
@@ -258,6 +342,9 @@ export default function AssistantPage() {
       else if (createMode === 'test')
         await handleTestSeriesCreateResponse(prompt);
     };
+    if ((tab === 'ask' && selectedContent?._id && selectedContent?.type)) {
+      await handleAskDoubt(prompt, selectedContent._id, selectedContent.type);
+    }
 
     setIsGenerating(false);
 
@@ -275,14 +362,46 @@ export default function AssistantPage() {
   };
 
   // handle scrolling
+  const [autoScroll, setAutoScroll] = useState(true);
+  const initialLoadRef = useRef(true);
+
+  // Scroll to bottom when messages change (if autoScroll is true)
   useEffect(() => {
-    if (messages.length === 0) return;
-    const scrollArea = scrollAreaRef.current;
-    if (scrollArea) {
-      scrollArea.scrollIntoView({ behavior: "smooth" });
-      scrollArea.scrollTop = scrollArea.scrollHeight;
+    const container = containerRef.current;
+    if (!container) return;
+
+    if (autoScroll) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: initialLoadRef.current ? "auto" : "smooth",
+      });
     }
-  }, [messages]);
+
+    if (initialLoadRef.current) initialLoadRef.current = false;
+  }, [messages, autoScroll]);
+
+  // Detect user scroll interruptions
+  const handleScroll = () => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const isAtBottom =
+      container.scrollHeight - container.scrollTop <= container.clientHeight + 20;
+
+    setAutoScroll(isAtBottom);
+  };
+
+  // Scroll to bottom on mount (no smooth)
+  useEffect(() => {
+    const container = containerRef.current;
+    if (container) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: "auto",
+      });
+    }
+    initialLoadRef.current = false;
+  }, []);
 
   // handle textarea placeholder
   const [textAreaPlaceHolder, setTextAreaPlaceholder] = useState("");
@@ -315,158 +434,161 @@ export default function AssistantPage() {
           </div>
         }
 
-        {/* Chat Content */}
-        <ScrollArea className="flex-1 px-3 sm:px-4 py-4 sm:py-6">
-          <div ref={scrollAreaRef} className={cn("max-w-4xl mx-auto space-y-6 mt-12", (messages.length > 0 || (roomId && isMessagesLoading)) && "min-h-screen")}>
-            {/* Assistant Welcome */}
-            {(messages?.length === 0 && !isMessagesLoading) && (
-              <div className="flex justify-center sm:justify-start mt-6 sm:mt-10 px-3 sm:px-6">
-                <div className="flex gap-3 w-full max-w-[95%] sm:max-w-[80%]">
-                  <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[5vh] sm:mt-[8vh] lg:mt-[10vh]">
-                    <p className="whitespace-pre-wrap text-[2.9rem] sm:text-5xl lg:text-6xl font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text text-center sm:text-left leading-snug">
-                      Hello {user?.firstName}!
-                    </p>
-                    <p className="whitespace-pre-wrap text-[1.315rem] sm:text-xl lg:text-2xl mt-3 text-center sm:text-left text-muted-foreground">
-                      I'm your AI Assistant! What would you like to learn today?
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Message boxes */}
-            {/* <CourseAIBubble message={{ content: mockData }} /> */}
-            {messages.map((message, index) => {
-              return (
-                <React.Fragment key={index}>
-                  {message?.isAIResponse
-                    ? tab === 'create'
-                      ? (
-                        <>
-                          {(message?.messageFor === "course" || !message.messageFor) &&
-                            <CourseAIBubble
-                              data={message}
-                              onClickModify={() => textareaRef.current?.focus()}
-                            />
-                          }
-                          {message.messageFor === "test" &&
-                            <TestSeriesAIBubble
-                              data={message}
-                              onClickModify={() => textareaRef.current?.focus()}
-                            />
-                          }
-                        </>
-                      )
-                      : <ChatBubble data={message} />
-                    : <ChatBubble data={message} />
-                  }
-
-                  {message?.isErrorMessage && <ErrorIndicator data={message} />}
-                </React.Fragment>
-              )
-            })}
-
-            {/* Typing Indicator */}
-            {isGenerating && <TypingIndicator />}
-
-            <div ref={messagesEndRef} />
-          </div>
-        </ScrollArea>
-
-        {/* Input Area */}
-
-        {isSelectionLoading
-          ? <div className="max-w-4xl w-full mx-auto p-4 flex items-center gap-2"><Loader size={10} /> <span>Loading content...</span></div>
-          : (tab === "ask" && !selectedContent)
-            ? <ContentSelector onSelect={handleSelect} />
-            : <div
-              className={`transition-all duration-500 ${(messages.length > 0 || (roomId && isMessagesLoading))
-                ? "sticky bottom-0"
-                : "flex-2 flex items-end justify-start"
-                }`}
-            >
-              <div className="bg-background/80 w-full backdrop-blur-sm">
-                <div className={`max-w-4xl w-full mx-auto px-2 sm:px-4 ${messages?.length === 0 ? "py-0" : "py-1"}`}>
-                  <div className="flex items-end justify-center p-2 sm:p-3 rounded-[10px] gap-2 sm:gap-3">
-
-                    {/* Input Box */}
-                    <div className="flex-1 relative rounded-[10px] transition-colors p-2 linear-background">
-                      <textarea
-                        ref={textareaRef}
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        onKeyDown={handleKeyPress}
-                        placeholder={textAreaPlaceHolder}
-                        className="w-full resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 bg-transparent leading-relaxed"
-                        disabled={isGenerating || isMessagesLoading}
-                      />
-
-                      {/* Action Buttons */}
-                      <div className="flex justify-between items-end">
-                        <div className="flex items-center gap-1 mt-1 flex-wrap">
-                          <div>
-                            {/* Create drop down */}
-                            <div className="flex items-end">
-                              <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
-                                <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
-                                  <span className="text-primary"><Book size={15} /></span>
-                                  <span>Course</span>
-                                </Button>
-                                <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
-                                  <span className="text-primary"><BookOpenText size={15} /></span>
-                                  <span>Lecture</span>
-                                </Button>
-                                <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
-                                  <span className="text-primary"><NotebookText size={15} /></span>
-                                  <span>Test series</span>
-                                </Button>
-                              </DropDown>
-                            </div>
-                            <button
-                              className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
-                              data-tooltip-id="assistant-tooltip"
-                              data-tooltip-content={'Create new learning path'}
-                              onClick={(e) => setIsCreateDropDownOpen(prev => !prev)}
-                            >
-                              <Plus className={cn("w-5 h-5 sm:w-5 sm:h-5 transition-all duration-200", isCreateDropdownOpen ? "rotate-45" : "rotate-0")} />
-                              {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
-                            </button>
-                          </div>
-                          <button
-                            className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'notebook' && 'bg-primary/20')}
-                            data-tooltip-id="assistant-tooltip"
-                            data-tooltip-content={'Discussion notebook'}
-                            onClick={() => router.push('/notebook')}
-                          >
-                            <NotebookPen className="w-5 h-5 sm:w-5 sm:h-5" />
-                          </button>
-                          <button
-                            className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'ask' && 'bg-primary/20')}
-                            data-tooltip-id="assistant-tooltip"
-                            data-tooltip-content={'Ask anything'}
-                            onClick={() => tab !== 'ask' && router.push('/assistant?tab=ask')}
-                          >
-                            <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
-                          </button>
-                        </div>
-                        <div>
-                          {inputValue.length > 0
-                            ? <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isGenerating} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
-                              <ArrowUpFromDot className="w-5 h-5" strokeWidth={3} />
-                            </Button>
-                            : <Button disabled={inputValue.trim().length > 0} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
-                              <AudioLines className="w-5 h-5" strokeWidth={3} />
-                            </Button>
-                          }
-                        </div>
-                      </div>
+        <div className="max-h-[calc(100vh-62px)] grid grid-rows-[1fr_auto]">
+          {/* Chat Content */}
+          <div className="flex-1 px-3 sm:px-4 py-4 sm:py-6 overflow-y-auto" ref={containerRef} onScroll={handleScroll} >
+            <div className={cn("max-w-4xl mx-auto space-y-6 mt-12", (messages.length > 0 || (roomId && isMessagesLoading)) && "min-h-screen")}>
+              {/* Assistant Welcome */}
+              {(messages?.length === 0 && !isMessagesLoading) && (
+                <div className="flex justify-center sm:justify-start mt-6 sm:mt-10 px-3 sm:px-6">
+                  <div className="flex gap-3 w-full max-w-[95%] sm:max-w-[80%]">
+                    <div className="w-full rounded-2xl px-3 sm:px-6 py-4 flex flex-col justify-center mt-[5vh] sm:mt-[8vh] lg:mt-[10vh]">
+                      <p className="whitespace-pre-wrap text-[2.9rem] sm:text-5xl lg:text-6xl font-bold font-serif bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-transparent bg-clip-text text-center sm:text-left leading-snug">
+                        Hello {user?.firstName}!
+                      </p>
+                      <p className="whitespace-pre-wrap text-[1.315rem] sm:text-xl lg:text-2xl mt-3 text-center sm:text-left text-muted-foreground">
+                        I'm your AI Assistant! What would you like to learn today?
+                      </p>
                     </div>
-
                   </div>
                 </div>
+              )}
+
+              {/* Message boxes */}
+              {/* <CourseAIBubble message={{ content: mockData }} /> */}
+              <div>
+                {messages.map((message, index) => {
+                  return (
+                    <React.Fragment key={index}>
+                      {message?.isAIResponse
+                        ? tab === 'create'
+                          ? (
+                            <>
+                              {(message?.messageFor === "course" || !message.messageFor) &&
+                                <CourseAIBubble
+                                  data={message}
+                                  onClickModify={() => textareaRef.current?.focus()}
+                                />
+                              }
+                              {message.messageFor === "test" &&
+                                <TestSeriesAIBubble
+                                  data={message}
+                                  onClickModify={() => textareaRef.current?.focus()}
+                                />
+                              }
+                            </>
+                          )
+                          : <DoubtAskAIBubble data={message} />
+                        : <UserChatBubble data={message} />
+                      }
+
+                      {message?.isErrorMessage && <ErrorIndicator data={message} />}
+                    </React.Fragment>
+                  )
+                })}
+
+                {/* Typing Indicator */}
+                {isGenerating && <TypingIndicator />}
+
+                <div ref={messagesEndRef} />
               </div>
             </div>
-        }
+          </div>
+
+          {/* Input Area */}
+          {isSelectionLoading
+            ? <div className="max-w-4xl w-full mx-auto p-4 flex items-center gap-2"><Loader size={10} /> <span>Loading content...</span></div>
+            : (tab === "ask" && !selectedContent)
+              ? <ContentSelector onSelect={handleSelect} />
+              : <div
+                className={`transition-all duration-500 ${(messages.length > 0 || (roomId && isMessagesLoading))
+                  ? "sticky bottom-0"
+                  : "flex-2 flex items-end justify-start"
+                  }`}
+              >
+                <div className="bg-background/80 w-full backdrop-blur-sm">
+                  <div className={`max-w-4xl w-full mx-auto px-2 sm:px-4 ${messages?.length === 0 ? "py-0" : "pb-1"}`}>
+                    <div className="flex items-end justify-center p-2 !pt-1 sm:p-3 rounded-[10px] gap-2 sm:gap-3">
+
+                      {/* Input Box */}
+                      <div className="flex-1 relative rounded-[10px] transition-colors p-2 linear-background">
+                        <textarea
+                          ref={textareaRef}
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          onKeyDown={handleKeyPress}
+                          placeholder={textAreaPlaceHolder}
+                          className="w-full h-[50px] resize-none rounded-[10px] border-none outline-none text-sm sm:text-base lg:text-lg p-2 bg-transparent leading-relaxed"
+                          disabled={isGenerating || isMessagesLoading}
+                        />
+
+                        {/* Action Buttons */}
+                        <div className="flex justify-between items-end">
+                          <div className="flex items-center gap-1 mt-1 flex-wrap">
+                            <div>
+                              {/* Create drop down */}
+                              <div className="flex items-end">
+                                <DropDown openState={isCreateDropdownOpen} onClose={() => setIsCreateDropDownOpen(false)} className="!w-fit mb-2">
+                                  <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('course')} active={createMode === 'course'}>
+                                    <span className="text-primary"><Book size={15} /></span>
+                                    <span>Course</span>
+                                  </Button>
+                                  <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('lecture')} active={createMode === 'lecture'}>
+                                    <span className="text-primary"><BookOpenText size={15} /></span>
+                                    <span>Lecture</span>
+                                  </Button>
+                                  <Button className="p-2" variant="secondary" onClick={() => handleCreateNav('test')} active={createMode === 'test'}>
+                                    <span className="text-primary"><NotebookText size={15} /></span>
+                                    <span>Test series</span>
+                                  </Button>
+                                </DropDown>
+                              </div>
+                              <button
+                                className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer gap-2", tab === 'create' && 'bg-primary/20', createMode && '!w-fit px-3')}
+                                data-tooltip-id="assistant-tooltip"
+                                data-tooltip-content={'Create new learning path'}
+                                onClick={(e) => setIsCreateDropDownOpen(prev => !prev)}
+                              >
+                                <Plus className={cn("w-5 h-5 sm:w-5 sm:h-5 transition-all duration-200", isCreateDropdownOpen ? "rotate-45" : "rotate-0")} />
+                                {createMode && <span>{createMode[0].toUpperCase() + createMode.slice(1)}</span>}
+                              </button>
+                            </div>
+                            <button
+                              className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'notebook' && 'bg-primary/20')}
+                              data-tooltip-id="assistant-tooltip"
+                              data-tooltip-content={'Discussion notebook'}
+                              onClick={() => router.push('/notebook')}
+                            >
+                              <NotebookPen className="w-5 h-5 sm:w-5 sm:h-5" />
+                            </button>
+                            <button
+                              className={cn("h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 hover:bg-primary/20 rounded-[10px] flex items-center justify-center cursor-pointer", tab === 'ask' && 'bg-primary/20')}
+                              data-tooltip-id="assistant-tooltip"
+                              data-tooltip-content={'Ask anything'}
+                              onClick={() => tab !== 'ask' && router.push('/assistant?tab=ask')}
+                            >
+                              <Hash className="w-5 h-5 sm:w-5 sm:h-5" />
+                            </button>
+                          </div>
+                          <div>
+                            {inputValue.length > 0
+                              ? <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isGenerating} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
+                                <ArrowUpFromDot className="w-5 h-5" strokeWidth={3} />
+                              </Button>
+                              : <Button disabled={inputValue.trim().length > 0} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
+                                <AudioLines className="w-5 h-5" strokeWidth={3} />
+                              </Button>
+                            }
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+          }
+        </div>
       </div>
 
       <Tooltip
@@ -534,7 +656,8 @@ const ErrorIndicator = ({ data }: { data: Record<string, any> }) => {
   )
 }
 
-const ChatBubble = ({ data }: { data: Record<string, any> }) => (
+// user chat bubble
+const UserChatBubble = ({ data }: { data: Record<string, any> }) => (
   <div className="flex justify-end">
     <div className="flex gap-3 max-w-[80%] flex-row-reverse">
       <div className="">
@@ -837,6 +960,16 @@ const TestSeriesAIBubble = ({ data, onClickModify }: { data: Record<string, any>
     </div>
   )
 };
+
+// ask ai bubble
+const DoubtAskAIBubble = ({ data }: { data: Record<string, any> }) => {
+  const message = data?.content?.message || "";
+  return (
+    <div className="w-full mb-12 mt-8">
+      <Markdown text={message} expanded />
+    </div>
+  )
+}
 
 // assistant page content selector
 const ContentSelector = ({ onSelect }: { onSelect: ((data: any) => void) }) => {
