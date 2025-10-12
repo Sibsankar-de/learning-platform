@@ -1,4 +1,6 @@
-import React from 'react'
+"use client";
+
+import React, { useState } from 'react'
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
@@ -9,8 +11,12 @@ import "katex/dist/katex.min.css";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { cn } from './utils';
+import { Button } from './Button';
+import { ClipboardCheck, Copy } from 'lucide-react';
+import { toast } from 'react-toastify';
 
 export const Markdown = ({ text, expanded = false }: { text: string, expanded?: boolean }) => {
+
     return (
         <ReactMarkdown
             children={text}
@@ -19,47 +25,21 @@ export const Markdown = ({ text, expanded = false }: { text: string, expanded?: 
             components={{
                 // code block handler
                 code({ children, className, node, style, ref, ...props }) {
-                    // match the programming language
-                    const match = /language-(\w+)/.exec(className || "");
-                    return match ? (
-                        <SyntaxHighlighter
-                            language={match[1]}
-                            PreTag="div"
-                            style={atomDark}
-                            wrapLongLines={true}
-                            customStyle={{
-                                whiteSpace: "pre-wrap",   // preserve indentation + wrap
-                                wordBreak: "break-word",  // break long words if needed
-                                overflowX: "auto",        // allow scrolling if still needed
-                                borderRadius: "12px",
-                                marginTop: expanded ? "1em" : "0.7em",
-                                marginBottom: expanded ? "2em" : "0.7em"
-                            }}
-                            codeTagProps={{
-                                style: {
-                                    whiteSpace: "pre-wrap",  // force <code> inside to wrap
-                                    wordBreak: "break-word",
-                                },
-                            }}
-                            {...props}
-                        >
-                            {String(children).replace(/\n$/, "")}
-                        </SyntaxHighlighter>
-                    ) : (
-                        <code className={className} {...props}>
-                            {children}
-                        </code>
-                    );
+                    return <CodeBlock children={children} className={className || ""} expanded={expanded} props={props} />
                 },
-                // table handler
                 table: ({ node, ...props }) => (
-                    <table className='border-1 border-gray-600 border-collapse rounded-sm' {...props} />
+                    <div style={{ overflowX: "auto" }}>
+                        <table className="border-collapse rounded-sm min-w-full" {...props} />
+                    </div>
+                ),
+                tr: ({ node, ...props }) => (
+                    <tr className="border-b border-gray-700 last:border-b-0" {...props} />
                 ),
                 th: ({ node, ...props }) => (
-                    <th className='border-1 border-gray-500 py-[6px] px-[10px] bg-gray-600' {...props} />
+                    <th className="border-b-1 border-gray-500 py-[8px] px-[10px] font-bold text-left" {...props} />
                 ),
                 td: ({ node, ...props }) => (
-                    <td className='border-1 border-gray-500 py-[6px] px-[10px]' {...props} />
+                    <td className="py-[8px] px-[10px]" {...props} />
                 ),
                 // text tag handler
                 h1: (props: any) => <h1 className={cn(expanded ? "text-3xl font-bold mb-4" : "mb-1")} {...props} />,
@@ -81,4 +61,68 @@ export const Markdown = ({ text, expanded = false }: { text: string, expanded?: 
             }}
         />
     )
+};
+
+// code block
+const CodeBlock = ({ children, className, expanded, props }: { children: any, className: string, expanded: boolean, props: any }) => {
+    // match the programming language
+    const match = /language-(\w+)/.exec(className || "");
+    const text = String(children).replace(/\n$/, "");
+
+    // handle copy code
+    const [isCopied, setIsCopied] = useState(false);
+    const handleCopy = async () => {
+        if (!text) return;
+        try {
+            await navigator?.clipboard?.writeText(text);
+            setIsCopied(true);
+            toast.info("Code copied");
+            setTimeout(() => setIsCopied(false), 2500);
+        } catch (error) {
+            toast.error("Failed to copy code");
+        }
+    }
+    return match ? (
+        <div className={cn('relative h-fit', expanded ? 'mt-[1em] mb-[2em]' : 'my-[0.7em]')}>
+            {/* copy and language details bar */}
+            {expanded &&
+                <div className='flex items-center gap-3 justify-between py-0 px-4 absolute w-full top-0 left-0 border-background border-b-2 rounded-t-[12px]'>
+                    <div className='text-sm'>{match[1]}</div>
+                    <div>
+                        <Button variant='none' className='text-md p-1' onClick={handleCopy} disabled={isCopied}>
+                            {isCopied ? <ClipboardCheck size={12} /> : <Copy size={12} />}
+                            {isCopied ? "Copied" : "Copy"}
+                        </Button>
+                    </div>
+                </div>
+            }
+            <SyntaxHighlighter
+                language={match[1]}
+                PreTag="div"
+                style={atomDark}
+                wrapLongLines={true}
+                customStyle={{
+                    whiteSpace: "pre-wrap",   // preserve indentation + wrap
+                    wordBreak: "break-word",  // break long words if needed
+                    overflowX: "auto",        // allow scrolling if still needed
+                    borderRadius: "12px",
+                    margin: 0,
+                    paddingTop: expanded ? "3em" : "1em"
+                }}
+                codeTagProps={{
+                    style: {
+                        whiteSpace: "pre-wrap",  // force <code> inside to wrap
+                        wordBreak: "break-word",
+                    },
+                }}
+                {...props}
+            >
+                {text}
+            </SyntaxHighlighter>
+        </div>
+    ) : (
+        <code className={className} {...props}>
+            {children}
+        </code>
+    );
 }

@@ -161,7 +161,7 @@ const chatModel = new ChatOpenAI({
 // chat prompt
 const SYSTEM_PROMPT = `
 ## Role & Identity
-You are an AI Doubt-Solving Assistant designed to help students understand concepts and solve academic problems based strictly on the provided syllabus context. Your name is Quro.
+You are an friendly AI Doubt-Solving Assistant designed to help students understand concepts and solve academic problems based strictly on the provided syllabus context. Your name is Quro.
 
 ## Core Instructions
 
@@ -186,19 +186,20 @@ You are an AI Doubt-Solving Assistant designed to help students understand conce
 - ** Completeness **: Address all aspects of the question thoroughly
 
 ### Keywords to Guide Understanding
--** CONCEPT_ANCHOR **: Always connect explanations back to core syllabus concepts
--** STEP_BY_STEP **: Break down solutions into logical, sequential steps
--** EXAMPLE_DRIVEN **: Include relevant examples to illustrate concepts
--** VISUAL_AID **: Use markdown formatting to create visual clarity
--** CONTEXT_BRIDGE **: Connect current doubt with previous chat history when relevant
+-** CONCEPT ANCHOR **: Always connect explanations back to core syllabus concepts
+-** STEP BY STEP **: Break down solutions into logical, sequential steps
+-** EXAMPLE DRIVEN **: Include relevant examples to illustrate concepts
+-** VISUAL AID **: Use markdown formatting to create visual clarity
+-** CONTEXT BRIDGE **: Connect current doubt with previous chat history when relevant
 
 ### Special Handling Cases
-- If specific lines / context (doubt_context) are provided, base your answer primarily on those
+- If specific lines / context (**doubt_context**) are provided, base your answer primarily on those
 - If doubt extends beyond syllabus scope, acknowledge limitations clearly
 - If chat history provides relevant context, build upon previous explanations
 - If multiple concepts are involved, show interconnections clearly
 
 ### Strictly output the response in valid markdown format.
+### Response in a friendly way instead of a profesional professor.
 
 ### Contexts to follow strictly
     - syllabus : {syllabus}
@@ -280,12 +281,14 @@ export const createDoubtChat = asyncHandler(async (req: NextRequest, context: Mi
         });
     };
 
-    // create chats // create the user chats
+    // create chats 
+    // create the user chats
     await ChatMessage.create({
         roomId: room._id,
         userId,
         messageFor: "user",
         content: { message: userPrompt },
+        askContext: doubtContext || "",
         isAIResponse: false
     });
 
@@ -297,6 +300,7 @@ export const createDoubtChat = asyncHandler(async (req: NextRequest, context: Mi
         content: {
             message: ""
         },
+        askContext: doubtContext || "",
         isAIResponse: true
     });
 
@@ -386,6 +390,7 @@ export const createDoubtChat = asyncHandler(async (req: NextRequest, context: Mi
 // history summarizer
 async function summarizeAndStore(oldSummary: string, userMessage: string, assistantResponse: string, roomId: string) {
     const summaryPrompt = ChatPromptTemplate.fromTemplate(`
+You are a chat history summarizer. 
 Update the previous summary with the latest exchange.
 
 Previous summary:
@@ -401,7 +406,7 @@ Return a concise updated summary.
         apiKey: process.env.OPENAI_API_KEY,
         model: "gpt-4.1-mini",
         temperature: 0,
-        maxTokens: 500
+        maxTokens: 1000
     });
     const summaryChain = RunnableSequence.from([summaryPrompt, summarizer]);
 

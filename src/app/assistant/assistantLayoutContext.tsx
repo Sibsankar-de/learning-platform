@@ -196,14 +196,14 @@ const RoomItemComponent = ({ roomId, room, currentRoom, onClickRoom, onClickRemo
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
             >
-                <h3 className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                     <span className="text-primary">
                         {iconMap[room?.createType || room?.roomType]}
                     </span>
                     <h3 className="text-sm font-medium line-clamp-1">
                         {room.title}
                     </h3>
-                </h3>
+                </div>
                 {/* Room delete button */}
                 {isHovered &&
                     <div className="absolute right-1 h-[calc(100%-5px)]">

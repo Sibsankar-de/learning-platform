@@ -1,6 +1,6 @@
 "use client";
-import React, { useState, useRef, useEffect, useContext } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck, AudioLines, TextSelect } from "lucide-react";
+import React, { useState, useRef, useEffect, useContext, useLayoutEffect, useCallback } from "react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck, AudioLines, TextSelect, Copy, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, Highlighter, Quote, CornerDownRight, X } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
@@ -10,11 +10,12 @@ import { cn } from "@/components/ui/utils";
 import { Badge } from "@/components/ui/badge";
 import axios from "axios";
 import AuthContext from "@/contexts/authcontext";
-import { Loader } from "@/components/ui/loader";
+import ThreeDotSpinner, { Loader } from "@/components/ui/loader";
 import { DropDown } from "@/components/ui/dropDown";
 import AssistantRoomContext from "./assistantLayoutContext";
 import { useNavigation } from "@/hooks/navigation-control";
 import { Markdown } from "@/components/ui/markdown";
+import { toast } from "react-toastify";
 
 
 export default function AssistantPage() {
@@ -72,7 +73,9 @@ export default function AssistantPage() {
   const [selectedContent, setSelectedContent] = useState<Record<string, any> | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isInitiating, setIsInitiating] = useState(false);
   const [askResponse, setAskResponse] = useState<Record<string, any>>({});
+  const [selectedDoubtContext, setSelectedDoubtContext] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -113,7 +116,6 @@ export default function AssistantPage() {
               setMessages(list);
               // set the last message as context for create type rooms
               const lastMessage = list[list.length - 1];
-              console.log(lastMessage);
 
               if (tab === 'create' && lastMessage?.isAIResponse && !lastMessage.isMapUsed)
                 setModificationContext(lastMessage);
@@ -172,7 +174,7 @@ export default function AssistantPage() {
     addParam('room', id);
     setRoomList([newRoom, ...(roomList || [])]);
     setRoomId(id);
-  }
+  };
 
   // handle course create message
   const handleCourseCreateResponse = async (prompt: string) => {
@@ -239,6 +241,7 @@ export default function AssistantPage() {
     if (!prompt || !contentId || !contentType) return;
 
     try {
+      setIsInitiating(true);
       const res = await fetch("/api/assistant/ask-doubt", {
         method: "POST",
         headers: {
@@ -249,7 +252,7 @@ export default function AssistantPage() {
           contentId,
           contentType,
           roomId,
-          doubtContext: ""
+          doubtContext: selectedDoubtContext || ""
         }),
       });
 
@@ -268,8 +271,9 @@ export default function AssistantPage() {
         const token = decoder.decode(value, { stream: true });
         let chunkValue = "";
         if (i === 0) {
+          setIsInitiating(false);
           // parse the first token
-          const parsedToken = JSON.parse(token);
+          const parsedToken = JSON.parse(token || "");
           chunkValue = parsedToken?.chunk || "";
           // add the room
           if (!roomId) {
@@ -282,7 +286,8 @@ export default function AssistantPage() {
             content: {
               message: chunkValue,
             },
-            isAIResponse: true
+            isAIResponse: true,
+            isGenerating: true,
           };
           setMessages(prev => ([...prev, newMessage]));
           setAskResponse(newMessage);
@@ -293,8 +298,9 @@ export default function AssistantPage() {
             ...prev,
             content: {
               message: prev.content.message + chunkValue,
-            }
-          }))
+            },
+            isGenerating: !done
+          }));
         }
         // increament
         i++;
@@ -329,12 +335,14 @@ export default function AssistantPage() {
       content: {
         message: prompt
       },
-      isAIResponse: false
+      isAIResponse: false,
+      askContext: selectedDoubtContext
     };
     setMessages([...messages, userMessage]);
 
     setIsGenerating(true);
     setInputValue("");
+    setSelectedDoubtContext("");
     // handle functions based on tab
     if (tab === 'create') {
       if (createMode === 'course')
@@ -478,7 +486,14 @@ export default function AssistantPage() {
                               }
                             </>
                           )
-                          : <DoubtAskAIBubble data={message} />
+                          : <DoubtAskAIBubble
+                            data={message}
+                            isGenerating={isGenerating}
+                            onSelectAsk={text => {
+                              setSelectedDoubtContext(text);
+                              textareaRef.current?.focus();
+                            }}
+                          />
                         : <UserChatBubble data={message} />
                       }
 
@@ -488,7 +503,7 @@ export default function AssistantPage() {
                 })}
 
                 {/* Typing Indicator */}
-                {isGenerating && <TypingIndicator />}
+                {isGenerating && <GenerationIndicator type={tab} isInitiating={isInitiating} />}
 
                 <div ref={messagesEndRef} />
               </div>
@@ -512,6 +527,18 @@ export default function AssistantPage() {
 
                       {/* Input Box */}
                       <div className="flex-1 relative rounded-[10px] transition-colors p-2 linear-background">
+                        {/* contexts */}
+                        {selectedDoubtContext &&
+                          <div className="flex items-start justify-between gap-2 w-full bg-card/60 p-2 rounded-xl">
+                            <div className="flex items-start gap-2">
+                              <div><CornerDownRight size={15} /></div>
+                              <p className="line-clamp-2 text-sm text-[var(--text-light)]">{selectedDoubtContext}</p>
+                            </div>
+                            <Button variant="none" className="p-1" onClick={() => setSelectedDoubtContext("")}><X size={15} /></Button>
+                          </div>
+                        }
+
+                        {/* text area */}
                         <textarea
                           ref={textareaRef}
                           value={inputValue}
@@ -600,7 +627,7 @@ export default function AssistantPage() {
   );
 };
 
-const TypingIndicator = () => {
+const GenerationIndicator = ({ type = 'create', isInitiating = false }: { type?: string, isInitiating?: boolean }) => {
   const texts = ["Creating your path", "Getting ready", "Preparing..."];
 
   const [index, setIndex] = useState(0);
@@ -614,31 +641,51 @@ const TypingIndicator = () => {
 
   return (
     <div className="flex items-center min-h-[32px]">
-      <Loader size={20} />
-      <div className="ml-2 relative h-7 w-[180px] overflow-hidden">
-        <div
-          className="absolute left-0 top-0 transition-transform duration-500"
-          style={{
-            transform: `translateY(-${index * 1.75}rem)`,
-          }}
-        >
-          {texts.map((text, i) => (
+      {type === 'create'
+        ? <>
+          <Loader size={20} />
+          <div className="ml-2 relative h-7 w-[180px] overflow-hidden">
             <div
-              key={i}
+              className="absolute left-0 top-0 transition-transform duration-500"
+              style={{
+                transform: `translateY(-${index * 1.75}rem)`,
+              }}
+            >
+              {texts.map((text, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    "h-7 flex items-center text-base font-medium transition-all duration-500",
+                    "bg-gradient-to-r bg-clip-text text-transparent gradient-assistant-indicator"
+                  )}
+                  style={{
+                    opacity: index === i ? 1 : 0.5,
+                    transition: "opacity 0.5s",
+                  }}
+                >
+                  {text}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+        : <>
+          <ThreeDotSpinner dotSize={7} gap={4} />
+          {isInitiating &&
+            <div
               className={cn(
-                "h-7 flex items-center text-base font-medium transition-all duration-500",
+                "ml-4 h-7 flex items-center text-base font-medium transition-all duration-500",
                 "bg-gradient-to-r bg-clip-text text-transparent gradient-assistant-indicator"
               )}
               style={{
-                opacity: index === i ? 1 : 0.5,
+                opacity: 1,
                 transition: "opacity 0.5s",
               }}
             >
-              {text}
-            </div>
-          ))}
-        </div>
-      </div>
+              Generating response...
+            </div>}
+        </>
+      }
     </div>
   );
 };
@@ -658,15 +705,23 @@ const ErrorIndicator = ({ data }: { data: Record<string, any> }) => {
 
 // user chat bubble
 const UserChatBubble = ({ data }: { data: Record<string, any> }) => (
-  <div className="flex justify-end">
-    <div className="flex gap-3 max-w-[80%] flex-row-reverse">
-      <div className="">
-        <span><Avatar className="w-8 h-8" /></span>
+  <div className="flex justify-end mb-7">
+    <div className="grid grid-cols-[1fr_auto] gap-3 max-w-[80%]">
+      <div className="flex flex-col items-end">
+        {data?.askContext &&
+          <div className="flex items-start gap-2 bg-card/50 p-2 rounded-xl mb-1">
+            <div><CornerDownRight size={15} /></div>
+            <div className="text-sm text-[var(--text-light)] line-clamp-5">{data?.askContext}</div>
+          </div>
+        }
+        <div className="rounded-2xl px-3 sm:px-4 py-2 sm:py-3 bg-secondary/40 border ml-2 sm:ml-4 w-fit">
+          <p className="whitespace-pre-wrap">
+            {data.content?.message}
+          </p>
+        </div>
       </div>
-      <div className="rounded-2xl px-3 sm:px-4 py-2 sm:py-3 bg-secondary/40 border ml-2 sm:ml-4">
-        <p className="whitespace-pre-wrap text-sm sm:text-base">
-          {data.content?.message}
-        </p>
+      <div>
+        <Avatar className="w-8 h-8" />
       </div>
     </div>
   </div>
@@ -962,14 +1017,144 @@ const TestSeriesAIBubble = ({ data, onClickModify }: { data: Record<string, any>
 };
 
 // ask ai bubble
-const DoubtAskAIBubble = ({ data }: { data: Record<string, any> }) => {
+const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<string, any>, isGenerating: boolean, onSelectAsk: (text: string) => void }) => {
   const message = data?.content?.message || "";
+  const textBoxRef = useRef<HTMLDivElement | null>(null);
+
+  // handle copy text
+  const [isCopied, setIsCopied] = useState(false);
+  const handleCopy = async () => {
+    const text = textBoxRef.current?.innerText || "";
+    if (!text) return;
+    try {
+      await navigator?.clipboard?.writeText(text);
+      setIsCopied(true);
+      toast.info("Text copied to clipboard");
+      setTimeout(() => setIsCopied(false), 2500);
+    } catch (error) {
+      toast.error("Failed to copy");
+    }
+  };
+
+  // handle selection
+  const [selectedText, setSelectedText] = useState("");
+  const [buttonPosition, setButtonPosition] = useState<{ x: number; y: number } | null>(null);
+  const [showButton, setShowButton] = useState(false);
+  const handleSelection = useCallback((data: any) => {
+    const { text, top, left } = data || {};
+    if (text) {
+      setSelectedText(text);
+      setShowButton(true);
+    } else {
+      setShowButton(false);
+    }
+    if (top && left) setButtonPosition({ x: left, y: top });
+    else setButtonPosition(null);
+  }, []);
+
+  // handle selection box
+  const selectionBoxRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const handleSelectionClose = (e: MouseEvent) => {
+      setTimeout(() => {
+        if (showButton && selectionBoxRef.current && !selectionBoxRef.current?.contains(e.target as Node)) {
+          setShowButton(false);
+          setButtonPosition(null);
+        }
+      }, 100);
+    }
+
+    document.addEventListener("mousedown", handleSelectionClose);
+    return () => document.removeEventListener("mousedown", handleSelectionClose);
+  }, [showButton]);
+
+
+  if (!data) return null;
   return (
     <div className="w-full mb-12 mt-8">
-      <Markdown text={message} expanded />
+      <div className="mb-3 relative" ref={textBoxRef}>
+        <AskBubbleContent text={message} onSelect={handleSelection} />
+        {/* Options on select */}
+        {(showButton && buttonPosition) &&
+          <div
+            ref={selectionBoxRef}
+            className="absolute"
+            style={{
+              top: `${buttonPosition.y + window.scrollY}px`,
+              left: `${buttonPosition.x}px`,
+              transform: "translate(-50%, -100%)",
+            }}
+          >
+            <div className="flex flex-col items-center ask-bubble-selection">
+              <div className="bg-gray-900/50 backdrop-blur-xl border-2 border-border p-1 rounded-xl flex items-center gap-1 shadow-lg shadow-card/20">
+                <Button
+                  variant="outline"
+                  className="text-sm"
+                  onClick={() => {
+                    onSelectAsk(selectedText);
+                    setShowButton(false);
+                  }}
+                >
+                  <Quote size={15} fill="var(--foreground)" />
+                  Ask Doubt
+                </Button>
+                <Button variant="outline" className="text-sm" tooltip="Highlight">
+                  <Highlighter size={15} />
+                </Button>
+                <Button variant="outline" className="text-sm" tooltip="Add message">
+                  <MessageSquareQuote size={15} />
+                </Button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+      {/* Bottom pane */}
+      {!data?.isGenerating &&
+        <div className="flex items-center gap-2">
+          <Button variant="none" className="p-1.5 hover:bg-card/70" tooltip="Copy" onClick={handleCopy} disabled={isCopied}>
+            {isCopied ? <Check size={15} /> : <Copy size={15} />}
+          </Button>
+          <Button variant="none" className="p-1.5 hover:bg-card/70" tooltip="Like"><ThumbsUp size={15} /></Button>
+          <Button variant="none" className="p-1.5 hover:bg-card/70" tooltip="Dislike"><ThumbsDown size={15} /></Button>
+        </div>
+      }
     </div>
   )
 }
+// markdown component
+const AskBubbleContent = React.memo(function Child({ text, onSelect }: { text: string, onSelect: (obj: any) => void }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const handleMouseUp = () => {
+    const selection = window.getSelection();
+    const text = selection?.toString().trim();
+
+    if (selection && text && containerRef.current) {
+      const range = selection.getRangeAt(0);
+      const rect = range.getBoundingClientRect(); // Coords relative to the viewport
+      const containerRect = containerRef.current.getBoundingClientRect(); // Parent coords
+
+      // Calculate position relative to the container
+      const top = rect.top - containerRect.top - 10; // Position popover 35px above selection
+      const left = rect.left - containerRect.left + (rect.width / 2) - 50; // Center the popover horizontally
+      pendingSelection.current.text = text;
+      onSelect({ text, top, left });
+    } else {
+      // Hide popover if no text is selected
+      pendingSelection.current = {};
+      onSelect(null);
+    }
+  };
+
+  const pendingSelection = useRef<Record<string, any>>({});
+
+  return (
+    <div ref={containerRef} onMouseUp={handleMouseUp}>
+      <Markdown text={text} expanded />
+    </div>
+  )
+});
 
 // assistant page content selector
 const ContentSelector = ({ onSelect }: { onSelect: ((data: any) => void) }) => {

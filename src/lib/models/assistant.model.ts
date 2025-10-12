@@ -72,6 +72,10 @@ const chatMessageSchema = new Schema({
         type: Boolean,
         default: false
     },
+    askContext: {
+        type: String,
+        default: ""
+    },
     isMapUsed: {
         type: Boolean,
         default: false

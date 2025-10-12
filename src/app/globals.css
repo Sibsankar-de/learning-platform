@@ -1127,3 +1127,31 @@ input[type="radio"]:checked {
 .canvas-select {
   cursor: default;
 }
+
+/* assistant page ask  bubble  */
+.ask-bubble-selection::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 10px solid var(--border);
+}
+
+.ask-bubble-selection {
+  transform-origin: bottom;
+  animation: selectionBtnBoxAnim 0.1s ease-out 1;
+}
+
+@keyframes selectionBtnBoxAnim {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
