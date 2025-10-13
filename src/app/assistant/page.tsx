@@ -16,7 +16,8 @@ import AssistantRoomContext from "./assistantLayoutContext";
 import { useNavigation } from "@/hooks/navigation-control";
 import { Markdown } from "@/components/ui/markdown";
 import { toast } from "react-toastify";
-
+import removeMd from "remove-markdown";
+import safeWithEscapeText from "@/helpers/safeWithEscapeText";
 
 export default function AssistantPage() {
   const router = useRouter();
@@ -444,7 +445,7 @@ export default function AssistantPage() {
 
         <div className="max-h-[calc(100vh-62px)] grid grid-rows-[1fr_auto]">
           {/* Chat Content */}
-          <div className="flex-1 px-3 sm:px-4 py-4 sm:py-6 overflow-y-auto" ref={containerRef} onScroll={handleScroll} >
+          <div className="flex-1 px-5 sm:px-4 py-4 sm:py-6 overflow-y-auto" ref={containerRef} onScroll={handleScroll} >
             <div className={cn("max-w-4xl mx-auto space-y-6 mt-12", (messages.length > 0 || (roomId && isMessagesLoading)) && "min-h-screen")}>
               {/* Assistant Welcome */}
               {(messages?.length === 0 && !isMessagesLoading) && (
@@ -1019,6 +1020,7 @@ const TestSeriesAIBubble = ({ data, onClickModify }: { data: Record<string, any>
 // ask ai bubble
 const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<string, any>, isGenerating: boolean, onSelectAsk: (text: string) => void }) => {
   const message = data?.content?.message || "";
+  const plainedText = removeMd(message);
   const textBoxRef = useRef<HTMLDivElement | null>(null);
 
   // handle copy text
@@ -1036,21 +1038,48 @@ const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<st
     }
   };
 
+  // Function to count which occurrence the selected text is
+  const getOccurrenceIndex = (text: string, fullText: string): number => {
+    const safeText = safeWithEscapeText(text);
+    const regex = new RegExp(safeText, "gi");
+    let count = 0;
+    let match;
+    const selection = window.getSelection()?.toString();
+
+    while ((match = regex.exec(fullText)) !== null) {
+      count++;
+      if (match[0] === selection) {
+        return count;
+      }
+    }
+    return 1; // fallback
+  };
+
+  // highlights and notes
+  const [highlights, setHighlights] = useState<Record<string, any>[]>([]);
+  const [triggerChange, setTriggerChange] = useState(0);
+
   // handle selection
   const [selectedText, setSelectedText] = useState("");
   const [buttonPosition, setButtonPosition] = useState<{ x: number; y: number } | null>(null);
   const [showButton, setShowButton] = useState(false);
+
+  // handle selection
   const handleSelection = useCallback((data: any) => {
     const { text, top, left } = data || {};
-    if (text) {
+    if (text && text?.length > 0) {
       setSelectedText(text);
       setShowButton(true);
     } else {
       setShowButton(false);
     }
-    if (top && left) setButtonPosition({ x: left, y: top });
+    if (top && left) {
+
+      setButtonPosition({ x: left, y: top });
+    }
     else setButtonPosition(null);
   }, []);
+
 
   // handle selection box
   const selectionBoxRef = useRef<HTMLDivElement | null>(null);
@@ -1068,12 +1097,13 @@ const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<st
     return () => document.removeEventListener("mousedown", handleSelectionClose);
   }, [showButton]);
 
-
   if (!data) return null;
   return (
     <div className="w-full mb-12 mt-8">
       <div className="mb-3 relative" ref={textBoxRef}>
-        <AskBubbleContent text={message} onSelect={handleSelection} />
+        <AskBubbleContentWraper key={triggerChange} onSelect={handleSelection} >
+          <Markdown key={triggerChange} text={message} expanded highlights={highlights} />
+        </AskBubbleContentWraper>
         {/* Options on select */}
         {(showButton && buttonPosition) &&
           <div
@@ -1123,35 +1153,59 @@ const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<st
   )
 }
 // markdown component
-const AskBubbleContent = React.memo(function Child({ text, onSelect }: { text: string, onSelect: (obj: any) => void }) {
+const AskBubbleContentWraper = React.memo(function Child({ children, onSelect }: { children: React.ReactNode, onSelect: (obj: any) => void }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const handleMouseUp = () => {
-    const selection = window.getSelection();
-    const text = selection?.toString().trim();
+  useEffect(() => {
+    const handleSelectionChange = () => {
+      const selection = window.getSelection();
+      const text = selection?.toString().trim();
 
-    if (selection && text && containerRef.current) {
+      // Ensure the selection is inside the container
+      if (
+        !selection ||
+        !text ||
+        !containerRef.current ||
+        !containerRef.current.contains(selection.anchorNode)
+      ) {
+        onSelect(null);
+        return;
+      }
+
+      // Safe to calculate position
       const range = selection.getRangeAt(0);
-      const rect = range.getBoundingClientRect(); // Coords relative to the viewport
-      const containerRect = containerRef.current.getBoundingClientRect(); // Parent coords
+      const rect = range.getBoundingClientRect();
+      const containerRect = containerRef.current.getBoundingClientRect();
 
-      // Calculate position relative to the container
-      const top = rect.top - containerRect.top - 10; // Position popover 35px above selection
-      const left = rect.left - containerRect.left + (rect.width / 2) - 50; // Center the popover horizontally
-      pendingSelection.current.text = text;
+      const top = rect.top - containerRect.top - 10;
+      const left = rect.left - containerRect.left + rect.width / 2 - 50;
+
       onSelect({ text, top, left });
-    } else {
-      // Hide popover if no text is selected
-      pendingSelection.current = {};
-      onSelect(null);
-    }
-  };
+    };
 
-  const pendingSelection = useRef<Record<string, any>>({});
+    document.addEventListener("selectionchange", handleSelectionChange);
+
+    // Hide when tapping outside the container
+    const handleTouchStart = (e: TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        onSelect(null);
+      }
+    };
+    document.addEventListener("touchstart", handleTouchStart);
+
+    return () => {
+      document.removeEventListener("selectionchange", handleSelectionChange);
+      document.removeEventListener("touchstart", handleTouchStart);
+    };
+  }, []);
+
+
+  // prevents children re-rendering
+  const initialChildren = useRef(children);
 
   return (
-    <div ref={containerRef} onMouseUp={handleMouseUp}>
-      <Markdown text={text} expanded />
+    <div ref={containerRef}>
+      {initialChildren.current}
     </div>
   )
 });

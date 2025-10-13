@@ -417,3 +417,28 @@ Return a concise updated summary.
         chatSummary: newSummary.content || ""
     }, { new: true });
 };
+
+// highlight and notes functions
+export const updateHighlightsAndNotes = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { messageId, highlights, notes } = await req.json();
+
+    if (!messageId) throw new ApiError(402, "Message id is required");
+
+    const message = await ChatMessage.findById(messageId);
+    if (!message || !message.isAIResponse) throw new ApiError(402, "Invalid message id");
+
+    // update highlights
+    if (highlights) {
+        message.highlights = highlights;
+    }
+
+    // add notes
+    if (notes) {
+        message.notes = notes;
+    }
+
+    await message.save({ validateBeforeSave: false });
+
+    return NextResponse.json(new ApiResponse(200, {}, "Highlights and notes added"));
+});

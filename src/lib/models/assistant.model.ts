@@ -84,6 +84,14 @@ const chatMessageSchema = new Schema({
         type: Boolean,
         default: false
     },
+    highlights: {
+        type: Array,
+        default: []
+    },
+    notes: {
+        type: Array,
+        default: []
+    }
 }, { timestamps: true });
 
 // auto inc the count

@@ -80,7 +80,7 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
         <AssistantRoomContext.Provider value={{ setRoomList, currentRoom, setCurrentRoom, roomList }}>
             <div className={`h-[calc(100dvh-62px)] bg-background flex transition-all duration-300`}>
                 {/* Sidebar */}
-                <div className={`fixed lg:sticky top-[62px] left-0 z-50 h-[calc(100vh-62px)] transition-all duration-300 flex flex-col shrink-0 overflow-x-hidden ${sidebarCollapsed ? "w-0" : "w-[100vw] sm:w-80"} bg-[var(--card)]`}>
+                <div className={`fixed lg:sticky top-[62px] left-0 z-50 h-[calc(100vh-62px)] transition-all duration-300 flex flex-col shrink-0 overflow-x-hidden ${sidebarCollapsed ? "w-0" : "w-[80vw] sm:w-80"} bg-[var(--card)]`}>
 
                     {!sidebarCollapsed && (
                         <React.Fragment>
@@ -131,7 +131,10 @@ export const AssistantRoomLayout = ({ children }: { children: React.ReactNode })
                     )}
                 </div>
 
-                <div className="w-full">
+                {/* Bg overlay for mobile devices */}
+                {(!sidebarCollapsed && window.innerWidth < 1024) && <div className="fixed top-[62px] left-0 h-[calc(100dvh-62px)] w-screen bg-black/20 backdrop-blur-[5px] z-30" onClick={() => setSidebarCollapsed(true)} />}
+
+                <div className={cn("w-full", (!sidebarCollapsed && window.innerWidth < 1024) && "origin-right scale-90 transition-all duration-200")} >
                     {/* Top Controls (Menu + Plus aligned) */}
                     {sidebarCollapsed &&
                         <div className="flex items-center gap-2 bg-background w-full p-2 fixed top-[62px] z-30">

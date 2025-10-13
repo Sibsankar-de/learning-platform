@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { atomDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
@@ -14,14 +15,14 @@ import { cn } from './utils';
 import { Button } from './Button';
 import { ClipboardCheck, Copy } from 'lucide-react';
 import { toast } from 'react-toastify';
+import rehypeHighlightText from '../plugins/rehypeHighlightText';
 
-export const Markdown = ({ text, expanded = false }: { text: string, expanded?: boolean }) => {
-
+export const Markdown = ({ text, expanded = false, highlights = [] }: { text: string, expanded?: boolean, highlights?: Record<string, any>[] }) => {
     return (
         <ReactMarkdown
             children={text}
             remarkPlugins={[remarkMath, remarkGfm]}
-            rehypePlugins={[rehypeKatex]}
+            rehypePlugins={[rehypeKatex, rehypeRaw, [rehypeHighlightText, { highlights }]]}
             components={{
                 // code block handler
                 code({ children, className, node, style, ref, ...props }) {
