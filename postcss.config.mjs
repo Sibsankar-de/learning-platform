@@ -1,7 +1,5 @@
-import tailwindcssAnimate from "tailwindcss-animate";
-
 const config = {
-  plugins: ["@tailwindcss/postcss", tailwindcssAnimate],
+  plugins: ["@tailwindcss/postcss"],
 };
 
 export default config;
