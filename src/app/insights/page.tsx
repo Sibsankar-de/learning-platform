@@ -151,7 +151,7 @@ export default function InsightPage() {
             </span>
             Monthly Streak
           </div>
-          <StreakCalendar streakDays={streakData} className='sticky top-[70px]' />
+          <StreakCalendar className='sticky top-[70px]' />
         </div>
 
       </div>
