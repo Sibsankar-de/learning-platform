@@ -1,5 +1,11 @@
+import { NextRequest, NextResponse } from "next/server";
 import { MonthlyReport } from "../models/report.model";
+import { asyncHandler } from "../utils/asynchandler";
 import { formatDateStr, getDayDifference, resetTime } from "../utils/formatDate"
+import { MiddlewareContext } from "../../../types/middleware";
+import { ApiError } from "../utils/error-handler";
+import mongoose from "mongoose";
+import { ApiResponse } from "../utils/response-handler";
 
 export const addStreakReport = async (date: Date | string, userId: string, content: Record<string, any>, points: number) => {
     if (!date || !userId || !content) return;
@@ -56,6 +62,7 @@ export const addStreakReport = async (date: Date | string, userId: string, conte
         streakData.push({
             date: date,
             counts: 1,
+            points: points,
             completedContents: [{ ...content }]
         })
     }
@@ -67,5 +74,58 @@ export const addStreakReport = async (date: Date | string, userId: string, conte
     await monthlyReport.save({ validateBeforeSave: false });
 
     return { streakId: monthlyReport._id };
+};
 
-}
+// fetch monthly streaks
+export const fetchStreakDataByMonth = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { searchParams } = new URL(req.url);
+    const date = searchParams.get('date');
+
+    if (!date) throw new ApiError(400, "Date is Required");
+    const { monthNumber, year } = formatDateStr(date);
+
+    // find the object
+    const streakObj = await MonthlyReport.aggregate([
+        {
+            $match: {
+                userId: new mongoose.Types.ObjectId(userId),
+                month: monthNumber,
+                year
+            }
+        },
+        // create key value pairs of date (ISO string) and counts
+        {
+            $addFields: {
+                streakPairs: {
+                    $map: {
+                        input: "$streakData",
+                        as: "item",
+                        in: {
+                            k: { $dateToString: { format: "%Y-%m-%dT%H:%M:%S.%LZ", date: "$$item.date", timezone: "UTC" } },
+                            v: "$$item.counts"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            $addFields: {
+                streakDays: { $arrayToObject: "$streakPairs" }
+            }
+        },
+        {
+            $project: {
+                _id: 1,
+                userId: 1,
+                month: 1,
+                year: 1,
+                longestStreak: 1,
+                currentStreak: 1,
+                streakDays: 1
+            }
+        }
+    ]);
+
+    return NextResponse.json(new ApiResponse(200, streakObj[0], "Streaks fetched"));
+});

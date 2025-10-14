@@ -15,7 +15,7 @@ const completedContentSchema = new Schema({
 const streakSchema = new Schema({
     date: {
         type: Date,
-        default: Date.now()
+        default: new Date(Date.now())
     },
     counts: {
         type: Number,
@@ -79,9 +79,14 @@ const monthlyReportSchema = new Schema({
 }, { timestamps: true });
 
 // update longest streak
-monthlyReportSchema.post('save', function () {
-    if (this.isModified('currentStreak'))
-        this.longestStreak = Math.max(this.longestStreak, this.currentStreak);
+monthlyReportSchema.post('save', async function (doc) {
+    if (doc.isModified('currentStreak')) {
+        const newLongestStreak = Math.max(doc.longestStreak, doc.currentStreak);
+        if (newLongestStreak !== doc.longestStreak) {
+            doc.longestStreak = newLongestStreak;
+            await doc.save();
+        }
+    }
 });
 
 // setting devmode

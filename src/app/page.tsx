@@ -132,6 +132,9 @@ export default function Home() {
 
   }, [activeTab, user, isAuthenticated]);
 
+  // continue content
+  const continueContent = (courseList && courseList?.length > 0) ? courseList[0] : null;
+
 
   // set the page title
   useEffect(() => {
@@ -150,20 +153,21 @@ export default function Home() {
             <h4 className="text-[var(--primary)] text-xl">{greetingMessage}</h4>
           </div>
           {/* previous Course continuation */}
-          <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
-            <Button><span><CirclePlay /></span><span>Continue Learning</span></Button>
-            <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200 max-md:text-sm">
-              <Clock size={16} className="mr-2" />
-              <div className="flex items-center">
-                <span>Next</span>
-                <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
-                <span>Modules in python</span>
+          {continueContent &&
+            <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
+              <Button><span><CirclePlay /></span><span>Continue Learning</span></Button>
+              <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200 max-md:text-sm">
+                <Clock size={16} className="mr-2" />
+                <div className="flex items-center">
+                  <span>Next</span>
+                  <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
+                  <span className="line-clamp-1">{continueContent?.title}</span>
+                </div>
+                <Dot />
+                <span>{continueContent?.percentCompleted || 0}% Complete</span>
               </div>
-              <Dot />
-              <span>10% Complete</span>
             </div>
-
-          </div>
+          }
         </div>
         {/* Your courses and add new btn */}
         <div className="flex items-center justify-between ">

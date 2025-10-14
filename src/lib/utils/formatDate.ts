@@ -59,3 +59,21 @@ export function resetTime(dateInput: Date | string): Date {
 
     return resetDate;
 }
+
+export function addDays(dateStr: string, days: number = 1) {
+    const date = new Date(dateStr);
+
+    // Validate input
+    if (isNaN(date.getTime())) {
+        throw new Error("Invalid date string provided");
+    }
+
+    // Add one day
+    date.setDate(date.getDate() + days);
+
+    // Reset time to midnight (local time)
+    date.setHours(0, 0, 0, 0);
+
+    // Return as ISO string (UTC time)
+    return date.toISOString();
+}

@@ -3,24 +3,31 @@
 import { Calendar, Flame } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import { cn } from "./utils";
+import { addDays } from "@/lib/utils/formatDate";
 
 // Props for streaks
 type StreakCalendarProps = {
-  streakDays?: number[]; // list of dates that are streaks (e.g., [1,2,5,10])
+  streakData?: Record<string, any>; // list of dates that are streaks (e.g., [1,2,5,10])
   className?: string
 };
 
-export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [], className }) => {
+export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakData = {}, className }) => {
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth()); // 0-11
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
+
+  // streak list
+  const streakDays = streakData?.streakDays || {};
+
+
 
   // --- Helper to get days grid
   const getDaysInMonthGrid = (month: number, year: number) => {
     const firstDay = new Date(year, month, 1).getDay(); // Sun=0
     const lastDate = new Date(year, month + 1, 0).getDate();
+    const firstDate = new Date(year, month, 1).toISOString();
 
-    const days: (number | null)[] = [];
+    const days: (Record<any, any> | null)[] = [];
 
     // Empty slots before 1st
     for (let i = 0; i < firstDay; i++) {
@@ -28,8 +35,9 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [],
     }
 
     // Actual days
-    for (let d = 1; d <= lastDate; d++) {
-      days.push(d);
+    for (let d = 0; d < lastDate; d++) {
+      const date = addDays(firstDate, d);
+      days.push({ date, number: d + 1 });
     }
 
     // Fill till Saturday
@@ -42,6 +50,9 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [],
   };
 
   const daysWithPadding = useMemo(() => getDaysInMonthGrid(currentMonth, currentYear), [currentMonth, currentYear]);
+
+  console.log("streak days: ", streakDays);
+  console.log("all days: ", daysWithPadding);
 
   // --- Month label
   const monthNames = [
@@ -71,8 +82,8 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [],
 
           {/* Dates Grid */}
           <div className="grid grid-cols-7 gap-1 text-center items-center">
-            {daysWithPadding.map((day, idx) => {
-              const isStreak = day !== null && streakDays.includes(day);
+            {daysWithPadding.map((day: any, idx) => {
+              const isStreak = (day !== null && streakDays[day?.date]) && streakDays[day.date] > 0;
               return (
                 <div
                   key={idx}
@@ -84,34 +95,13 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [],
                     }`}
                 >
                   {day ? (isStreak ?
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                      width="24" height="24"
-                      viewBox="0 0 24 24"
-                      fill="url(#fireGradient)"
-                      stroke="url(#fireGradient)"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="lucide lucide-flame">
-                      <defs>
-                        <linearGradient id="fireGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                          <stop offset="0%" stopColor="#ffcc00" />
-                          <stop offset="40%" stopColor="#ff6600" />
-                          <stop offset="70%" stopColor="#ff0000" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 
-           .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 
-           1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
-                    </svg>
-
-                    : day) : ""}
+                    <FireIcon />
+                    : day?.number) : ""}
                 </div>
               );
             })}
           </div>
         </div>
-
       </div>
 
       <div className="flex items-center justify-center mb-4 !p-0">
@@ -119,61 +109,67 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakDays = [],
         <div className="flex flex-col items-center justify-center gap-2 py-2 px-4 border-r w-full">
           <h2 className="text-lg">Current Streak</h2>
           <div className="flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg"
-              width="24" height="28"
-              viewBox="0 0 24 24"
-              fill="url(#fireGradient)"
-              stroke="url(#fireGradient)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-flame">
-              <defs>
-                <linearGradient id="fireGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#ffcc00" />
-                  <stop offset="40%" stopColor="#ff6600" />
-                  <stop offset="70%" stopColor="#ff0000" />
-                </linearGradient>
-              </defs>
-              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 
-           .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 
-           1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
-            </svg>
-            <span className="font-lg">11</span>
+            <FireIcon />
+            <span className="font-lg">{streakData?.currentStreak || 0}</span>
           </div>
         </div>
         {/* Max streak */}
         <div className="flex flex-col items-center justify-center gap-2 py-2 px-4 w-full">
           <h2 className="text-lg">Max Streak</h2>
           <div className="flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg"
-              width="40" height="28"
-              viewBox="0 0 120 30">
-
-              <defs>
-                <linearGradient id="fireGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#ffcc00" />
-                  <stop offset="40%" stopColor="#ff6600" />
-                  <stop offset="70%" stopColor="#ff0000" />
-                  <stop offset="100%" stopColor="#8000ff" />
-                </linearGradient>
-              </defs>
-
-              <text x="50%" y="50%"
-                dominantBaseline="middle"
-                textAnchor="middle"
-                fontSize="64"
-                fontFamily="monospace"
-                fill="url(#fireGradient)">
-                &lt;/&gt;
-              </text>
-            </svg>
-
-            <span className="font-lg">11</span>
+            <MaxStreakIcon />
+            <span className="font-lg">{streakData?.longestStreak || 0}</span>
           </div>
         </div>
       </div>
     </div>
-
   );
 };
+
+export const FireIcon = ({ size = 24 }: { size?: number }) => (
+  <svg xmlns="http://www.w3.org/2000/svg"
+    width={size} height={size + 4}
+    viewBox="0 0 24 24"
+    fill="url(#fireGradient)"
+    stroke="url(#fireGradient)"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="lucide lucide-flame">
+    <defs>
+      <linearGradient id="fireGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stopColor="#ffcc00" />
+        <stop offset="40%" stopColor="#ff6600" />
+        <stop offset="70%" stopColor="#ff0000" />
+      </linearGradient>
+    </defs>
+    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 
+           .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 
+           1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+  </svg>
+);
+
+const MaxStreakIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg"
+    width="40" height="28"
+    viewBox="0 0 120 30">
+
+    <defs>
+      <linearGradient id="fireGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stopColor="#ffcc00" />
+        <stop offset="40%" stopColor="#ff6600" />
+        <stop offset="70%" stopColor="#ff0000" />
+        <stop offset="100%" stopColor="#8000ff" />
+      </linearGradient>
+    </defs>
+
+    <text x="50%" y="50%"
+      dominantBaseline="middle"
+      textAnchor="middle"
+      fontSize="64"
+      fontFamily="monospace"
+      fill="url(#fireGradient)">
+      &lt;/&gt;
+    </text>
+  </svg>
+)

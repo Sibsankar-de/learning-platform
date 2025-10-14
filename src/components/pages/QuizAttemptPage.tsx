@@ -156,7 +156,7 @@ export function QuizAttemptComponent({ quizData, setQuizData, handleNavigation, 
                 attempt: {
                     answers,
                     timeTaken: (completionTime - timeLeft),
-                    attemptDate: Date.now(),
+                    attemptDate: new Date(Date.now()),
                     focusChangeTimes
                 }
             }

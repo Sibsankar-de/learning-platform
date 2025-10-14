@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Button } from "./ui/Button";
 import { NotificationPanel, useNotifications } from "./NotificationPanel";
 import { Bell, Bot, Flame, LogIn, NotebookPen } from "lucide-react";
@@ -11,22 +11,18 @@ import Link from "next/link";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { Avatar } from "./ui/avatar";
 import { DropDown } from "./ui/dropDown";
-import { StreakCalendar } from "./ui/streakCalendar";
+import { FireIcon, StreakCalendar } from "./ui/streakCalendar";
 import { AuthenticatedContainer } from "./ui/authenticated-container";
 import AuthContext from "@/contexts/authcontext";
 import { cn } from "./ui/utils";
+import axios from "axios";
+import { resetTime } from "@/lib/utils/formatDate";
+import { Loader } from "./ui/loader";
 
 export const NavBar = () => {
 
   // handle auth contexts
   const { isAuthenticated } = useContext(AuthContext)!;
-
-  const user = {
-    profileImage: "",
-    userName: "mr_sde",
-    gender: "male",
-    streak: 5 // Example streak value
-  };
 
   const router = useRouter();
   const pathname = usePathname();
@@ -38,6 +34,30 @@ export const NavBar = () => {
   const [profileDropdownState, setProfileDropdownState] = useState(false);
   const [streakDropdownState, setStreakDropdownState] = useState(false);
 
+  // handle streak data
+  const [streakData, setStreakData] = useState<Record<string, any>>({});
+  const [isStreakLoading, setIsStreakLoading] = useState(false);
+
+  // fetch streak data
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    (async () => {
+      setIsStreakLoading(true);
+      try {
+        await axios.get(`/api/report/get-streak?date=${new Date(Date.now())}`)
+          .then((res) => {
+            const data = res.data.data;
+            if (data) setStreakData(data);
+          })
+      } catch (error) {
+
+      }
+      setIsStreakLoading(false);
+    })();
+  }, [isAuthenticated]);
+
+  const today = resetTime(new Date(Date.now())).toISOString();
+  const isTodayStreak = (streakData?.streakDays && streakData?.streakDays[today]) && streakData.streakDays[today] > 0 || false;
 
   // disable navbar for landing page
   if (pathname.includes('/landing')) return null;
@@ -76,12 +96,18 @@ export const NavBar = () => {
                 className="flex items-center gap-2 !px-2 !bg-[#77777740] "
                 onClick={() => setStreakDropdownState(!streakDropdownState)}
               >
-                <span className="">
-                  <Flame />
+                <span>
+                  {isTodayStreak
+                    ? <FireIcon />
+                    : <Flame />
+                  }
                 </span>
-                <span className="pr-1">{user.streak}</span>
+                {isStreakLoading
+                  ? <Loader size={15} />
+                  : <span className="pr-1">{streakData?.currentStreak || 0}</span>
+                }
               </Button>
-              <StreakDropdown openState={streakDropdownState} onClose={() => setStreakDropdownState(false)} />
+              <StreakDropdown openState={streakDropdownState} onClose={() => setStreakDropdownState(false)} streakData={streakData} />
             </div>
 
             {/* AI Assistant */}
@@ -127,8 +153,8 @@ export const NavBar = () => {
   );
 };
 
-const StreakDropdown = ({ openState, onClose }: { openState: boolean, onClose: () => void }) => (
+const StreakDropdown = ({ openState, onClose, streakData }: { openState: boolean, onClose: () => void, streakData: Record<string, any> }) => (
   <DropDown openState={openState} onClose={onClose} className="!border-0 !bg-transparent !max-w-fit right-20 mt-5">
-    <StreakCalendar className="!w-[25em]" />
+    <StreakCalendar className="!w-[25em]" streakData={streakData} />
   </DropDown>
 );
