@@ -1,4 +1,4 @@
-function formatDateStr(mongoDateStr: string | Date | number) {
+export function formatDateStr(mongoDateStr: string | Date | number) {
     /**
      * Convert a MongoDB ISO date string into separate formatted date and time strings.
      * 
@@ -23,7 +23,39 @@ function formatDateStr(mongoDateStr: string | Date | number) {
     hours = hours || 12; // Convert 0 to 12
     const timeStr = `${hours}:${minutes} ${ampm}`;
 
-    return { dateStr, timeStr };
+    return { dateStr, timeStr, day, monthNumber: (date.getMonth() + 1), year, month };
 }
 
-export { formatDateStr }
+export function getDayDifference(date1: string | Date, date2: string | Date): number {
+    // Convert strings to Date objects
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+
+    // Validate that both are valid dates
+    if (isNaN(d1.getTime()) || isNaN(d2.getTime())) {
+        throw new Error("Invalid date format. Please provide valid date strings.");
+    }
+
+    // Calculate difference in milliseconds
+    const diffInMs = Math.abs(d2.getTime() - d1.getTime());
+
+    // Convert milliseconds to days
+    const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
+
+    return Math.floor(diffInDays);
+}
+
+export function resetTime(dateInput: Date | string): Date {
+    // Convert input to a Date object
+    const date = new Date(dateInput);
+
+    // Validate that it’s a valid date
+    if (isNaN(date.getTime())) {
+        throw new Error("Invalid date provided.");
+    }
+
+    // Create a new date with time reset to 00:00:00.000
+    const resetDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    return resetDate;
+}

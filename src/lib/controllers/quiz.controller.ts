@@ -11,6 +11,7 @@ import { ApiError } from "../utils/error-handler";
 import { Course } from "../models/course.model";
 import { RunnableSequence } from "@langchain/core/runnables";
 import { TestSeries } from "../models/testSeries.model";
+import { addStreakReport } from "./report.controller";
 
 // configure langchain with deepseek
 // const quizModel = new ChatOpenAI({
@@ -267,6 +268,14 @@ const checkQuizAnswers = async ({ quizId, attempt }: Record<string, any>) => {
             quiz.completionDate.estimated,
             { attempts: 0.25, time: 0.25, attention: 0.25, deadline: 0.25 }
         );
+
+        // update streak
+        const content = {
+            id: quiz._id,
+            title: quiz.title,
+            type: 'quiz'
+        }
+        await addStreakReport(attempt.attemptDate, quiz.studentId, content, points);
     }
     // save the quiz
     await quiz.save({ validateBeforeSave: false });

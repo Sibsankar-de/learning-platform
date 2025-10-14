@@ -1,7 +1,19 @@
 import mongoose, { models, Schema } from "mongoose";
 
+const completedContentSchema = new Schema({
+    id: {
+        type: mongoose.Types.ObjectId
+    },
+    title: {
+        type: String
+    },
+    type: {
+        type: String
+    }
+}, { _id: false });
+
 const streakSchema = new Schema({
-    day: {
+    date: {
         type: Date,
         default: Date.now()
     },
@@ -9,8 +21,13 @@ const streakSchema = new Schema({
         type: Number,
         default: 0
     },
+    points: {
+        type: Number,
+        default: 0
+    },
     completedContents: {
-        type: Array
+        type: [completedContentSchema],
+        default: []
     }
 }, { _id: false })
 
@@ -28,7 +45,7 @@ const monthlyReportSchema = new Schema({
         type: Number,
         required: true
     },
-    earnedPoints: {
+    totalPoints: {
         type: Number,
         default: 0
     },
@@ -42,7 +59,10 @@ const monthlyReportSchema = new Schema({
             default: 0
         }
     },
-    streakData: streakSchema,
+    streakData: {
+        type: [streakSchema],
+        default: []
+    },
     currentStreak: {
         type: Number,
         default: 0
@@ -57,6 +77,12 @@ const monthlyReportSchema = new Schema({
     }
 
 }, { timestamps: true });
+
+// update longest streak
+monthlyReportSchema.post('save', function () {
+    if (this.isModified('currentStreak'))
+        this.longestStreak = Math.max(this.longestStreak, this.currentStreak);
+});
 
 // setting devmode
 if (process.env.NODE_ENV === 'development' && models.MonthlyReport) {
