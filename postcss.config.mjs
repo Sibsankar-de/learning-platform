@@ -1,5 +1,5 @@
 const config = {
-  plugins: ["@tailwindcss/postcss", "tailwindcss-animate"],
+  plugins: ["@tailwindcss/postcss", require("tailwindcss-animate")],
 };
 
 export default config;
