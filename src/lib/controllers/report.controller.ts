@@ -43,7 +43,7 @@ export const addStreakReport = async (date: Date | string, userId: string, conte
     // update the streak data
     let streakData = monthlyReport.streakData;
     // find today's data otherwise add new
-    const ind = streakData.findIndex((e: any) => resetTime(e.date) === resetTime(date));
+    const ind = streakData.findIndex((e: any) => resetTime(e.date).toISOString() === resetTime(date).toISOString());
     if (ind !== -1) {
         let todayStreak = streakData[ind];
         const contentList = todayStreak.completedContents.find((e: any) => e.id === content.id);
@@ -128,4 +128,59 @@ export const fetchStreakDataByMonth = asyncHandler(async (req: NextRequest, cont
     ]);
 
     return NextResponse.json(new ApiResponse(200, streakObj[0], "Streaks fetched"));
+});
+
+// fetch yearly activities
+export const getYearlyHeatmapData = asyncHandler(async (req: NextRequest, context: MiddlewareContext | undefined) => {
+    const { userId } = context!;
+    const { searchParams } = new URL(req.url);
+    const year = searchParams.get('year');
+
+    if (!year) throw new ApiError(400, "Year is Required");
+
+    // find the object
+    const activityList = await MonthlyReport.aggregate([
+        {
+            $match: {
+                userId: new mongoose.Types.ObjectId(userId),
+                year: Number(year)
+            }
+        },
+        // create key value pairs of date (ISO string) and counts
+        {
+            $addFields: {
+                streakDays: {
+                    $map: {
+                        input: "$streakData",
+                        as: "item",
+                        in: {
+                            date: { $dateToString: { format: "%Y-%m-%dT%H:%M:%S.%LZ", date: "$$item.date", timezone: "UTC" } },
+                            value: "$$item.counts"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            $sort: {
+                monthNumber: 1
+            }
+        },
+        {
+            $project: {
+                _id: 1,
+                streakDays: 1
+            }
+        }
+    ]);
+
+    // merge all month data
+    let heatMapData = [];
+    for (const item of activityList) {
+        if (item.streakDays)
+            heatMapData.push(...item.streakDays);
+    }
+
+
+    return NextResponse.json(new ApiResponse(200, heatMapData, "Streaks fetched"));
 });

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useContext, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FaPlus } from "react-icons/fa";
-import { CourseCard } from "@/components/CourseCard";
+import { ContentCard } from "@/components/ContentCard";
 import { CirclePlay, Clock, Dot, Plus, StepForward } from "lucide-react";
 import Toggle from "@/components/ui/toggle";
 import AuthContext from "@/contexts/authcontext";
@@ -15,57 +15,6 @@ import { Loader } from "@/components/ui/loader";
 import { useRouter } from "next/navigation";
 import { HomeAuthRoute } from "@/components/RouteMiddlewares";
 
-// Mock course data
-const mockCourses = [
-  {
-    id: 1,
-    title: "Introduction to React Development",
-    startDate: "March 15, 2024",
-    progress: 65,
-    isCompleted: false,
-    thumbnail: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&h=250&fit=crop&crop=center",
-  },
-  {
-    id: 2,
-    title: "Advanced JavaScript Concepts",
-    startDate: "February 28, 2024",
-    progress: 100,
-    isCompleted: true,
-    thumbnail: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=400&h=250&fit=crop&crop=center",
-  },
-  {
-    id: 3,
-    title: "Database Design Fundamentals",
-    startDate: "April 2, 2024",
-    progress: 30,
-    isCompleted: false,
-    thumbnail: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=400&h=250&fit=crop&crop=center",
-  },
-  {
-    id: 4,
-    title: "Web Accessibility Best Practices",
-    startDate: "January 10, 2024",
-    progress: 100,
-    isCompleted: true,
-    thumbnail: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&h=250&fit=crop&crop=center",
-  },
-  {
-    id: 5,
-    title: "Modern CSS Techniques",
-    startDate: "April 10, 2024",
-    progress: 45,
-    isCompleted: false,
-    thumbnail: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop&crop=center",
-  },
-  {
-    id: 6,
-    title: "Python for Data Science",
-    startDate: "December 5, 2023",
-    progress: 100,
-    isCompleted: true,
-    thumbnail: "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=400&h=250&fit=crop&crop=center",
-  },
-];
 
 const courseNavOpts = [
   {
@@ -108,22 +57,17 @@ export default function Home() {
     }
   }, []);
 
-
-  const filteredCourses = mockCourses.filter((course) =>
-    activeTab === "ongoing" ? !course.isCompleted : course.isCompleted
-  );
-
-  // fetch courses
-  const [courseList, setCourseList] = useState<Record<string, any>[] | null>(null);
+  // fetch contents
+  const [contentList, setContentList] = useState<Record<string, any>[] | null>(null);
   useEffect(() => {
     if (!user || !isAuthenticated) return;
     (async () => {
       try {
-        setCourseList(null);
-        await axios.get(`/api/course/get-list?filter=${activeTab}`)
+        setContentList(null);
+        await axios.get(`/api/feed/get-list?filter=${activeTab}`)
           .then(res => {
             const list = res.data.data;
-            setCourseList(list);
+            setContentList(list);
           })
       } catch (error) {
 
@@ -133,7 +77,12 @@ export default function Home() {
   }, [activeTab, user, isAuthenticated]);
 
   // continue content
-  const continueContent = (courseList && courseList?.length > 0) ? courseList[0] : null;
+  const continueContent = (contentList && contentList?.length > 0) ? contentList[0] : null;
+  const contentKey = continueContent?.type === "test" ? continueContent?.testSeriesKey : continueContent?.courseKey;
+  const typeMap: Record<string, any> = {
+    course: "course",
+    test: "test-series"
+  }
 
 
   // set the page title
@@ -152,51 +101,59 @@ export default function Home() {
             <h1 className="text-4xl font-medium mb-2"> {greeting}<span className="text-[var(--primary)]">{user?.fullName?.split(" ")[0]}</span> </h1>
             <h4 className="text-[var(--primary)] text-xl">{greetingMessage}</h4>
           </div>
-          {/* previous Course continuation */}
+          {/* previous content continuation */}
           {continueContent &&
             <div className="flex items-center gap-4 max-md:flex-col max-md:items-start max-md:gap-2">
-              <Button><span><CirclePlay /></span><span>Continue Learning</span></Button>
-              <div className="flex items-center text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200 max-md:text-sm">
-                <Clock size={16} className="mr-2" />
+              <Button
+                onClick={() => router.push(`/${typeMap[continueContent?.type]}/${contentKey}/${continueContent?.nextContent.contentType}/${continueContent?.nextContent.key}`)}
+              >
+                <span><CirclePlay /></span>
+                <span>Continue Learning</span>
+              </Button>
+              <div className="flex items-start text-[var(--primary)]  cursor-pointer hover:brightness-80 transition-all duration-200 max-md:text-sm" onClick={() => router.push(`/${typeMap[continueContent?.type]}/${contentKey}`)}>
                 <div className="flex items-center">
                   <span>Next</span>
                   <StepForward size={13} className="mr-2 ml-1" fill="var(--primary)" />
-                  <span className="line-clamp-1">{continueContent?.title}</span>
                 </div>
-                <Dot />
-                <span>{continueContent?.percentCompleted || 0}% Complete</span>
+                <div className="flex items-center flex-wrap">
+                  <span className="line-clamp-1">{continueContent?.title}</span>
+                  <Dot />
+                  <span>{continueContent?.percentCompleted || 0}% Complete</span>
+                </div>
               </div>
             </div>
           }
         </div>
-        {/* Your courses and add new btn */}
-        <div className="flex items-center justify-between ">
-          <h3 className="text-xl">Your Courses</h3>
-          <Button variant="outline" onClick={() => router.push('/assistant?tab=create&mode=course')}>
-            <Plus size={15} />
-            <span >Start new course</span>
-          </Button>
-        </div>
-        <div>
+        {/* Your contents and add new btn */}
+        <div className="py-3 sticky top-[62px] bg-background">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-xl">Your Creations</h3>
+            <Button variant="outline" onClick={() => router.push('/assistant?tab=create&mode=course')}>
+              <Plus size={15} />
+              <span >Create new</span>
+            </Button>
+          </div>
           {/* Toggle Pills */}
-          <div className="flex  mb-6">
+          <div className="flex">
             <Toggle tabList={courseNavOpts} activeTab="ongoing" onToggle={(done) => (setActiveTab(done))} />
           </div>
+        </div>
 
+        <div>
           {/* Blank and loader */}
-          {courseList === null &&
+          {contentList === null &&
             <div className="flex items-center justify-center gap-5">
               <Loader />
-              <span className="text-[var(--text-light)]">Loading courses...</span>
+              <span className="text-[var(--text-light)]">Loading contents...</span>
             </div>
           }
 
-          {courseList?.length === 0 &&
+          {contentList?.length === 0 &&
             <div className="flex flex-col items-center justify-center gap-4 mt-10">
               <div>
                 {activeTab === 'completed'
-                  ? "You don't have any completed courses!"
-                  : "You don't have any ongoing courses!"
+                  ? "You don't have any completed contents!"
+                  : "You don't have any ongoing contents!"
                 }
               </div>
               <Button className="h-15 sm:w-[30em] w-full justify-center text-lg" onClick={() => router.push('/assistant?tab=create&mode=course')}>
@@ -208,8 +165,8 @@ export default function Home() {
 
           {/* Course Cards */}
           <div className="flex flex-col w-100%  gap-4">
-            {courseList?.map((course, index) => (
-              <CourseCard key={index} course={course} />
+            {contentList?.map((content, index) => (
+              <ContentCard key={index} data={content} type={content.type} />
             ))}
           </div>
         </div>

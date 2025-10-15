@@ -53,7 +53,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 </div>
                 <div className="flex gap-12 max-lg:gap-5">
                     {/* Sidebar */}
-                    <div className="sticky top-16 w-[25em] max-lg:w-[30vw] max-md:w-full"> {/* top-16 keeps it below navbar height (adjust as needed) */}
+                    <div className="md:sticky md:top-[65px] w-[25em] max-lg:w-[30vw] max-md:w-full"> {/* top-16 keeps it below navbar height (adjust as needed) */}
                         <nav className="flex flex-col space-y-2 overflow-y-auto max-h-[calc(100vh-4rem)]">
                             {links.map((item) => (
                                 <Link

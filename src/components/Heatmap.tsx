@@ -1,5 +1,7 @@
+"use client";
+
 // Heatmap.tsx
-import React, { useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 import {
     parseISO,
     format,
@@ -13,13 +15,16 @@ import {
 import { cn } from "./ui/utils";
 import { Button } from "./ui/Button";
 import { Tooltip } from "react-tooltip";
-
-type HeatmapData = { date: string; value: number };
+import AuthContext from "@/contexts/authcontext";
+import { formatDateStr } from "@/lib/utils/formatDate";
+import { Loader } from "./ui/loader";
 
 type Props = {
-    data: HeatmapData[];         // list of { date: ISOString, value: number }
+    data: Record<string, any>[];         // list of { date: ISOString, value: number }
     year?: number;
     weekStart?: 0 | 1;
+    onYearChange?: (year: number) => void;
+    isMapLoading?: boolean;
 };
 
 const DEFAULTS = { cellSize: 12, gap: 4, labelWidth: 44, monthLabelHeight: 20 };
@@ -28,7 +33,10 @@ export const Heatmap: React.FC<Props> = ({
     data,
     year = new Date().getFullYear(),
     weekStart = 0,
+    onYearChange,
+    isMapLoading = false
 }) => {
+    const { user } = useContext(AuthContext)!;
     // Build value map (sum duplicates if any)
     const valueMap = useMemo(() => {
         const m = new Map<string, number>();
@@ -38,6 +46,8 @@ export const Heatmap: React.FC<Props> = ({
                 const iso = format(parsed, "yyyy-MM-dd");
                 m.set(iso, (m.get(iso) ?? 0) + (d.value ?? 0));
             } catch {
+                console.log("invalid");
+
                 // ignore invalid date strings
             }
         }
@@ -96,7 +106,7 @@ export const Heatmap: React.FC<Props> = ({
         if (v === 0) return 'bg-gray-500';
         if (v === 1) return "bg-green-800";
         if (v === 2) return "bg-green-600";
-        if (v === 3) return "bg-green-500";
+        if (v === 4) return "bg-green-500";
         return "bg-green-300";
     };
 
@@ -108,7 +118,7 @@ export const Heatmap: React.FC<Props> = ({
     ];
 
     return (
-        <div className="grid grid-cols-[auto_1fr_auto] w-full border-1 border-border p-6 max-lg:px-4 gap-3 rounded-md">
+        <div className="grid grid-cols-[auto_1fr_auto] w-full border-1 border-border p-6 max-lg:px-4 gap-3 rounded-md relative overflow-hidden">
             {/* Left weekday label column (absolute positioned labels for precise alignment) */}
             <div className="grid grid-rows-3 h-full pt-10 pb-5 text-sm text-[var(--text-light)]">
                 {/* Leave top space for month labels */}
@@ -150,9 +160,9 @@ export const Heatmap: React.FC<Props> = ({
                                     return (
                                         <div
                                             key={row}
-                                            className={cn("w-[10px] h-[10px] rounded-[2px] transition-transform duration-200", getColor(val), val!==0&&'hover:scale-120')}
+                                            className={cn("w-[10px] h-[10px] rounded-[2px] transition-transform duration-200", getColor(val), val !== 0 && 'hover:scale-120')}
                                             data-tooltip-id="heatmap-tip"
-                                            data-tooltip-content={`${val} activites on ${format(day, "dd/MM")}`}
+                                            data-tooltip-content={`${val} activites on ${formatDateStr(day).dateStr}`}
                                         />
                                     );
                                 })}
@@ -163,8 +173,8 @@ export const Heatmap: React.FC<Props> = ({
                     <div className="flex gap-3 items-center text-sm justify-end mt-2">
                         <p>Low</p>
                         <div className="flex gap-1">
-                            {Array(4).fill(0).map((_, index) => (
-                                <div key={index} className={cn("w-[10px] h-[10px] rounded-[2px]", getColor(index + 1))} />
+                            {[0, 1, 2, 4, 5].map((num, index) => (
+                                <div key={index} className={cn("w-[10px] h-[10px] rounded-[2px]", getColor(num))} />
                             ))}
                         </div>
                         <p>High</p>
@@ -175,12 +185,19 @@ export const Heatmap: React.FC<Props> = ({
             <div className="flex flex-col gap-1 pt-5 sticky right-1">
                 {Array(3).fill(0).map((_, index) => {
                     const optYear = year - index;
+                    const userYear = formatDateStr(user?.createdAt)?.year;
                     return (
+                        optYear >= userYear &&
                         <Button
                             key={index}
                             className="py-2 px-6 rounded-md text-sm"
                             variant={showYear === optYear ? "primary" : 'outline'}
-                            onClick={() => setShowYear(optYear)}
+                            onClick={() => {
+                                if (showYear !== optYear) {
+                                    setShowYear(optYear);
+                                    onYearChange?.(optYear);
+                                }
+                            }}
                         >
                             {optYear}
                         </Button>
@@ -188,6 +205,13 @@ export const Heatmap: React.FC<Props> = ({
                 })}
             </div>
 
+            {/* loading box */}
+            {isMapLoading &&
+                <div className="flex items-center justify-center gap-2 bg-black/20 backdrop-blur-[5px] absolute w-full h-full">
+                    <Loader size={15} />
+                    <span>Checking your activities...</span>
+                </div>
+            }
             <Tooltip
                 id="heatmap-tip"
                 place="top"

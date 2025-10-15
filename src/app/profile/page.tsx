@@ -28,6 +28,8 @@ import Toggle from "@/components/ui/toggle";
 import { useContext, useEffect, useState } from "react";
 import AuthContext from "@/contexts/authcontext";
 import { ProtectedRoute } from "@/components/RouteMiddlewares";
+import axios from "axios";
+import { formatDateStr } from "@/lib/utils/formatDate";
 
 
 // Mock projects data
@@ -155,6 +157,26 @@ export default function ProfilePage() {
   // handle toogle
   const [activeTab, setActiveTab] = useState(toogleOpts[0].key);
 
+  // fetch heatmap data
+  const [mapYear, setMapYear] = useState<Date | string | number>(formatDateStr(new Date(Date.now())).year)
+  const [heatmapData, setHeatmapData] = useState<Record<string, any>[]>([]);
+  const [isMapLoading, setIsMapLoading] = useState(false);
+  useEffect(() => {
+    (async () => {
+      try {
+        setIsMapLoading(true);
+        await axios.get(`/api/report/get-heatmap?year=${mapYear}`)
+          .then(res => {
+            const data = res.data.data;
+            if (data) setHeatmapData(data);
+          })
+      } catch (error) {
+
+      }
+      setIsMapLoading(false);
+    })();
+  }, [mapYear]);
+
   // set the page title
   useEffect(() => {
     document.title = user ? `${user.fullName} | Quronest` : "Loading..."
@@ -232,7 +254,7 @@ export default function ProfilePage() {
             <h2 className="text-2xl mb-1">My Activities</h2>
             <p className="text-muted-foreground">My activities through the year</p>
           </div>
-          <Heatmap data={sampleData} year={2025} />
+          <Heatmap data={heatmapData} year={2025} isMapLoading={isMapLoading} onYearChange={year => setMapYear(year)} />
         </div>
 
         <div>
