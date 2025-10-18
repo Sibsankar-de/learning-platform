@@ -193,7 +193,7 @@ const RoomItemComponent = ({ roomId, room, currentRoom, onClickRoom, onClickRemo
             <Card
                 className={cn(
                     "p-3 cursor-pointer border-0 hover:bg-primary/10 bg-[var(--primary-transparent)] transition-colors relative flex items-center flex-row",
-                    (roomId && room._id === currentRoom?._id) && "bg-primary/10"
+                    (roomId && room._id === currentRoom?._id) && "bg-primary/30"
                 )}
                 onClick={onClickRoom}
                 onMouseEnter={() => setIsHovered(true)}

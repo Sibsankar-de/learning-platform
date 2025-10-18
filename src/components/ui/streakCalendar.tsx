@@ -12,9 +12,12 @@ type StreakCalendarProps = {
 };
 
 export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakData = {}, className }) => {
-  const today = new Date();
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth()); // 0-11
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
+  const todayDate = new Date();
+  // today
+  const today = addDays(new Date(Date.now()).toISOString(), 0);
+
+  const [currentMonth, setCurrentMonth] = useState(todayDate.getMonth()); // 0-11
+  const [currentYear, setCurrentYear] = useState(todayDate.getFullYear());
 
   // streak list
   const streakDays = streakData?.streakDays || {};
@@ -51,8 +54,6 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakData = {},
 
   const daysWithPadding = useMemo(() => getDaysInMonthGrid(currentMonth, currentYear), [currentMonth, currentYear]);
 
-  console.log("streak days: ", streakDays);
-  console.log("all days: ", daysWithPadding);
 
   // --- Month label
   const monthNames = [
@@ -87,11 +88,11 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakData = {},
               return (
                 <div
                   key={idx}
-                  className={`w-10 h-10 flex items-center justify-center rounded-full text-center ${day === null
+                  className={`w-10 h-10 flex items-center justify-center rounded-full text-center border-1 border-transparent ${day === null
                     ? "bg-transparent"
                     : isStreak
                       ? " text-white font-bold bg-[#c6521931] "
-                      : "bg-[var(--background)] "
+                      : `${today === day?.date ? "bg-background/20 !border-background": "bg-[var(--background)]"}`
                     }`}
                 >
                   {day ? (isStreak ?

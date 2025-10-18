@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useContext, useLayoutEffect, useCallback } from "react";
-import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck, AudioLines, TextSelect, Copy, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, Highlighter, Quote, CornerDownRight, X } from "lucide-react";
+import { Sparkles, ArrowUpFromDot, Hash, Plus, ChevronDown, BookOpenText, GraduationCap, NotebookText, CircleX, Book, NotebookPen, Clock, BookCheck, AudioLines, TextSelect, Copy, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, Highlighter, Quote, CornerDownRight, X, MessageSquareWarning } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Avatar } from "@/components/ui/avatar";
@@ -164,7 +164,7 @@ export default function AssistantPage() {
   }, [contentId, contentType, tab]);
 
   // add new room to rrom list
-  function addNewRoom(title: string, id: string, roomType: string, createType?: string, askFor?: any) {
+  function addNewRoom(id: string, title: string, roomType: string, createType?: string, askFor?: any) {
     const newRoom = {
       _id: id,
       title,
@@ -243,6 +243,7 @@ export default function AssistantPage() {
 
     try {
       setIsInitiating(true);
+      setAskResponse({});
       const res = await fetch("/api/assistant/ask-doubt", {
         method: "POST",
         headers: {
@@ -274,16 +275,18 @@ export default function AssistantPage() {
         if (i === 0) {
           setIsInitiating(false);
           // parse the first token
-          const parsedToken = JSON.parse(token || "");
+          const parsedToken = JSON.parse(token || "{}");
           chunkValue = parsedToken?.chunk || "";
+
           // add the room
           if (!roomId) {
-            addNewRoom(parsedToken?.roomTitle, parsedToken?.roomId, "ask", "", { contentType: selectedContent?.type, contentId: selectedContent?._id });
+            addNewRoom(parsedToken?.roomId, parsedToken?.roomTitle, "ask", "", { contentType: selectedContent?.type, contentId: selectedContent?._id });
           }
           // set new message
           const newMessage = {
             _id: parsedToken?.messageId || messages.length,
             roomId: parsedToken?.roomId,
+            messageFor: "ask",
             content: {
               message: chunkValue,
             },
@@ -303,8 +306,8 @@ export default function AssistantPage() {
             isGenerating: !done
           }));
         }
-        // increament
-        i++;
+
+        i += 1;
       }
     } catch (err) {
       console.error("Error reading stream:", err);
@@ -324,10 +327,9 @@ export default function AssistantPage() {
     }
   }, [askResponse]);
 
-
   // handle send messeges
-  const handleSendMessage = async () => {
-    const prompt = inputValue.trim();
+  const handleSendMessage = async (userPrompt?: string) => {
+    const prompt = userPrompt || inputValue.trim();
     if (!prompt) return;
 
     // add user messages into messages list
@@ -494,6 +496,10 @@ export default function AssistantPage() {
                               setSelectedDoubtContext(text);
                               textareaRef.current?.focus();
                             }}
+                            onSelectExplain={(text) => {
+                              handleSendMessage(`Explain this section in details-\n${text?.trim()}
+                              `);
+                            }}
                           />
                         : <UserChatBubble data={message} />
                       }
@@ -515,7 +521,7 @@ export default function AssistantPage() {
           {isSelectionLoading
             ? <div className="max-w-4xl w-full mx-auto p-4 flex items-center gap-2"><Loader size={10} /> <span>Loading content...</span></div>
             : (tab === "ask" && !selectedContent)
-              ? <ContentSelector onSelect={handleSelect} />
+              ? <ContentSelectorDropdown onSelect={handleSelect} />
               : <div
                 className={`transition-all duration-500 ${(messages.length > 0 || (roomId && isMessagesLoading))
                   ? "sticky bottom-0"
@@ -600,7 +606,7 @@ export default function AssistantPage() {
                           </div>
                           <div>
                             {inputValue.length > 0
-                              ? <Button onClick={handleSendMessage} disabled={!inputValue.trim() || isGenerating} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
+                              ? <Button onClick={() => handleSendMessage()} disabled={!inputValue.trim() || isGenerating} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
                                 <ArrowUpFromDot className="w-5 h-5" strokeWidth={3} />
                               </Button>
                               : <Button disabled={inputValue.trim().length > 0} className="w-[35px] h-[35px] p-0 rounded-full justify-center">
@@ -1018,7 +1024,7 @@ const TestSeriesAIBubble = ({ data, onClickModify }: { data: Record<string, any>
 };
 
 // ask ai bubble
-const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<string, any>, isGenerating: boolean, onSelectAsk: (text: string) => void }) => {
+const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk, onSelectExplain }: { data: Record<string, any>, isGenerating: boolean, onSelectAsk: (text: string) => void, onSelectExplain: (text: string) => void }) => {
   const message = data?.content?.message || "";
   const plainedText = removeMd(message);
   const textBoxRef = useRef<HTMLDivElement | null>(null);
@@ -1083,19 +1089,6 @@ const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<st
 
   // handle selection box
   const selectionBoxRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const handleSelectionClose = (e: MouseEvent) => {
-      setTimeout(() => {
-        if (showButton && selectionBoxRef.current && !selectionBoxRef.current?.contains(e.target as Node)) {
-          setShowButton(false);
-          setButtonPosition(null);
-        }
-      }, 100);
-    }
-
-    document.addEventListener("mousedown", handleSelectionClose);
-    return () => document.removeEventListener("mousedown", handleSelectionClose);
-  }, [showButton]);
 
   if (!data) return null;
   return (
@@ -1125,14 +1118,19 @@ const DoubtAskAIBubble = ({ data, isGenerating, onSelectAsk }: { data: Record<st
                     setShowButton(false);
                   }}
                 >
-                  <Quote size={15} fill="var(--foreground)" />
-                  Ask Doubt
-                </Button>
-                <Button variant="outline" className="text-sm" tooltip="Highlight">
-                  <Highlighter size={15} />
-                </Button>
-                <Button variant="outline" className="text-sm" tooltip="Add message">
                   <MessageSquareQuote size={15} />
+                  Ask
+                </Button>
+                <Button
+                  variant="outline"
+                  className="text-sm"
+                  onClick={() => {
+                    onSelectExplain(selectedText);
+                    setShowButton(false);
+                  }}
+                >
+                  <MessageSquareWarning size={15} />
+                  Explain
                 </Button>
               </div>
             </div>
@@ -1201,17 +1199,21 @@ const AskBubbleContentWraper = React.memo(function Child({ children, onSelect }:
 
 
   // prevents children re-rendering
-  const initialChildren = useRef(children);
+  const initialChildren = useRef<React.ReactNode>(children);
+
+  useEffect(() => {
+    initialChildren.current = children;
+  }, [children]);
 
   return (
     <div ref={containerRef}>
       {initialChildren.current}
     </div>
-  )
+  );
 });
 
 // assistant page content selector
-const ContentSelector = ({ onSelect }: { onSelect: ((data: any) => void) }) => {
+const ContentSelectorDropdown = ({ onSelect }: { onSelect: ((data: any) => void) }) => {
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   // fetch content list

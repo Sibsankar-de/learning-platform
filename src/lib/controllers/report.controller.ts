@@ -86,7 +86,7 @@ export const fetchStreakDataByMonth = asyncHandler(async (req: NextRequest, cont
     const { monthNumber, year } = formatDateStr(date);
 
     // find the object
-    const streakObj = await MonthlyReport.aggregate([
+    const streakObjList = await MonthlyReport.aggregate([
         {
             $match: {
                 userId: new mongoose.Types.ObjectId(userId),
@@ -122,12 +122,24 @@ export const fetchStreakDataByMonth = asyncHandler(async (req: NextRequest, cont
                 year: 1,
                 longestStreak: 1,
                 currentStreak: 1,
+                lastActiveDate: 1,
                 streakDays: 1
             }
         }
     ]);
 
-    return NextResponse.json(new ApiResponse(200, streakObj[0], "Streaks fetched"));
+    let streakObj = streakObjList.length > 0 ? streakObjList[0] : {};
+    // check the difference with last streak date
+    if (streakObj && streakObj._id) {
+        const dayDifference = getDayDifference(date, streakObj?.lastActiveDate);
+        if (dayDifference > 1) {
+            streakObj.currentStreak = 0;
+            await MonthlyReport.findByIdAndUpdate(streakObj?._id, { currentStreak: 0 }, { new: true });
+        }
+    }
+
+
+    return NextResponse.json(new ApiResponse(200, streakObj, "Streaks fetched"));
 });
 
 // fetch yearly activities
