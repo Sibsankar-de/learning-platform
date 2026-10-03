@@ -1,5 +1,5 @@
 import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatOpenRouter } from "../utils/openrouter";
 import { StructuredOutputParser } from "langchain/output_parsers";
 import { z } from "zod";
 import { asyncHandler } from "../utils/asynchandler";
@@ -12,22 +12,9 @@ import { ChatMessage, ChatRoom } from "../models/assistant.model";
 import { ApiResponse } from "../utils/response-handler";
 import { TestSeries } from "../models/testSeries.model";
 
-
-// configure langchain with deepseek
-// const courseMapModel = new ChatOpenAI({
-//   configuration: {
-//     baseURL: "https://openrouter.ai/api/v1",
-//     apiKey: process.env.OPENROUTER_API_KEY,
-//   },
-//   model: "deepseek/deepseek-chat-v3-0324:free",
-//   temperature: 0.7,
-// });
-
-
-// // openAI lecture model
-const courseMapModel = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1-mini",
+// OpenRouter test series model
+const courseMapModel = new ChatOpenRouter({
+    model: process.env.OPENROUTER_MODEL,
     temperature: 0.6,
 });
 

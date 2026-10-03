@@ -7,7 +7,7 @@ import { ApiResponse } from "../utils/response-handler";
 import { MiddlewareContext } from "../../../types/middleware";
 import { Course } from "../models/course.model";
 import { TestSeries } from "../models/testSeries.model";
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatOpenRouter } from "../utils/openrouter";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableSequence } from "@langchain/core/runnables";
 
@@ -140,20 +140,9 @@ export const getContent = asyncHandler(async (req: NextRequest, context: Middlew
 
 // doubt ask bot functions
 
-// configure langchain with deepseek
-// const chatModel = new ChatOpenAI({
-//   configuration: {
-//     baseURL: "https://openrouter.ai/api/v1",
-//     apiKey: process.env.OPENROUTER_API_KEY,
-//   },
-//   model: "deepseek/deepseek-chat-v3-0324:free",
-//   temperature: 0.2,
-// });
-
-// openAI chat model
-const chatModel = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1-mini",
+// OpenRouter chat model
+const chatModel = new ChatOpenRouter({
+    model: process.env.OPENROUTER_MODEL,
     temperature: 0.2,
     maxTokens: 2000
 });
@@ -402,9 +391,8 @@ Assistant replied: {assistantResponse}
 Return a concise updated summary.
   `);
 
-    const summarizer = new ChatOpenAI({
-        apiKey: process.env.OPENAI_API_KEY,
-        model: "gpt-4.1-mini",
+    const summarizer = new ChatOpenRouter({
+        model: process.env.OPENROUTER_MODEL,
         temperature: 0,
         maxTokens: 1000
     });

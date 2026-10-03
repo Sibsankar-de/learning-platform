@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { asyncHandler } from "../utils/asynchandler";
 import { MiddlewareContext } from "../../../types/middleware";
 import { ApiResponse } from "../utils/response-handler";
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatOpenRouter } from "../utils/openrouter";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { z } from "zod";
 import { StructuredOutputParser } from "langchain/output_parsers";
@@ -13,20 +13,9 @@ import { RunnableSequence } from "@langchain/core/runnables";
 import { TestSeries } from "../models/testSeries.model";
 import { addStreakReport } from "./report.controller";
 
-// configure langchain with deepseek
-// const quizModel = new ChatOpenAI({
-//     configuration: {
-//         baseURL: "https://openrouter.ai/api/v1",
-//         apiKey: process.env.OPENROUTER_API_KEY,
-//     },
-//     model: "deepseek/deepseek-chat-v3-0324:free",
-//     temperature: 0.7,
-// });
-
-// // openAI lecture model
-const quizModel = new ChatOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    model: "gpt-4.1-mini",
+// OpenRouter quiz model
+const quizModel = new ChatOpenRouter({
+    model: process.env.OPENROUTER_MODEL,
     temperature: 0.6,
 });
 

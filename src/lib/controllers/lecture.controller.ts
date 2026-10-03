@@ -5,7 +5,7 @@ import { MiddlewareContext } from "../../../types/middleware";
 import { ApiResponse } from "../utils/response-handler";
 import { ApiError } from "../utils/error-handler";
 import { Course } from "../models/course.model";
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatOpenRouter } from "../utils/openrouter";
 import { RunnableSequence } from "@langchain/core/runnables";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { OutputFixingParser, StructuredOutputParser } from "langchain/output_parsers";
@@ -13,20 +13,9 @@ import { string, z } from "zod";
 import { Lecture } from "../models/lecture.model";
 import { User } from "../models/user.model";
 
-// configure langchain with openAi
-// const lectureModel = new ChatOpenAI({
-//   configuration: {
-//     baseURL: "https://openrouter.ai/api/v1",
-//     apiKey: process.env.OPENROUTER_API_KEY,
-//   },
-//   model: "deepseek/deepseek-chat-v3-0324:free",
-//   temperature: 0.7,
-// });
-
-// openAI lecture model
-const lectureModel = new ChatOpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  model: "gpt-4.1-nano",
+// OpenRouter lecture model
+const lectureModel = new ChatOpenRouter({
+  model: process.env.OPENROUTER_MODEL,
   temperature: 0.6,
 });
 

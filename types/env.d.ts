@@ -18,6 +18,8 @@ declare namespace NodeJS {
         CLOUDINARY_USER_FOLDER: string;
         CLOUDINARY_AUDIO_FOLDER: string;
         OPENROUTER_API_KEY: string;
+        OPENROUTER_MODEL: string;
+        openrouter_model?: string;
         OPENAI_API_KEY: string;
         OAUTH_CLIENT_URI: string;
         OAUTH_CALLBACK_URI: string;
@@ -27,5 +29,8 @@ declare namespace NodeJS {
         LINKEDIN_CLIENT_SECRET: string;
         GOOGLE_CLIENT_ID: string;
         GOOGLE_CLIENT_SECRET: string;
+        CLIENT_URI: string;
+        SMTP_USER: string;
+        SMTP_PASS: string;
     }
 }
